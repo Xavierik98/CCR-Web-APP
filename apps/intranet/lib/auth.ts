@@ -2,10 +2,11 @@ import { prisma, type Role } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { sessionIdFromToken, trackActivity } from "./audit";
-import { assurance, mfaRequired } from "./mfa";
 import { createSupabaseServerClient } from "./supabase";
 
-export type CurrentUser = { id: string; email: string; role: Role };
+// verified : session ouverte par la procédure complète (mot de passe puis
+// code reçu par e-mail).
+export type CurrentUser = { id: string; email: string; role: Role; verified?: boolean };
 
 // Le compte Supabase prouve l'identité (lien de connexion par e-mail) ; la
 // table User de l'intranet décide des droits. Un e-mail absent de cette table
@@ -19,8 +20,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return null;
   const { data: session } = await supabase.auth.getSession();
-  await trackActivity({ ...user, email }, sessionIdFromToken(session.session?.access_token));
-  return { id: user.id, email, role: user.role };
+  const sessionId = sessionIdFromToken(session.session?.access_token);
+  const verified = !!sessionId && user.verifiedSessions.includes(sessionId);
+  if (verified) await trackActivity({ ...user, email }, sessionId);
+  return { id: user.id, email, role: user.role, verified };
 });
 
 export type Module =
@@ -83,11 +86,9 @@ export function canEdit(role: Role, module: Module) {
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login?erreur=acces");
-  // Double authentification exigée pour les rôles sensibles.
-  if (mfaRequired(user.role)) {
-    const level = await assurance();
-    if (level && level.currentLevel !== "aal2") redirect(level.nextLevel === "aal2" ? "/securite/code" : "/securite/activer");
-  }
+  // Seule une session ouverte avec le mot de passe puis le code reçu par
+  // e-mail donne accès (toute autre session est refusée).
+  if (!user.verified) redirect("/login?erreur=session");
   return user;
 }
 

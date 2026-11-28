@@ -303,6 +303,9 @@ model User {
   lastSeenCountry String?
   lastSeenDevice  String?
   lastSessionId   String?
+  // Sessions ouvertes par la procédure complète (mot de passe puis code reçu
+  // par e-mail) : toute autre session est refusée par l'intranet.
+  verifiedSessions String[] @default([])
   // Jeton secret du lien d'abonnement à l'agenda personnel (fichier .ics) :
   // les tâches assignées apparaissent dans Google Agenda, Outlook ou iPhone.
   calendarToken String? @unique

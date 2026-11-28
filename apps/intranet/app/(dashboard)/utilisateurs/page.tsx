@@ -3,8 +3,7 @@ import Link from "next/link";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
-import { deleteUser, resetMfa, saveLeaderAccess, saveUser } from "./actions";
-import { MFA_ROLES } from "@/lib/mfa";
+import { deleteUser, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryPassword } from "./actions";
 
 // Rôle proposé selon la fonction du responsable (modifiable avant d'enregistrer).
 function suggestedRole(functions: string[], deptRoles: string[], title: string | null): Role {
@@ -22,10 +21,10 @@ function suggestedRole(functions: string[], deptRoles: string[], title: string |
 export default async function UtilisateursPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mfa?: string }>;
+  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mdp?: string; lien?: string; detail?: string }>;
 }) {
   const me = await requireAccess("utilisateurs");
-  const { enregistre, revoque, erreur, mfa } = await searchParams;
+  const { enregistre, revoque, erreur, mdp, lien, detail } = await searchParams;
   const [users, membersWithEmail, leaders] = await Promise.all([
     prisma.user.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }], include: { member: true } }),
     prisma.member.findMany({
@@ -62,10 +61,11 @@ export default async function UtilisateursPage({
       />
       {enregistre ? <Notice>Accès enregistré.</Notice> : null}
       {revoque ? <Notice>Accès révoqué.</Notice> : null}
-      {mfa ? <Notice>Double authentification réinitialisée : la personne la réactivera à sa prochaine connexion.</Notice> : null}
-      {erreur === "mfa" ? <Notice tone="magenta">Réinitialisation impossible : clé de service Supabase absente.</Notice> : null}
-      {erreur === "mfa-compte" ? <Notice tone="magenta">Cette personne ne s&rsquo;est encore jamais connectée : rien à réinitialiser.</Notice> : null}
-      {erreur === "email" ? <Notice tone="magenta">Adresse e-mail ou rôle invalide.</Notice> : null}
+      {mdp ? <Notice>Mot de passe provisoire enregistré : transmettez-le à la personne, elle pourra le changer avec « Mot de passe oublié ».</Notice> : null}
+      {lien ? <Notice>Lien envoyé : la personne choisit elle-même son mot de passe.</Notice> : null}
+      {erreur === "mdp" ? <Notice tone="magenta">{detail ?? "Mot de passe refusé."}</Notice> : null}
+      {erreur === "service" ? <Notice tone="magenta">Opération impossible pour le moment (service d&rsquo;authentification).</Notice> : null}
+      {erreur === "trop" ? <Notice tone="magenta">Trop d&rsquo;e-mails envoyés en peu de temps : réessayez dans quelques minutes.</Notice> : null}
       {erreur === "telephone" ? <Notice tone="magenta">Le téléphone du responsable est obligatoire (ex. : +212 6XX XX XX XX).</Notice> : null}
       {erreur === "pris" ? <Notice tone="magenta">Cette adresse est déjà liée au compte d&rsquo;une autre personne.</Notice> : null}
       {erreur === "soi" ? <Notice tone="magenta">Vous ne pouvez pas retirer votre propre accès de super administrateur.</Notice> : null}
@@ -147,14 +147,20 @@ export default async function UtilisateursPage({
                   : "Pas encore d'activité"}
               </td>
               <td className="px-4 py-3">
-                {MFA_ROLES.includes(u.role) ? (
-                  <form action={resetMfa} className="mb-1">
-                    <input type="hidden" name="email" value={u.email} />
-                    <button type="submit" className="whitespace-nowrap text-xs font-semibold text-ccr-ink/60 hover:text-ccr-ink hover:underline">
-                      Réinitialiser la double auth.
-                    </button>
-                  </form>
-                ) : null}
+                <details className="mb-1">
+                  <summary className="cursor-pointer whitespace-nowrap text-xs font-semibold text-ccr-ink/60 hover:text-ccr-ink">Mot de passe</summary>
+                  <div className="mt-2 w-56 space-y-2 rounded-xl border border-ccr-ink/10 bg-white p-3">
+                    <form action={sendPasswordLink}>
+                      <input type="hidden" name="email" value={u.email} />
+                      <button type="submit" className="text-xs font-semibold text-ccr-blue hover:underline">Envoyer un lien de réinitialisation</button>
+                    </form>
+                    <form action={setTemporaryPassword} className="space-y-1.5">
+                      <input type="hidden" name="email" value={u.email} />
+                      <input name="password" type="text" minLength={10} required placeholder="Mot de passe provisoire" autoComplete="off" className="w-full rounded-lg border border-ccr-ink/15 px-2 py-1.5 text-xs" />
+                      <button type="submit" className="text-xs font-semibold text-ccr-ink hover:underline">Définir ce mot de passe</button>
+                    </form>
+                  </div>
+                </details>
                 {u.email !== me.email ? (
                   <form action={deleteUser}>
                     <input type="hidden" name="email" value={u.email} />

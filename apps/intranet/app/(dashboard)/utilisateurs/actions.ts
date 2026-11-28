@@ -4,6 +4,8 @@ import { prisma, type Role } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { headers } from "next/headers";
+import { passwordProblem } from "@/lib/login-step";
 import { checkField } from "@ccr/ui/src/validation";
 import { requireAccess, ROLE_LABELS } from "@/lib/auth";
 
@@ -72,23 +74,53 @@ export async function saveLeaderAccess(formData: FormData) {
   redirect("/utilisateurs?enregistre=1#responsables");
 }
 
-// Téléphone perdu ou changé : le super administrateur retire la double
-// authentification d'un compte ; la personne la réactive à sa prochaine connexion.
-export async function resetMfa(formData: FormData) {
-  await requireAccess("utilisateurs", "edit");
-  const email = String(formData.get("email") ?? "").toLowerCase();
+function adminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key || !email) redirect("/utilisateurs?erreur=mfa");
-  const admin = createClient(url!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
-  let userId: string | null = null;
-  for (let page = 1; page <= 20 && !userId; page++) {
+  return url && key ? createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } }) : null;
+}
+
+async function findAuthUser(admin: NonNullable<ReturnType<typeof adminClient>>, email: string) {
+  for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
-    if (error || !data.users.length) break;
-    userId = data.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
+    if (error || !data.users.length) return null;
+    const u = data.users.find((x) => x.email?.toLowerCase() === email);
+    if (u) return u;
   }
-  if (!userId) redirect("/utilisateurs?erreur=mfa-compte");
-  const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId: userId! });
-  for (const f of factors?.factors ?? []) await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId: userId! });
-  redirect("/utilisateurs?mfa=1");
+  return null;
+}
+
+// Le super administrateur définit un mot de passe provisoire (compte créé au
+// besoin). Les sessions en cours de la personne sont fermées.
+export async function setTemporaryPassword(formData: FormData) {
+  await requireAccess("utilisateurs", "edit");
+  const email = String(formData.get("email") ?? "").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const problem = passwordProblem(password);
+  if (problem) redirect(`/utilisateurs?erreur=mdp&detail=${encodeURIComponent(problem)}`);
+  const admin = adminClient();
+  if (!admin || !email) redirect("/utilisateurs?erreur=service");
+  const existing = await findAuthUser(admin!, email);
+  const res = existing
+    ? await admin!.auth.admin.updateUserById(existing.id, { password })
+    : await admin!.auth.admin.createUser({ email, password, email_confirm: true });
+  if (res.error) redirect(`/utilisateurs?erreur=mdp&detail=${encodeURIComponent(res.error.message)}`);
+  await prisma.user.update({ where: { email }, data: { verifiedSessions: [] } });
+  redirect("/utilisateurs?mdp=1");
+}
+
+// Envoie à la personne un lien pour choisir elle-même son mot de passe.
+export async function sendPasswordLink(formData: FormData) {
+  await requireAccess("utilisateurs", "edit");
+  const email = String(formData.get("email") ?? "").toLowerCase();
+  const admin = adminClient();
+  if (!admin || !email) redirect("/utilisateurs?erreur=service");
+  if (!(await findAuthUser(admin!, email))) {
+    // Compte de connexion pas encore créé : il l'est, sans mot de passe utilisable.
+    await admin!.auth.admin.createUser({ email, email_confirm: true });
+  }
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const { error } = await admin!.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?type=recovery` });
+  redirect(error ? `/utilisateurs?erreur=${error.status === 429 ? "trop" : "service"}` : "/utilisateurs?lien=1");
 }
