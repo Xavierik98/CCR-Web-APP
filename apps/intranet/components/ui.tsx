@@ -37,7 +37,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-ccr-ink/10 bg-white p-4 shadow-sm md:p-6 ${className}`}>
+    <div className={`rounded-2xl border border-ccr-ink/10 bg-white/85 backdrop-blur-md p-4 shadow-sm md:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -54,7 +54,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 }
 
 export const fieldClass =
-  "mt-1 w-full rounded-lg border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
+  "mt-1 w-full rounded-lg border border-ccr-ink/15 bg-white/80 backdrop-blur px-3 py-2 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
@@ -152,7 +152,7 @@ export function Notice({ children, tone = "gold" }: { children: ReactNode; tone?
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-ccr-ink/10 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-ccr-ink/10 bg-white/85 backdrop-blur-md">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-ccr-ink/10 bg-ccr-ink/[0.03] text-xs uppercase tracking-wide text-ccr-ink/50">
           <tr>
