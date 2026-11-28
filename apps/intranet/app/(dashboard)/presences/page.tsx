@@ -44,6 +44,12 @@ export default async function PresencesPage({
 
   return (
     <>
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-ccr-gold/5 via-transparent to-ccr-blue/7 backdrop-blur-2xl" />
+        <div className="absolute -top-64 left-1/4 h-96 w-96 rounded-full bg-ccr-gold/12 blur-3xl" />
+        <div className="absolute -right-48 bottom-1/3 h-80 w-80 rounded-full bg-ccr-blue/10 blur-3xl" />
+      </div>
+
       <PageHeader title="Présences" subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement." />
       {erreur ? <Notice tone="magenta">Cette date n&rsquo;est pas valide.</Notice> : null}
 

@@ -59,6 +59,12 @@ export default async function MembresPage({
 
   return (
     <>
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-ccr-blue/5 via-transparent to-ccr-gold/6 backdrop-blur-2xl" />
+        <div className="absolute -top-96 right-1/3 h-96 w-96 rounded-full bg-ccr-blue/10 blur-3xl" />
+        <div className="absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-ccr-gold/8 blur-3xl" />
+      </div>
+
       <PageHeader
         title="Membres"
         subtitle={`${total} fiche${total > 1 ? "s" : ""}`}
