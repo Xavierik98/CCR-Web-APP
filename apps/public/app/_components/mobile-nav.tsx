@@ -42,7 +42,7 @@ export function MobileNav({
   }, [open]);
 
   const close = () => setOpen(false);
-  const all = [{ href: "/", label: "Accueil" }, ...links, { href: "/#soutenir", label: "Faire un don" }];
+  const all = [{ href: "/", label: "Accueil" }, ...links, { href: "/faire-un-don", label: "Faire un don" }];
 
   return (
     <div className="md:hidden">
@@ -148,8 +148,11 @@ export function MobileNav({
           <Link
             href="/demande-de-soutien"
             onClick={close}
-            className="rounded-2xl bg-ccr-gold px-5 py-3 text-center text-sm font-semibold text-ccr-ink shadow-[0_8px_20px_-10px_rgba(227,166,56,0.9)] active:scale-[0.98]"
+            className="btn-aide inline-flex items-center justify-center gap-2 rounded-2xl bg-ccr-gold px-5 py-3 text-center text-sm font-semibold text-ccr-ink active:scale-[0.98]"
           >
+            <svg viewBox="0 0 24 24" fill="currentColor" className="coeur h-4 w-4 text-ccr-magenta" aria-hidden="true">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
             Besoin d&rsquo;aide ?
           </Link>
           <div className="grid grid-cols-2 gap-3">

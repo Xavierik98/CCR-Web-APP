@@ -326,7 +326,7 @@ export default async function HomePage() {
                 L&rsquo;accompagnement social de l&rsquo;église peut vous aider (denrées alimentaires, produits de première nécessité). Faites une demande en toute discrétion.
               </span>
             </span>
-            <span className="relative hidden shrink-0 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream transition-colors group-hover:bg-ccr-magenta sm:inline-block">
+            <span className="btn-aide relative hidden shrink-0 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream transition-colors group-hover:bg-ccr-magenta sm:inline-block">
               Demander un soutien
             </span>
             <span aria-hidden="true" className="relative text-xl text-ccr-magenta sm:hidden">&rarr;</span>
@@ -352,10 +352,16 @@ export default async function HomePage() {
                   pendant le culte ou par virement bancaire.
                 </p>
                 <Link
+                  href="/faire-un-don"
+                  className="mt-4 mr-2 inline-flex items-center gap-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-magenta"
+                >
+                  Toutes les façons de donner &rarr;
+                </Link>
+                <Link
                   href="/engagement"
                   className="mt-4 inline-flex items-center gap-2 rounded-full border border-ccr-ink/20 bg-white/70 px-5 py-2.5 text-sm font-semibold backdrop-blur transition-colors hover:border-ccr-ink"
                 >
-                  Prendre un engagement (loyer, campagnes) &rarr;
+                  Prendre un engagement, à tout moment &rarr;
                 </Link>
               </div>
               <div className="rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur sm:p-6">

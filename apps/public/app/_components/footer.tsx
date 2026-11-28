@@ -19,7 +19,7 @@ const NAV = [
   { href: "/departements", label: "Départements" },
   { href: "/actualites", label: "Actualités" },
   { href: "/galerie", label: "Galerie" },
-  { href: "/#soutenir", label: "Faire un don" },
+  { href: "/faire-un-don", label: "Faire un don" },
   { href: "/demande-de-soutien", label: "Demander un soutien" },
   { href: "/engagement", label: "Prendre un engagement" },
   { href: "/contact", label: "Contact" },

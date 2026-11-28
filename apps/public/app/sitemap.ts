@@ -13,6 +13,8 @@ const routes = [
   "/mon-eglise-a-un-besoin",
   "/galerie",
   "/demande-de-soutien",
+  "/faire-un-don",
+  "/engagement",
   "/actualites",
   "/contact",
 ];

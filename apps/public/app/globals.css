@@ -432,3 +432,48 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* Bouton « Besoin d'aide ? » : le cœur bat, un reflet traverse le bouton et
+   un halo respire, pour attirer l'œil sans gêner la lecture. */
+@keyframes heartbeat {
+  0%, 60%, 100% { transform: scale(1); }
+  10% { transform: scale(1.28); }
+  20% { transform: scale(1); }
+  30% { transform: scale(1.2); }
+  40% { transform: scale(1); }
+}
+@keyframes shine {
+  0%, 55% { transform: translateX(-130%) skewX(-20deg); }
+  100% { transform: translateX(230%) skewX(-20deg); }
+}
+@keyframes halo {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(218, 41, 121, 0.45), 0 8px 24px -10px rgba(227, 166, 56, 0.9); }
+  50% { box-shadow: 0 0 0 10px rgba(218, 41, 121, 0), 0 8px 24px -10px rgba(227, 166, 56, 0.9); }
+}
+.btn-aide {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  animation: halo 2.4s ease-in-out infinite;
+}
+.btn-aide::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+.btn-aide .coeur {
+  animation: heartbeat 1.8s ease-in-out infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-aide,
+  .btn-aide::after,
+  .btn-aide .coeur {
+    animation: none;
+  }
+}
