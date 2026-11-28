@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   acces: "Votre adresse n'a pas encore accès à l'intranet. Demandez à un administrateur de l'ajouter.",
   lien: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau.",
   email: "Indiquez votre adresse e-mail.",
+  inactif: "Vous avez été déconnecté après 30 minutes sans activité. Demandez un nouveau lien pour vous reconnecter.",
 };
 
 export default async function LoginPage({

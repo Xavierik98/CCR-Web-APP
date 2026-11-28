@@ -106,6 +106,7 @@ model Member {
   groupId            String?
   group              Group?                 @relation("GroupMembers", fields: [groupId], references: [id], onDelete: SetNull)
   ledGroup           Group?                 @relation("GroupLeader")
+  houseChurches      HouseChurch[]
   attendances        Attendance[]
   pledges            Pledge[]
   socialSupport      SocialSupportRecord?
@@ -134,6 +135,7 @@ model Department {
   memberships DepartmentMembership[]
   groups      Group[]
   needs       NeedsStatement[]
+  expenses    Expense[]
 }
 
 // Une personne peut servir dans plusieurs départements, avec une fonction
@@ -567,6 +569,65 @@ model NeedsStatement {
   decidedAt    DateTime?
   decisionNote String?
   updatedAt    DateTime   @default(now()) @updatedAt
+  expenses     Expense[]
 
   @@index([status, createdAt])
+}
+
+enum CollectionService {
+  SUNDAY
+  TUESDAY
+  FRIDAY
+  OTHER
+}
+
+// Offrandes et dîmes recueillies à un culte (mardi, vendredi, dimanche),
+// comptées puis enregistrées par la trésorerie.
+model ServiceCollection {
+  id         String            @id @default(cuid())
+  date       DateTime
+  service    CollectionService
+  label      String?
+  offering   Decimal           @default(0)
+  tithe      Decimal           @default(0)
+  other      Decimal           @default(0)
+  countedBy  String?
+  note       String?
+  recordedBy String
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @default(now()) @updatedAt
+
+  @@index([date])
+}
+
+// Dépense effectuée, rattachée si besoin à un état de besoin validé.
+model Expense {
+  id           String          @id @default(cuid())
+  spentAt      DateTime
+  label        String
+  amount       Decimal
+  paidTo       String?
+  receiptUrl   String?
+  departmentId String?
+  department   Department?     @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  needId       String?
+  need         NeedsStatement? @relation(fields: [needId], references: [id], onDelete: SetNull)
+  note         String?
+  recordedBy   String
+  createdAt    DateTime        @default(now())
+
+  @@index([spentAt])
+}
+
+// Église de maison : réunion par quartier, avec son responsable.
+model HouseChurch {
+  id           String   @id @default(cuid())
+  neighborhood String   @unique
+  leaderId     String?
+  leader       Member?  @relation(fields: [leaderId], references: [id], onDelete: SetNull)
+  // Responsable ou informations à confirmer.
+  toVerify     Boolean  @default(false)
+  meetingInfo  String?
+  notes        String?
+  updatedAt    DateTime @default(now()) @updatedAt
 }

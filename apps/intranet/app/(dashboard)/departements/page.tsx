@@ -1,6 +1,6 @@
 import { prisma } from "@ccr/database";
 import Link from "next/link";
-import { Button, Card, Input, PageHeader, Table } from "@/components/ui";
+import { Button, ButtonLink, Card, Input, PageHeader, Table } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
 import { saveDepartment, saveGroup } from "./actions";
@@ -23,7 +23,7 @@ export default async function DepartementsPage() {
 
   return (
     <>
-      <PageHeader title="Départements et groupes" />
+      <PageHeader title="Départements et groupes" action={<ButtonLink href="/departements/eglises-de-maison" variant="secondary">Églises de maison</ButtonLink>} />
 
       <div className="grid gap-8 xl:grid-cols-2">
         <section>

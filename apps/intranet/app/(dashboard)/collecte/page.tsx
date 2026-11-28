@@ -5,6 +5,7 @@ import { Badge, Card, Notice, PageHeader } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
 import { CampaignForm } from "@/components/campaign-form";
+import { CollecteTabs } from "@/components/collecte-tabs";
 import { markReminded } from "./actions";
 import { campaignPhase, currentMonth, mad, monthLabel, needsReminder, pledgeStatus, pledgeSummary, pledgesToRemind, reminderLink, withMonth } from "@/lib/pledges";
 
@@ -43,7 +44,8 @@ export default async function CollectePage({
 
   return (
     <>
-      <PageHeader title="Collecte et engagements" subtitle="Qui a donné, qui reste à relancer, et où en est chaque campagne." />
+      <PageHeader title="Trésorerie" subtitle="Campagnes, engagements, relances, offrandes des cultes, dépenses et bilan." />
+      <CollecteTabs current="engagements" />
       {erreur === "dates" ? (
         <Notice tone="magenta">La date de fin doit être après la date de début.</Notice>
       ) : erreur ? (

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
-import { deleteUser, saveLeaderAccess, saveUser } from "./actions";
+import { deleteUser, resetMfa, saveLeaderAccess, saveUser } from "./actions";
+import { MFA_ROLES } from "@/lib/mfa";
 
 // Rôle proposé selon la fonction du responsable (modifiable avant d'enregistrer).
 function suggestedRole(functions: string[], deptRoles: string[], title: string | null): Role {
@@ -21,10 +22,10 @@ function suggestedRole(functions: string[], deptRoles: string[], title: string |
 export default async function UtilisateursPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string }>;
+  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mfa?: string }>;
 }) {
   const me = await requireAccess("utilisateurs");
-  const { enregistre, revoque, erreur } = await searchParams;
+  const { enregistre, revoque, erreur, mfa } = await searchParams;
   const [users, membersWithEmail, leaders] = await Promise.all([
     prisma.user.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }], include: { member: true } }),
     prisma.member.findMany({
@@ -48,6 +49,7 @@ export default async function UtilisateursPage({
     }),
   ]);
   const sansEmail = leaders.filter((l) => !l.email && !l.user).length;
+  const sansTel = leaders.filter((l) => !l.phone).length;
   const withAccess = new Set(users.map((u) => u.email));
   const candidates = membersWithEmail.filter((m) => m.email && !withAccess.has(m.email.toLowerCase()));
 
@@ -60,21 +62,27 @@ export default async function UtilisateursPage({
       />
       {enregistre ? <Notice>Accès enregistré.</Notice> : null}
       {revoque ? <Notice>Accès révoqué.</Notice> : null}
+      {mfa ? <Notice>Double authentification réinitialisée : la personne la réactivera à sa prochaine connexion.</Notice> : null}
+      {erreur === "mfa" ? <Notice tone="magenta">Réinitialisation impossible : clé de service Supabase absente.</Notice> : null}
+      {erreur === "mfa-compte" ? <Notice tone="magenta">Cette personne ne s&rsquo;est encore jamais connectée : rien à réinitialiser.</Notice> : null}
       {erreur === "email" ? <Notice tone="magenta">Adresse e-mail ou rôle invalide.</Notice> : null}
+      {erreur === "telephone" ? <Notice tone="magenta">Le téléphone du responsable est obligatoire (ex. : +212 6XX XX XX XX).</Notice> : null}
       {erreur === "pris" ? <Notice tone="magenta">Cette adresse est déjà liée au compte d&rsquo;une autre personne.</Notice> : null}
       {erreur === "soi" ? <Notice tone="magenta">Vous ne pouvez pas retirer votre propre accès de super administrateur.</Notice> : null}
 
       <section id="responsables" className="mb-8 scroll-mt-6">
         <h2 className="font-display text-xl font-bold">Responsables : e-mail et accès</h2>
         <p className="mt-1 text-sm text-ccr-ink/60">
-          Chaque responsable reçoit un e-mail et un accès avec le rôle de sa fonction. {sansEmail ? `${sansEmail} responsable(s) sans e-mail pour l'instant.` : "Tous les responsables ont un e-mail."}
+          E-mail et téléphone obligatoires pour chaque responsable, qui reçoit un accès avec le rôle de sa fonction.{" "}
+          {sansEmail || sansTel ? `Manquants : ${sansEmail} e-mail(s), ${sansTel} téléphone(s).` : "Tous les responsables ont leur e-mail et leur téléphone."}
         </p>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-ccr-ink/[0.06] bg-white">
-          <table className="w-full min-w-[760px] text-left text-sm">
+          <table className="w-full min-w-[920px] text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-ccr-ink/50">
               <tr>
                 <th className="px-4 py-3">Responsable</th>
                 <th className="px-4 py-3">E-mail</th>
+                <th className="px-4 py-3">Téléphone</th>
                 <th className="px-4 py-3">Rôle</th>
                 <th className="px-4 py-3">Accès</th>
                 <th className="px-4 py-3" />
@@ -85,7 +93,7 @@ export default async function UtilisateursPage({
                 const depts = l.memberships.filter((m) => m.role?.toLowerCase().startsWith("responsable"));
                 const formId = `resp-${l.id}`;
                 return (
-                  <tr key={l.id} className={!l.email && !l.user ? "bg-ccr-magenta/[0.03]" : ""}>
+                  <tr key={l.id} className={(!l.email && !l.user) || !l.phone ? "bg-ccr-magenta/[0.03]" : ""}>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{fullName(l)}</p>
                       <p className="text-xs text-ccr-ink/50">
@@ -97,6 +105,9 @@ export default async function UtilisateursPage({
                         <input type="hidden" name="memberId" value={l.id} />
                       </form>
                       <Input form={formId} name="email" type="email" defaultValue={l.user?.email ?? l.email ?? ""} placeholder="adresse@exemple.com" className="mt-0 min-w-[220px]" required />
+                    </td>
+                    <td className="px-4 py-3">
+                      <Input form={formId} name="phone" type="tel" defaultValue={l.phone ?? ""} placeholder="+212 6XX XX XX XX" className="mt-0 min-w-[150px]" required />
                     </td>
                     <td className="px-4 py-3">
                       <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ROLE_LABELS} className="mt-0" />
@@ -136,6 +147,14 @@ export default async function UtilisateursPage({
                   : "Pas encore d'activité"}
               </td>
               <td className="px-4 py-3">
+                {MFA_ROLES.includes(u.role) ? (
+                  <form action={resetMfa} className="mb-1">
+                    <input type="hidden" name="email" value={u.email} />
+                    <button type="submit" className="whitespace-nowrap text-xs font-semibold text-ccr-ink/60 hover:text-ccr-ink hover:underline">
+                      Réinitialiser la double auth.
+                    </button>
+                  </form>
+                ) : null}
                 {u.email !== me.email ? (
                   <form action={deleteUser}>
                     <input type="hidden" name="email" value={u.email} />

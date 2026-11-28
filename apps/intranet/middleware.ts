@@ -1,6 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const ACTIVITY_COOKIE = "ccr_activite";
+const INACTIVITY_MS = 30 * 60 * 1000;
+
 const PUBLIC_PATHS = ["/login", "/auth", "/ma-fiche", "/agenda/", "/api/cron/", "/api/soutien", "/api/message", "/api/actualites", "/api/engagement"];
 
 // Rafraîchit la session Supabase à chaque requête et renvoie vers la page de
@@ -37,6 +40,18 @@ export async function middleware(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   if (!data.user && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
+  }
+  // Déconnexion automatique après 30 minutes sans activité sur cet appareil.
+  if (data.user && !isPublic) {
+    const last = Number(request.cookies.get(ACTIVITY_COOKIE)?.value ?? 0);
+    if (last && Date.now() - last > INACTIVITY_MS) {
+      await supabase.auth.signOut();
+      const out = NextResponse.redirect(new URL("/login?erreur=inactif", request.url));
+      for (const c of response.cookies.getAll()) out.cookies.set(c);
+      out.cookies.delete(ACTIVITY_COOKIE);
+      return out;
+    }
+    response.cookies.set(ACTIVITY_COOKIE, String(Date.now()), { httpOnly: true, secure: true, sameSite: "lax", path: "/" });
   }
   return response;
 }

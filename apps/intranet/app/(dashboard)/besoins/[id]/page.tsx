@@ -8,6 +8,7 @@ import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate, toDateInput } from "@/lib/labels";
 import { NEED_STATUS, departmentsFor, mad, readItems } from "@/lib/needs";
 import { peopleNames } from "@/lib/people";
+import { deleteExpense, saveExpense } from "../../collecte/finance-actions";
 import { decideNeed, deleteNeed, saveNeed } from "../actions";
 
 // État de besoin : document imprimable (ou enregistrable en PDF), décision
@@ -23,13 +24,15 @@ export default async function BesoinPage({
   const decider = canEdit(user.role, "besoins");
   const { id } = await params;
   const sp = await searchParams;
-  const n = await prisma.needsStatement.findUnique({ where: { id }, include: { department: true } });
+  const n = await prisma.needsStatement.findUnique({ where: { id }, include: { department: true, expenses: { orderBy: { spentAt: "asc" } } } });
   if (!n) notFound();
   const mine = await departmentsFor(user);
   if (!decider && !["ADMIN", "SECRETARY"].includes(user.role) && !mine.some((d) => d.id === n.departmentId)) redirect("/besoins");
   const items = readItems(n.items);
   const name = await peopleNames([n.createdBy, n.decidedBy]);
   const editable = n.status === "SUBMITTED" && (n.createdBy === user.email || decider);
+  const treasury = canEdit(user.role, "collecte");
+  const spent = n.expenses.reduce((s, e) => s + Number(e.amount), 0);
   const when = (d: Date) => d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" });
 
   if (sp.modifier && editable) {
@@ -66,6 +69,8 @@ export default async function BesoinPage({
         {sp.enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
         {sp.decision ? <Notice>Décision enregistrée.</Notice> : null}
         {sp.erreur === "motif" ? <Notice tone="magenta">Indiquez le motif du refus.</Notice> : null}
+        {sp.depense ? <Notice>Dépense enregistrée et rattachée à cet état de besoin.</Notice> : null}
+        {sp.erreur === "depense" ? <Notice tone="magenta">Indiquez la date, le libellé et le montant de la dépense.</Notice> : null}
         {sp.erreur === "verrouille" ? <Notice tone="magenta">Cet état de besoin a déjà été traité : il ne peut plus être modifié.</Notice> : null}
       </div>
 
@@ -118,6 +123,36 @@ export default async function BesoinPage({
             {n.decisionNote ? <span className="block text-ccr-ink/70">{n.decisionNote}</span> : null}
           </p>
         ) : null}
+        {n.expenses.length ? (
+          <div className="mt-5">
+            <p className="text-sm font-semibold">Dépenses effectuées</p>
+            <ul className="mt-1 divide-y divide-ccr-ink/5 text-sm">
+              {n.expenses.map((e) => (
+                <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
+                  <span>
+                    {formatDate(e.spentAt)} : {e.label}
+                    {e.paidTo ? <span className="text-ccr-ink/50"> ({e.paidTo})</span> : null}
+                    {e.receiptUrl ? <a href={e.receiptUrl} target="_blank" rel="noreferrer" className="ml-2 text-xs text-ccr-blue hover:underline print:hidden">justificatif</a> : null}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <b>{mad(Number(e.amount))}</b>
+                    {treasury ? (
+                      <form action={deleteExpense} className="print:hidden">
+                        <input type="hidden" name="id" value={e.id} />
+                        <input type="hidden" name="retour" value="besoin" />
+                        <button type="submit" className="text-xs text-ccr-magenta hover:underline">Supprimer</button>
+                      </form>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-right text-sm">
+              Dépensé : <b>{mad(spent)}</b>
+              {n.total !== null ? <span className="text-ccr-ink/60"> sur {mad(Number(n.total))} estimés ({Math.round((spent / Number(n.total)) * 100)} %)</span> : null}
+            </p>
+          </div>
+        ) : null}
         <div className="mt-10 hidden grid-cols-2 gap-10 text-sm print:grid">
           <div className="border-t border-ccr-ink/30 pt-2">Le responsable du département</div>
           <div className="border-t border-ccr-ink/30 pt-2">Le pasteur ou la trésorerie</div>
@@ -134,6 +169,23 @@ export default async function BesoinPage({
           </form>
         ) : null}
       </div>
+
+      {treasury && (n.status === "APPROVED" || n.status === "PARTIAL" || n.status === "DONE") ? (
+        <Card className="mt-6 max-w-4xl print:hidden">
+          <h2 className="font-display text-lg font-bold">Enregistrer une dépense pour cet état de besoin</h2>
+          <form action={saveExpense} className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr_1fr_1fr_auto] sm:items-end">
+            <input type="hidden" name="needId" value={n.id} />
+            <Field label="Date"><Input name="spentAt" type="date" defaultValue={new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" })} required /></Field>
+            <Field label="Libellé"><Input name="label" defaultValue={n.title} required /></Field>
+            <Field label="Montant (MAD)"><Input name="amount" inputMode="decimal" required /></Field>
+            <Field label="Payé à"><Input name="paidTo" /></Field>
+            <Button type="submit">Ajouter</Button>
+          </form>
+          <p className="mt-2 text-xs text-ccr-ink/50">
+            Pour joindre la photo du reçu, utilisez <a href={`/collecte/depenses?besoin=${n.id}`} className="font-semibold text-ccr-blue hover:underline">Trésorerie, Dépenses</a>.
+          </p>
+        </Card>
+      ) : null}
 
       {decider ? (
         <Card className="mt-6 max-w-4xl print:hidden">

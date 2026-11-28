@@ -2,6 +2,7 @@ import { prisma, type Role } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { sessionIdFromToken, trackActivity } from "./audit";
+import { assurance, mfaRequired } from "./mfa";
 import { createSupabaseServerClient } from "./supabase";
 
 export type CurrentUser = { id: string; email: string; role: Role };
@@ -82,6 +83,11 @@ export function canEdit(role: Role, module: Module) {
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login?erreur=acces");
+  // Double authentification exigée pour les rôles sensibles.
+  if (mfaRequired(user.role)) {
+    const level = await assurance();
+    if (level && level.currentLevel !== "aal2") redirect(level.nextLevel === "aal2" ? "/securite/code" : "/securite/activer");
+  }
   return user;
 }
 

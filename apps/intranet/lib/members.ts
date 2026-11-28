@@ -11,6 +11,7 @@ export const CHURCH_FUNCTIONS = [
   "Responsable de département",
   "Responsable de la jeunesse",
   "Responsable de la trésorerie",
+  "Responsable d'église de maison",
   "Responsable des chantres (Glad)",
   "Chantre (Glad)",
   "Musicien",
