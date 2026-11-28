@@ -51,11 +51,25 @@ export async function POST(req: Request) {
       });
     }
 
+    // Nettoyer les titres : retirer "Maman", "Soeur", "Frère", "Papa"
+    const invalidTitles = ["Maman", "Soeur", "Frère", "Papa"];
+    const updatedMembers = await prisma.member.updateMany({
+      where: { title: { in: invalidTitles } },
+      data: { title: null },
+    });
+
+    // Corriger Arsène KIFILA en "Assistant Pasteur"
+    await prisma.member.updateMany({
+      where: { firstName: "Arsène", lastName: "KIFILA" },
+      data: { title: "Assistant Pasteur" },
+    });
+
     return NextResponse.json({
       ok: true,
       deleted: deleted.count + toDelete.length,
       remaining: validDepts.length,
-      message: `Nettoyage terminé : ${deleted.count + toDelete.length} départements supprimés`,
+      titlesRemoved: updatedMembers.count,
+      message: `Nettoyage terminé : ${deleted.count + toDelete.length} départements supprimés, ${updatedMembers.count} titres nettoyés`,
     });
   } catch (error) {
     console.error("Cleanup error:", error);

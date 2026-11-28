@@ -44,10 +44,10 @@ export default async function PresencesPage({
 
   return (
     <>
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-ccr-gold/10 via-transparent to-ccr-blue/10 backdrop-blur-xl" />
-        <div className="absolute -top-64 left-1/4 h-96 w-96 rounded-full bg-ccr-gold/18 blur-3xl" />
-        <div className="absolute -right-48 bottom-1/3 h-80 w-80 rounded-full bg-ccr-blue/14 blur-3xl" />
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-ccr-blue/25 via-ccr-cream/15 to-ccr-gold/25" />
+        <div className="absolute -top-64 left-1/4 h-96 w-96 rounded-full bg-ccr-gold/40 blur-2xl" />
+        <div className="absolute -right-48 bottom-1/3 h-80 w-80 rounded-full bg-ccr-blue/35 blur-2xl" />
       </div>
 
       <PageHeader title="Présences" subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement." />
