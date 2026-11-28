@@ -15,10 +15,10 @@ import { NEED_STATUS, departmentsFor, mad as madNeed } from "@/lib/needs";
 import { qty } from "@/lib/stock";
 
 const TONES = {
-  gold: "bg-ccr-gold/15 text-[#b07a12]",
-  blue: "bg-ccr-blue/10 text-ccr-blue",
-  magenta: "bg-ccr-magenta/10 text-ccr-magenta",
-  ink: "bg-ccr-ink/5 text-ccr-ink/70",
+  gold: "bg-gradient-to-br from-amber-50 to-amber-100/50 text-amber-700",
+  blue: "bg-gradient-to-br from-blue-50 to-blue-100/50 text-blue-600",
+  magenta: "bg-gradient-to-br from-pink-50 to-pink-100/50 text-pink-600",
+  ink: "bg-gradient-to-br from-slate-50 to-slate-100/30 text-slate-600",
 };
 
 function StatCard({
@@ -37,7 +37,7 @@ function StatCard({
   href?: string;
 }) {
   const body = (
-    <div className="h-full rounded-2xl border border-ccr-ink/[0.06] bg-white p-3.5 shadow-[0_1px_2px_rgba(32,28,22,0.04)] transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(32,28,22,0.18)] md:p-5">
+    <div className="h-full rounded-3xl bg-white/60 backdrop-blur-xl border border-white/40 p-4 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-all duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:bg-white/80 group md:p-5">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs leading-tight text-ccr-ink/60 md:text-sm">{label}</p>
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full md:h-10 md:w-10 ${TONES[tone]}`}>
@@ -53,7 +53,7 @@ function StatCard({
 
 function Panel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-ccr-ink/[0.06] bg-white p-6 shadow-[0_1px_2px_rgba(32,28,22,0.04)] ${className}`}>
+    <section className={`rounded-3xl bg-white/60 backdrop-blur-xl border border-white/40 p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-all duration-300 ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="font-display text-xl font-bold">{title}</h2>
         {action}
@@ -308,7 +308,7 @@ export default async function TableauDeBordPage({
                         {b.urgent ? ", urgent" : ""}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${b.status === "SUBMITTED" ? "bg-ccr-magenta/10 text-ccr-magenta" : "bg-ccr-blue/10 text-ccr-blue"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${b.status === "SUBMITTED" ? "bg-gradient-to-br from-pink-50 to-pink-100/50 text-pink-600" : "bg-gradient-to-br from-blue-50 to-blue-100/50 text-blue-600"}`}>
                       {NEED_STATUS[b.status].label}
                     </span>
                   </Link>
@@ -539,7 +539,7 @@ export default async function TableauDeBordPage({
         {see.actualites ? (
           <section className="rounded-2xl border-2 border-dashed border-ccr-ink/15 p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ccr-gold/15 text-[#b07a12]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-50 to-amber-100/50 text-amber-700">
                 <Icon name="pen" className="h-5 w-5" />
               </span>
               <h2 className="font-display text-xl font-bold">Publications</h2>
