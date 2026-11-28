@@ -28,6 +28,13 @@ export async function loginPassword(formData: FormData) {
     await recordAuthEvent("LOGIN_FAILED", email, allowed?.id);
     redirect("/login?erreur=identifiants");
   }
+  // Interrupteur de secours (variable LOGIN_EMAIL_STEP=off sur Vercel) : tant
+  // qu'aucun service d'envoi d'e-mails n'est branché, Supabase limite les
+  // envois à 2 par heure ; le mot de passe suffit alors, temporairement.
+  if (process.env.LOGIN_EMAIL_STEP === "off") {
+    const { data: s } = await supabase!.auth.getSession();
+    if (s.session && (await markVerified(email, s.session.access_token))) redirect("/tableau-de-bord");
+  }
   // Le mot de passe seul n'ouvre pas l'intranet : la session est refermée
   // et le code à usage unique est envoyé.
   await supabase!.auth.signOut({ scope: "local" });
