@@ -37,7 +37,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-ccr-ink/10 bg-gradient-to-br from-white/50 via-white/40 to-white/50 backdrop-blur-xl p-4 shadow-sm md:p-6 ${className}`}>
+    <div className={`rounded-3xl border border-white/40 bg-white/60 backdrop-blur-xl p-4 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-all duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:bg-white/80 md:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -54,7 +54,7 @@ export function Stat({ label, value, hint }: { label: string; value: ReactNode; 
 }
 
 export const fieldClass =
-  "mt-1 w-full rounded-lg border border-ccr-ink/15 bg-white/60 backdrop-blur px-3 py-2 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
+  "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
@@ -104,7 +104,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors disabled:opacity-50 ${styles} ${props.className ?? ""}`}
+      className={`rounded-full px-6 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-50 shadow-sm hover:shadow-md active:scale-95 ${styles} ${props.className ?? ""}`}
     />
   );
 }
