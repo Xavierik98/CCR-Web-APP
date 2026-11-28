@@ -126,15 +126,43 @@ export default async function MaFichePage({
                       <input name="birthDate" type="date" required className={field} />
                     </label>
                   </div>
-                  <label className="block">
-                    <span className="text-sm font-semibold">Situation professionnelle <span className="text-red-600">*</span></span>
-                    <select name="professionalStatus" required className={field} defaultValue="">
-                      <option value="" disabled>Choisir…</option>
-                      {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
-                        <option key={k} value={k}>{v}</option>
-                      ))}
-                    </select>
-                  </label>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="text-sm font-semibold">Situation professionnelle <span className="text-red-600">*</span></span>
+                      <select name="professionalStatus" required className={field} defaultValue="">
+                        <option value="" disabled>Choisir…</option>
+                        {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
+                          <option key={k} value={k}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold">Situation matrimoniale</span>
+                      <select name="maritalStatus" className={field} defaultValue="">
+                        <option value="">Je préfère ne pas répondre</option>
+                        <option value="SINGLE">Célibataire</option>
+                        <option value="MARRIED">Marié(e)</option>
+                        <option value="DIVORCED">Divorcé(e)</option>
+                        <option value="WIDOWED">Veuf(ve)</option>
+                        <option value="DOMESTIC_PARTNERSHIP">En union libre</option>
+                      </select>
+                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                    </label>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="text-sm font-semibold">Numéro d'identité nationale</span>
+                      <input name="idNumber" className={field} placeholder="Ex. ABC123456" />
+                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold">Numéro d'urgence</span>
+                      <input name="emergencyPhone" type="tel" className={field} placeholder="+212 6XX XX XX XX" autoComplete="tel-national" />
+                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                    </label>
+                  </div>
                 </fieldset>
 
                 <fieldset className="space-y-4">
