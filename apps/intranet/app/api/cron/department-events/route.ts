@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { getTodayEvents, notifyDepartmentEvent } from "@/lib/department-events";
+import { notifyDepartmentEvent } from "@/lib/department-events";
+import { prisma } from "@ccr/database";
 
-// Cron job exécuté quotidiennement à 06:00 UTC (correspond à 06:00 Casablanca)
-// Envoie des rappels pour les événements récurrents du jour
 export async function GET(req: Request) {
   const authHeader = req.headers.get("Authorization");
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -10,7 +9,22 @@ export async function GET(req: Request) {
   }
 
   try {
-    const events = await getTodayEvents();
+    const days: Array<"SUNDAY" | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY"> = [
+      "SUNDAY",
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY",
+      "SATURDAY",
+    ];
+    const today = new Date();
+    const dayOfWeek = days[today.getUTCDay()];
+
+    const events = await prisma.departmentEvent.findMany({
+      where: { dayOfWeek, isActive: true },
+      include: { department: { include: { memberships: { include: { member: true } } } } },
+    });
 
     const results = await Promise.all(
       events.map((e) =>
