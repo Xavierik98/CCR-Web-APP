@@ -44,10 +44,22 @@ export default async function PresencesPage({
 
   return (
     <>
+      <style>{`
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+          animation: gradientShift 8s ease infinite;
+          background-size: 200% 200%;
+        }
+      `}</style>
+
       <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-ccr-blue/25 via-ccr-cream/15 to-ccr-gold/25" />
-        <div className="absolute -top-64 left-1/4 h-96 w-96 rounded-full bg-ccr-gold/40 blur-2xl" />
-        <div className="absolute -right-48 bottom-1/3 h-80 w-80 rounded-full bg-ccr-blue/35 blur-2xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-ccr-blue via-[#5ba3c7] via-ccr-gold to-ccr-blue/80 animate-gradient" />
+        <div className="absolute -top-64 left-1/4 h-96 w-96 rounded-full bg-ccr-gold opacity-70 blur-3xl mix-blend-multiply" />
+        <div className="absolute -right-48 bottom-1/3 h-80 w-80 rounded-full bg-ccr-blue opacity-60 blur-3xl mix-blend-screen" />
       </div>
 
       <PageHeader title="Présences" subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement." />
