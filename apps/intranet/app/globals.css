@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Animations fluides iOS-style */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Smooth transitions par défaut */
+  * {
+    @apply transition-colors duration-200;
+  }
+
+  /* Boutons : click animation */
+  button, a[role="button"] {
+    @apply active:opacity-75;
+  }
+}
+
 /* Garde-fou : jamais de défilement horizontal (un élément trop large ne
    doit pas réduire toute la page sur téléphone). */
 html,
@@ -13,4 +31,20 @@ body {
    textes longs) : le contenu défile dans sa carte au lieu de déborder. */
 .grid > * {
   min-width: 0;
+}
+
+/* Effets iOS : glassmorphism, gradients doux */
+.glass {
+  @apply backdrop-blur-xl backdrop-saturate-150 bg-white/10;
+}
+
+/* Spinner/loading iOS-style */
+@keyframes spin-ease {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  animation: spin-ease 2s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
 }

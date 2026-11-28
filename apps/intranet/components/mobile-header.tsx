@@ -7,8 +7,6 @@ import { signOut } from "@/app/(auth)/login/actions";
 import { Icon } from "./icons";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
-// Téléphone : barre du haut compacte (logo, notifications, menu) et menu
-// plein écran avec toutes les rubriques, le profil et la déconnexion.
 export function MobileHeader({
   items,
   name,
@@ -39,59 +37,108 @@ export function MobileHeader({
 
   return (
     <div className="md:hidden print:hidden">
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-ccr-ink px-4 text-ccr-cream">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-8 w-auto" />
-          <div className="min-w-0 leading-tight">
-            <p className="font-display text-base font-bold">CCR Famille</p>
-            <p className="truncate text-[10px] text-ccr-gold-light/80">{current?.label ?? "Espace gestion"}</p>
+      {/* Top bar iOS-style : sticky, blur backdrop, elevated */}
+      <header className="sticky top-0 z-40 backdrop-blur-xl backdrop-saturate-150 bg-ccr-ink/80 border-b border-ccr-cream/5">
+        <div className="flex h-16 items-center justify-between px-4">
+          {/* Logo + section */}
+          <div className="flex min-w-0 items-center gap-3">
+            <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-9 w-auto" />
+            <div className="min-w-0">
+              <p className="font-display text-lg font-black leading-5 text-ccr-cream">{current?.label ?? "Tableau de bord"}</p>
+              <p className="text-xs font-medium text-ccr-gold-light/70">Bonjour {name.split(" ")[0]}</p>
+            </div>
           </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Ouvrir le menu"
-          className="relative flex h-10 items-center gap-2 rounded-full bg-ccr-cream/10 pl-1 pr-3 text-sm font-semibold"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ccr-gold text-xs font-bold text-ccr-ink">{initials}</span>
-          Menu
-          {pending ? <span className="absolute -right-1 -top-1 rounded-full bg-ccr-magenta px-1.5 text-[10px] font-bold text-white">{pending}</span> : null}
-        </button>
-      </header>
 
-      <div
-        className={`fixed inset-0 z-50 flex flex-col bg-ccr-ink text-ccr-cream transition-all duration-300 ${open ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
-        aria-hidden={!open}
-      >
-        <div className="flex h-14 shrink-0 items-center justify-between px-4">
-          <div className="flex items-center gap-2.5">
-            <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-8 w-auto" />
-            <p className="font-display text-base font-bold">CCR Famille</p>
-          </div>
-          <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le menu" className="flex h-10 w-10 items-center justify-center rounded-full bg-ccr-cream/10 text-xl">
-            ×
+          {/* Menu button avec notifications */}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Menu"
+            className="group relative flex items-center gap-2 px-3 py-2 rounded-full active:scale-95 transition-all duration-150 hover:bg-ccr-cream/10"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold/80 text-xs font-bold text-ccr-ink shadow-lg shadow-ccr-gold/20">
+              {initials}
+            </span>
+            {pending > 0 && (
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-ccr-magenta to-ccr-magenta/80 text-xs font-black text-white shadow-lg shadow-ccr-magenta/40">
+                {pending}
+              </span>
+            )}
           </button>
         </div>
-        <div className="mx-4 mb-3 flex items-center gap-3 rounded-2xl bg-ccr-cream/[0.06] p-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ccr-gold text-sm font-bold text-ccr-ink">{initials}</span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold">{name}</p>
-            <p className="truncate text-xs text-ccr-gold-light">{role}</p>
-            <p className="truncate text-[11px] text-ccr-cream/50">{email}</p>
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto pb-4">
-          <SidebarNav items={items} onNavigate={() => setOpen(false)} />
-        </div>
-        <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-ccr-cream/10 p-4">
-          <a href={siteUrl} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl bg-ccr-cream/10 py-3 text-sm font-semibold">
-            Voir le site <Icon name="arrow" className="h-4 w-4 -rotate-45" />
-          </a>
-          <form action={signOut}>
-            <button type="submit" className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-ccr-magenta/90 py-3 text-sm font-semibold text-white">
-              <Icon name="logout" className="h-4 w-4" /> Déconnexion
+      </header>
+
+      {/* Menu fullscreen drawer avec animations fluides */}
+      <div
+        className={`fixed inset-0 z-50 flex flex-col transition-all duration-300 ease-out ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!open}
+      >
+        {/* Backdrop */}
+        <div
+          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-all duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+          onClick={() => setOpen(false)}
+        />
+
+        {/* Menu content */}
+        <div className={`relative z-10 ml-auto h-full w-full max-w-xs flex flex-col bg-ccr-ink text-ccr-cream shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
+          {/* Header */}
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-ccr-cream/10 px-4 backdrop-blur-xl">
+            <div className="flex items-center gap-3">
+              <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-8 w-auto" />
+              <span className="font-display text-lg font-black">Menu</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Fermer"
+              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-ccr-cream/10 active:scale-90 transition-all duration-150 text-2xl font-light"
+            >
+              ×
             </button>
-          </form>
+          </div>
+
+          {/* Profile card */}
+          <div className="mx-4 mt-4 mb-2 rounded-2xl bg-gradient-to-br from-ccr-gold/10 to-ccr-magenta/10 border border-ccr-cream/10 p-4 backdrop-blur">
+            <div className="flex items-start gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold/80 text-sm font-black text-ccr-ink shadow-lg">
+                {initials}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-sm font-bold text-ccr-cream leading-tight">{name}</p>
+                <p className="text-xs text-ccr-gold-light font-medium">{role}</p>
+                <p className="text-[11px] text-ccr-cream/40 mt-1 truncate">{email}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <div className="flex-1 overflow-y-auto px-2 py-3">
+            <SidebarNav items={items} onNavigate={() => setOpen(false)} />
+          </div>
+
+          {/* Actions */}
+          <div className="shrink-0 space-y-2 border-t border-ccr-cream/10 p-4">
+            <a
+              href={siteUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-center gap-2 rounded-xl bg-ccr-blue/20 hover:bg-ccr-blue/30 border border-ccr-blue/30 py-3 font-semibold text-sm text-ccr-cream transition-colors active:scale-95"
+            >
+              Voir le site
+              <Icon name="arrow" className="h-4 w-4 -rotate-45" />
+            </a>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-ccr-magenta to-ccr-magenta/70 hover:from-ccr-magenta/90 hover:to-ccr-magenta/60 py-3 font-bold text-sm text-white shadow-lg shadow-ccr-magenta/30 transition-all active:scale-95"
+              >
+                <Icon name="logout" className="h-4 w-4" />
+                Déconnexion
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>

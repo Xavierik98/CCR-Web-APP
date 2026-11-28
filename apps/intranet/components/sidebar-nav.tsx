@@ -11,7 +11,7 @@ export type NavItem = { href: string; label: string; icon: IconName; count?: num
 export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-col gap-1 px-3 md:flex-1 md:overflow-y-auto">
+    <nav className="flex flex-col gap-2 md:flex-1 md:overflow-y-auto">
       {items.map((item) => {
         const seg = (p: string) => p.split("/")[1];
         const active = pathname === item.href || seg(pathname) === seg(item.href);
@@ -21,18 +21,20 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
             href={item.href}
             aria-current={active ? "page" : undefined}
             onClick={onNavigate}
-            className={`group flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition-colors ${
+            className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-150 active:scale-95 md:px-3 md:py-2.5 ${
               active
-                ? "bg-ccr-gold font-semibold text-ccr-ink"
-                : "text-ccr-cream/70 hover:bg-ccr-cream/[0.07] hover:text-ccr-cream"
+                ? "bg-gradient-to-r from-ccr-gold to-ccr-gold/80 font-semibold text-ccr-ink shadow-lg shadow-ccr-gold/20"
+                : "text-ccr-cream/70 hover:bg-ccr-cream/[0.08] hover:text-ccr-cream md:hover:bg-ccr-cream/[0.07]"
             }`}
           >
-            <Icon name={item.icon} className={`h-[18px] w-[18px] shrink-0 ${active ? "" : "text-ccr-cream/50 group-hover:text-ccr-gold-light"}`} />
-            <span className="flex-1">{item.label}</span>
+            <Icon name={item.icon} className={`h-5 w-5 shrink-0 md:h-[18px] md:w-[18px] ${active ? "text-ccr-ink" : "text-ccr-cream/50 group-hover:text-ccr-gold-light transition-colors"}`} />
+            <span className="flex-1 md:text-sm">{item.label}</span>
             {item.count ? (
               <span
-                className={`rounded-full px-2 text-xs font-bold ${
-                  active ? "bg-ccr-ink/15" : "bg-ccr-magenta text-white"
+                className={`ml-auto inline-flex h-6 min-w-6 items-center justify-center rounded-full px-2 text-xs font-black transition-all ${
+                  active
+                    ? "bg-ccr-ink/15 text-ccr-ink"
+                    : "bg-gradient-to-r from-ccr-magenta to-ccr-magenta/80 text-white shadow-lg shadow-ccr-magenta/20"
                 }`}
               >
                 {item.count}
