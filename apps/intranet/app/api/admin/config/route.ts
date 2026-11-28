@@ -10,22 +10,31 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
+    const { key, value } = body;
 
-    // Sauvegarder chaque clé de configuration
-    for (const [key, value] of Object.entries(body)) {
-      if (typeof value === "string" && value.trim()) {
-        await prisma.config.upsert({
-          where: { key },
-          update: { value, updatedBy: user.id },
-          create: { key, value, updatedBy: user.id },
-        });
-      }
+    if (!key || !value) {
+      return NextResponse.json(
+        { error: "Key et value requis" },
+        { status: 400 }
+      );
     }
 
-    return NextResponse.json({
-      ok: true,
-      message: "Configuration sauvegardée",
+    await prisma.config.upsert({
+      where: { key },
+      update: {
+        value,
+        updatedBy: user.id,
+        updatedAt: new Date(),
+      },
+      create: {
+        key,
+        value,
+        label: key,
+        updatedBy: user.id,
+      },
     });
+
+    return NextResponse.json({ ok: true, message: "Configuré" });
   } catch (error) {
     console.error("Config error:", error);
     return NextResponse.json(
@@ -43,14 +52,10 @@ export async function GET(req: Request) {
     }
 
     const configs = await prisma.config.findMany({
-      where: { key: { startsWith: "whatsapp_group_" } },
       select: { key: true, label: true, updatedAt: true },
     });
 
-    return NextResponse.json({
-      ok: true,
-      configs,
-    });
+    return NextResponse.json({ ok: true, configs });
   } catch (error) {
     console.error("Config GET error:", error);
     return NextResponse.json(
