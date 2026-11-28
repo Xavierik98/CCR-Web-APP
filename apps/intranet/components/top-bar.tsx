@@ -11,14 +11,14 @@ export function TopBar({ siteUrl }: { siteUrl: string }) {
   const home = pathname === "/tableau-de-bord";
 
   return (
-    <div className="mb-6 flex items-center justify-between gap-3 print:hidden">
+    <div className={`mb-4 items-center justify-between gap-3 print:hidden md:mb-6 ${home ? "hidden md:flex" : "flex"}`}>
       {home ? (
         <span />
       ) : (
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? router.back() : router.push("/tableau-de-bord"))}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-sm font-semibold text-ccr-ink/80 transition-colors hover:border-ccr-ink/40 hover:text-ccr-ink"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ccr-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ccr-ink/80 md:px-4 md:py-2 md:text-sm transition-colors hover:border-ccr-ink/40 hover:text-ccr-ink"
         >
           <Icon name="arrow" className="h-4 w-4 rotate-180" />
           Retour
@@ -28,7 +28,7 @@ export function TopBar({ siteUrl }: { siteUrl: string }) {
         href={siteUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-1.5 rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-ink/85"
+        className="hidden items-center gap-1.5 rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-ink/85 md:inline-flex"
       >
         Voir le site web
         <Icon name="arrow" className="h-4 w-4 -rotate-45" />

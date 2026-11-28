@@ -6,10 +6,12 @@ import { Icon, type IconName } from "./icons";
 
 export type NavItem = { href: string; label: string; icon: IconName; count?: number };
 
-export function SidebarNav({ items }: { items: NavItem[] }) {
+// Liste verticale des rubriques : colonne de gauche sur ordinateur, menu
+// plein écran sur téléphone.
+export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible md:pb-0">
+    <nav className="flex flex-col gap-1 px-3 md:flex-1 md:overflow-y-auto">
       {items.map((item) => {
         const seg = (p: string) => p.split("/")[1];
         const active = pathname === item.href || seg(pathname) === seg(item.href);
@@ -18,6 +20,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
+            onClick={onNavigate}
             className={`group flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition-colors ${
               active
                 ? "bg-ccr-gold font-semibold text-ccr-ink"

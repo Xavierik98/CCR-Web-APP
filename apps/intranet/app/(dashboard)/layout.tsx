@@ -1,6 +1,7 @@
 import { prisma } from "@ccr/database";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
+import { MobileHeader } from "@/components/mobile-header";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { TopBar } from "@/components/top-bar";
 import { ROLE_LABELS, canEdit, canView, getDisplayName, requireUser, type Module } from "@/lib/auth";
@@ -66,7 +67,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen bg-ccr-cream md:flex print:bg-white">
-      <aside className="bg-ccr-ink text-ccr-cream print:hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] md:shrink-0 md:flex-col">
+      <MobileHeader items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} siteUrl={SITE_URL} />
+      <aside className="hidden bg-ccr-ink text-ccr-cream print:hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] md:shrink-0 md:flex-col">
         <div className="flex items-center gap-3 px-6 pb-6 pt-6">
           <Image src="/logo-ccr-famille.png" alt="" width={32} height={56} className="h-11 w-auto" />
           <div>
@@ -75,7 +77,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
         <SidebarNav items={items} />
-        <div className="border-t border-ccr-cream/10 p-3 md:p-4">
+        <div className="mt-auto border-t border-ccr-cream/10 p-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ccr-cream/10 text-xs font-bold text-ccr-gold-light">
               {initials}
@@ -94,7 +96,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-8 print:p-0">
+      <main className="min-w-0 flex-1 px-4 py-4 md:px-10 md:py-8 print:p-0">
         <TopBar siteUrl={SITE_URL} />
         {children}
       </main>

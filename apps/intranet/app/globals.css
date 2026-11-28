@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Garde-fou : jamais de défilement horizontal (un élément trop large ne
+   doit pas réduire toute la page sur téléphone). */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Une cellule de grille ne s'élargit jamais au-delà de sa colonne (tableaux,
+   textes longs) : le contenu défile dans sa carte au lieu de déborder. */
+.grid > * {
+  min-width: 0;
+}

@@ -37,15 +37,15 @@ function StatCard({
   href?: string;
 }) {
   const body = (
-    <div className="h-full rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 shadow-[0_1px_2px_rgba(32,28,22,0.04)] transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(32,28,22,0.18)]">
-      <div className="flex items-start justify-between">
-        <p className="text-sm text-ccr-ink/60">{label}</p>
-        <span className={`flex h-10 w-10 items-center justify-center rounded-full ${TONES[tone]}`}>
-          <Icon name={icon} className="h-5 w-5" />
+    <div className="h-full rounded-2xl border border-ccr-ink/[0.06] bg-white p-3.5 shadow-[0_1px_2px_rgba(32,28,22,0.04)] transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(32,28,22,0.18)] md:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs leading-tight text-ccr-ink/60 md:text-sm">{label}</p>
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full md:h-10 md:w-10 ${TONES[tone]}`}>
+          <Icon name={icon} className="h-4 w-4 md:h-5 md:w-5" />
         </span>
       </div>
-      <p className="mt-1 font-display text-4xl font-black [font-variant-numeric:lining-nums]">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-ccr-ink/50">{hint}</p> : null}
+      <p className="mt-1 font-display text-2xl font-black [font-variant-numeric:lining-nums] md:text-4xl">{value}</p>
+      {hint ? <p className="mt-1 text-[11px] leading-snug text-ccr-ink/50 md:text-xs">{hint}</p> : null}
     </div>
   );
   return href ? <Link href={href}>{body}</Link> : body;
@@ -188,10 +188,10 @@ export default async function TableauDeBordPage({
 
   return (
     <>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-8 md:gap-4">
         <div>
           <p className="text-sm capitalize text-ccr-ink/50">{today}</p>
-          <h1 className="mt-1 font-display text-3xl font-black md:text-4xl">Bonjour {(await getDisplayName(user)).first} !</h1>
+          <h1 className="mt-1 font-display text-2xl font-black md:text-4xl">Bonjour {(await getDisplayName(user)).first} !</h1>
           <p className="mt-1 text-sm text-ccr-ink/60">Votre tableau de bord : la vie de l&rsquo;église en un coup d&rsquo;œil, calculée en direct.</p>
         </div>
         {canEdit(user.role, "actualites") ? (
@@ -277,9 +277,9 @@ export default async function TableauDeBordPage({
           {besoins.length === 0 ? (
             <p className="mt-2 text-sm text-ccr-ink/60">Aucun état de besoin en cours.</p>
           ) : (
-            <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
               {besoins.map((b) => (
-                <li key={b.id}>
+                <li key={b.id} className="min-w-0">
                   <Link href={`/besoins/${b.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-ccr-cream px-4 py-3 hover:bg-ccr-gold/10">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{b.title}</span>
@@ -348,10 +348,10 @@ export default async function TableauDeBordPage({
             </h2>
             <MoreLink href="/mes-taches">Toutes mes tâches &rarr;</MoreLink>
           </div>
-          <ul className="mt-3 grid gap-2 md:grid-cols-3">
+          <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3">
             {rappels.map((t) => (
-              <li key={t.id} className="rounded-xl bg-white px-4 py-3">
-                <p className="truncate text-sm font-semibold">{t.title}</p>
+              <li key={t.id} className="min-w-0 rounded-xl bg-white px-4 py-3">
+                <p className="line-clamp-2 text-sm font-semibold">{t.title}</p>
                 <p className={`text-xs ${t.dueAt < new Date() ? "font-semibold text-ccr-magenta" : "text-ccr-ink/60"}`}>{formatDue(t.dueAt)}</p>
               </li>
             ))}
@@ -359,7 +359,7 @@ export default async function TableauDeBordPage({
         </section>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard
           icon="users"
           tone="gold"

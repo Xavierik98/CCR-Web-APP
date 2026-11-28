@@ -73,13 +73,14 @@ export default async function MaFichePage({
                 <fieldset className="space-y-4">
                   <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">1. Vous</legend>
                   <label className="block">
-                    <span className="text-sm font-semibold">Titre <span className="font-normal text-ccr-ink/50">(facultatif)</span></span>
+                    <span className="text-sm font-semibold">Titre</span>
                     <select name="title" className={field} defaultValue="">
                       <option value="">Aucun</option>
                       {TITLES.map((t) => (
                         <option key={t} value={t}>{t}</option>
                       ))}
                     </select>
+                    <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
                   </label>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <CheckedField kind="name" label="Nom(s)" name="lastName" autoComplete="family-name" hint="Exemple : KIFILA" inputClassName={field} />
@@ -152,8 +153,9 @@ export default async function MaFichePage({
                 </fieldset>
 
                 <label className="block">
-                  <span className="text-sm font-semibold">Un mot pour l&rsquo;équipe <span className="font-normal text-ccr-ink/50">(facultatif)</span></span>
+                  <span className="text-sm font-semibold">Un mot pour l&rsquo;équipe</span>
                   <textarea name="message" rows={2} className={field} />
+                  <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
                 </label>
 
                 {/* Partie confidentielle : lue uniquement par les responsables des dossiers de séjour. */}

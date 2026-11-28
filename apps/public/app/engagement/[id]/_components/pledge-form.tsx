@@ -49,17 +49,18 @@ export function PledgeForm({ id, mensuel, nom }: { id: string; mensuel: boolean;
       )}
       <label className="col-span-full block">
         <span className="text-sm font-semibold">
-          Montant de votre engagement {mensuel ? "par mois" : ""} <span className="font-normal text-ccr-ink/50">(en dirhams, facultatif)</span>
+          Montant {mensuel ? "par mois" : ""} (MAD)
         </span>
         <div className="relative">
           <input name="montant" inputMode="decimal" placeholder="Ex. 200" className={`${field} pr-16`} />
           <span className="pointer-events-none absolute right-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-ccr-ink/50">MAD</span>
         </div>
-        <span className="mt-1 block text-xs text-ccr-ink/50">Laissez vide si vous préférez en parler avec la trésorerie.</span>
+        <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif : laissez vide si vous préférez en parler avec la trésorerie.</span>
       </label>
       <label className="col-span-full block">
-        <span className="text-sm font-semibold">Message (facultatif)</span>
+        <span className="text-sm font-semibold">Message</span>
         <textarea name="message" rows={2} className={field} />
+        <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
       </label>
     </SiteForm>
   );

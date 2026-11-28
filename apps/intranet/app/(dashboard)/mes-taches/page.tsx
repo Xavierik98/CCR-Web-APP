@@ -74,14 +74,14 @@ export default async function MesTachesPage({
               const late = t.dueAt < now;
               return (
                 <Card key={t.id} className={late ? "border-ccr-magenta/40" : ""}>
-                  <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="min-w-0 flex-1">
-                      <p className="font-display text-lg font-bold">{t.title}</p>
+                      <p className="font-display text-base font-bold md:text-lg">{t.title}</p>
                       <p className={`text-sm ${late ? "font-semibold text-ccr-magenta" : "text-ccr-ink/60"}`}>
                         {formatDue(t.dueAt)} {late ? <Badge tone="magenta">En retard</Badge> : null}
                       </p>
                       {t.description ? <p className="mt-2 whitespace-pre-line text-sm text-ccr-ink/80">{t.description}</p> : null}
-                      <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold">
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
                         <a href={googleCalendarUrl(t)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
                           Ajouter à Google Agenda
                         </a>
@@ -90,9 +90,9 @@ export default async function MesTachesPage({
                         </a>
                       </div>
                     </div>
-                    <form action={toggleTask}>
+                    <form action={toggleTask} className="shrink-0">
                       <input type="hidden" name="id" value={t.id} />
-                      <Button type="submit">C&rsquo;est fait</Button>
+                      <Button type="submit" className="w-full sm:w-auto">C&rsquo;est fait</Button>
                     </form>
                   </div>
                 </Card>

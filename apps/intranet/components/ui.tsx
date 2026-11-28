@@ -13,7 +13,7 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-8">
+    <div className="mb-5 md:mb-8">
       {back ? (
         <Link
           href={back.href}
@@ -24,7 +24,7 @@ export function PageHeader({
       ) : null}
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-black">{title}</h1>
+          <h1 className="font-display text-2xl font-black md:text-3xl">{title}</h1>
           {subtitle ? (
             <p className="mt-1 text-sm text-ccr-ink/60">{subtitle}</p>
           ) : null}
@@ -37,7 +37,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-ccr-ink/10 bg-white p-6 shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-ccr-ink/10 bg-white p-4 shadow-sm md:p-6 ${className}`}>
       {children}
     </div>
   );

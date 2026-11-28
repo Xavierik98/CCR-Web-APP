@@ -73,11 +73,9 @@ export function SupportForm({ endpoint }: { endpoint: string }) {
           <QuartierField className={field} />
         </label>
         <label className="block">
-          <span className="text-sm font-semibold">
-            Personnes au foyer <span className="font-normal text-ccr-ink/50">(facultatif)</span>
-          </span>
+          <span className="text-sm font-semibold">Personnes au foyer</span>
           <select name="householdSize" className={field} defaultValue="">
-            <option value="">Je préfère ne pas le dire</option>
+            <option value="">Ne pas préciser</option>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
               <option key={n} value={n}>
                 {n} personne{n > 1 ? "s" : ""}
@@ -85,6 +83,7 @@ export function SupportForm({ endpoint }: { endpoint: string }) {
             ))}
             <option value="10">10 personnes ou plus</option>
           </select>
+          <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
         </label>
       </div>
 
@@ -104,8 +103,9 @@ export function SupportForm({ endpoint }: { endpoint: string }) {
       </fieldset>
 
       <label className="block">
-        <span className="text-sm font-semibold">Message (facultatif)</span>
+        <span className="text-sm font-semibold">Message</span>
         <textarea name="message" rows={3} className={field} />
+        <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
       </label>
 
       {state === "error" ? <p className="rounded-xl bg-ccr-magenta/10 p-3 text-sm text-ccr-magenta">{error}</p> : null}
