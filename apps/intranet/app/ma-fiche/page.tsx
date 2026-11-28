@@ -5,6 +5,7 @@ import { CheckedField } from "@ccr/ui/src/checked-field";
 import Image from "next/image";
 import { PROFESSIONAL_LABELS, TITLES } from "@/lib/labels";
 import { CHURCH_FUNCTIONS } from "@/lib/members";
+import { NATIONALITIES } from "@/lib/nationalities";
 import { submitFiche } from "./actions";
 import { ResidencySection } from "./residency-section";
 
@@ -72,16 +73,28 @@ export default async function MaFichePage({
 
                 <fieldset className="space-y-4">
                   <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">1. Vous</legend>
-                  <label className="block">
-                    <span className="text-sm font-semibold">Titre</span>
-                    <select name="title" className={field} defaultValue="">
-                      <option value="">Aucun</option>
-                      {TITLES.map((t) => (
-                        <option key={t} value={t}>{t}</option>
-                      ))}
-                    </select>
-                    <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                  </label>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label className="block">
+                      <span className="text-sm font-semibold">Titre</span>
+                      <select name="title" className={field} defaultValue="">
+                        <option value="">Aucun</option>
+                        {TITLES.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                    </label>
+                    <label className="block">
+                      <span className="text-sm font-semibold">Nationalité</span>
+                      <select name="nationality" className={field} defaultValue="">
+                        <option value="">Choisir…</option>
+                        {NATIONALITIES.map((n) => (
+                          <option key={n} value={n}>{n}</option>
+                        ))}
+                      </select>
+                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                    </label>
+                  </div>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <CheckedField kind="name" label="Nom(s)" name="lastName" autoComplete="family-name" hint="Exemple : KIFILA" inputClassName={field} />
                     <CheckedField kind="name" label="Prénom(s)" name="firstName" autoComplete="given-name" hint="Exemple : Arsène" inputClassName={field} />
