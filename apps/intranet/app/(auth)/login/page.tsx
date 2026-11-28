@@ -15,7 +15,8 @@ const MESSAGES: Record<string, string> = {
   trop: "Trop d'e-mails envoyés en peu de temps. Patientez quelques minutes avant de réessayer.",
   inactif: "Vous avez été déconnecté après 30 minutes sans activité.",
   session: "Votre session n'a pas été ouverte avec la procédure complète. Reconnectez-vous.",
-  lien: "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+  lien: "Ce lien a expiré ou a déjà servi. Reconnectez-vous.",
+  navigateur: "Ouvrez le lien de connexion dans le navigateur où vous avez saisi votre mot de passe, juste après l'avoir saisi.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erreur?: string; change?: string }> }) {

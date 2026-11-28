@@ -4,7 +4,8 @@ import { prisma } from "@ccr/database";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { recordAuthEvent, requestInfo, sessionIdFromToken } from "@/lib/audit";
+import { recordAuthEvent } from "@/lib/audit";
+import { markVerified } from "@/lib/login-verify";
 import { STEP_COOKIE, passwordProblem, readStep, signStep } from "@/lib/login-step";
 import { createSupabaseServerClient } from "@/lib/supabase";
 
@@ -30,7 +31,7 @@ export async function loginPassword(formData: FormData) {
   // Le mot de passe seul n'ouvre pas l'intranet : la session est refermée
   // et le code à usage unique est envoyé.
   await supabase!.auth.signOut({ scope: "local" });
-  const sent = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  const sent = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?etape=code` } });
   if (sent.error) redirect(`/login?erreur=${sent.error.status === 429 ? "trop" : "envoi"}`);
   await recordAuthEvent("LINK_SENT", email, allowed!.id);
   (await cookies()).set(STEP_COOKIE, signStep(email), { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 600 });
@@ -50,24 +51,7 @@ export async function verifyCode(formData: FormData) {
     await recordAuthEvent("LOGIN_FAILED", email!);
     redirect("/login/code?erreur=code");
   }
-  const sessionId = sessionIdFromToken(data!.session!.access_token);
-  const user = await prisma.user.findUnique({ where: { email: email! } });
-  if (!user || !sessionId) redirect("/login?erreur=acces");
-  const info = await requestInfo();
-  await prisma.user.update({
-    where: { id: user!.id },
-    data: {
-      verifiedSessions: [sessionId!, ...user!.verifiedSessions.filter((s) => s !== sessionId)].slice(0, 5),
-      lastSessionId: sessionId,
-      lastLoginAt: new Date(),
-      lastSeenAt: new Date(),
-      lastSeenIp: info.ip,
-      lastSeenCity: info.city,
-      lastSeenCountry: info.country,
-      lastSeenDevice: info.device,
-    },
-  });
-  await recordAuthEvent("LOGIN", email!, user!.id);
+  if (!(await markVerified(email!, data!.session!.access_token))) redirect("/login?erreur=acces");
   jar.delete(STEP_COOKIE);
   redirect("/tableau-de-bord");
 }
@@ -76,7 +60,7 @@ export async function resendCode() {
   const email = readStep((await cookies()).get(STEP_COOKIE)?.value);
   if (!email) redirect("/login?erreur=delai");
   const supabase = await createSupabaseServerClient();
-  const sent = await supabase?.auth.signInWithOtp({ email: email!, options: { shouldCreateUser: false } });
+  const sent = await supabase?.auth.signInWithOtp({ email: email!, options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?etape=code` } });
   redirect(`/login/code?${sent?.error ? (sent.error.status === 429 ? "erreur=trop" : "erreur=envoi") : "renvoye=1"}`);
 }
 
