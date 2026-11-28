@@ -71,8 +71,8 @@ export default async function MaFichePage({
               <form action={submitFiche} className="mt-6 space-y-7">
                 <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-                <fieldset className="space-y-4">
-                  <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">1. Vous</legend>
+                <fieldset className="space-y-4 rounded-2xl border border-ccr-gold/20 bg-gradient-to-br from-ccr-gold/5 to-transparent p-6">
+                  <legend className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">👤 1. Vous</legend>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
                       <span className="text-sm font-semibold">Titre</span>
@@ -165,8 +165,8 @@ export default async function MaFichePage({
                   </div>
                 </fieldset>
 
-                <fieldset className="space-y-4">
-                  <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">2. Votre service</legend>
+                <fieldset className="space-y-4 rounded-2xl border border-ccr-gold/20 bg-gradient-to-br from-ccr-gold/5 to-transparent p-6">
+                  <legend className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">⛪ 2. Votre service</legend>
                   <label className="block">
                     <span className="text-sm font-semibold">Ma fonction dans l&rsquo;église</span>
                     <select name="function" className={field} defaultValue="">
@@ -193,11 +193,13 @@ export default async function MaFichePage({
                   </div>
                 </fieldset>
 
-                <label className="block">
-                  <span className="text-sm font-semibold">Un mot pour l&rsquo;équipe</span>
-                  <textarea name="message" rows={2} className={field} />
-                  <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                </label>
+                <div className="rounded-2xl border border-ccr-gold/20 bg-gradient-to-br from-ccr-gold/5 to-transparent p-6">
+                  <label className="block">
+                    <span className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">💬 Message</span>
+                    <textarea name="message" rows={3} className={field} placeholder="Partagez vos réflexions, besoins ou demandes spéciales…" />
+                    <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                  </label>
+                </div>
 
                 {/* Partie confidentielle : lue uniquement par les responsables des dossiers de séjour. */}
                 <ResidencySection />
