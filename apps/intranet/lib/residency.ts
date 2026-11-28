@@ -5,13 +5,10 @@ export const RESIDENCY_DOCUMENTS = [
   "Attestation de scolarité ou d'inscription",
   "Contrat de bail ou attestation d'hébergement",
   "Contrat ou attestation de travail",
-  "Relevés bancaires",
   "Extrait de casier judiciaire",
   "Certificat médical",
   "Homologation",
   "Légalisation",
-  "Assurance maladie",
-  "Timbre fiscal",
 ] as const;
 
 // Au-delà de ce délai sans avancée, une procédure est signalée « stagnante ».

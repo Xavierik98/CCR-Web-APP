@@ -101,7 +101,7 @@ export function ResidencySection() {
               isValid
                 ? daysRemaining < 45 ? "bg-yellow-50 text-yellow-700" : "bg-green-50 text-green-700"
                 : isInProgress
-                ? "bg-blue-50 text-blue-700"
+                ? daysRemaining <= 30 ? "bg-orange-50 text-orange-700" : "bg-blue-50 text-blue-700"
                 : "bg-red-50 text-red-700"
             }`}>
               <p className="text-xs font-semibold">
@@ -111,8 +111,10 @@ export function ResidencySection() {
                   ? `⚠️ Expire dans ${daysRemaining} jours`
                   : isValid
                   ? `✓ Carte valide pour ${daysRemaining} jours`
+                  : isInProgress && daysRemaining <= 30
+                  ? `🚨 Préparer dossier carte de séjour (délai environ 30 jours)`
                   : isInProgress
-                  ? `ℹ️ Dépôt prévu dans ${daysRemaining} jours`
+                  ? `ℹ️ Récépissé reçu - relancer après 30 jours`
                   : ""}
               </p>
             </div>

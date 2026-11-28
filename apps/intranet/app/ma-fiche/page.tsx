@@ -194,9 +194,9 @@ export default async function MaFichePage({
                 </fieldset>
 
                 <label className="block">
-                  <span className="text-sm font-semibold">💬 Un mot pour l&rsquo;équipe</span>
-                  <textarea name="message" rows={2} className={field} />
-                  <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
+                  <span className="text-sm font-semibold">💬 Notes ou demandes spéciales</span>
+                  <textarea name="message" rows={2} className={field} placeholder="Ex. changement d'adresse prévu, absence temporaire, demande particulière…" />
+                  <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif - pour signaler des changements ou besoins à l'équipe</span>
                 </label>
 
                 {/* Partie confidentielle : lue uniquement par les responsables des dossiers de séjour. */}
