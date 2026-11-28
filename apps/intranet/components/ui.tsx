@@ -37,7 +37,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-ccr-ink/10 bg-white/70 backdrop-blur-md p-4 shadow-sm md:p-6 ${className}`}>
+    <div className={`rounded-2xl border border-ccr-ink/10 bg-gradient-to-br from-white/50 via-white/40 to-white/50 backdrop-blur-xl p-4 shadow-sm md:p-6 ${className}`}>
       {children}
     </div>
   );
