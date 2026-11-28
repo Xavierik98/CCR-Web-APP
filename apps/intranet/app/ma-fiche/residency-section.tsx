@@ -8,7 +8,34 @@ const field = "mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-4 py-
 
 export function ResidencySection() {
   const [status, setStatus] = useState<string>("");
+  const [expiry, setExpiry] = useState<string>("");
+  const [cardNumber, setCardNumber] = useState<string>("");
+  const [daysRemaining, setDaysRemaining] = useState<number | null>(null);
+
   const isValid = status === "VALID";
+  const isInProgress = status === "IN_PROGRESS";
+  const showDocuments = status === "" || !isValid;
+  const showDetails = status !== "" && status !== "NEVER_HAD";
+
+  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newStatus = e.target.value;
+    setStatus(newStatus);
+    setExpiry("");
+    setCardNumber("");
+    setDaysRemaining(null);
+  };
+
+  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const date = e.target.value;
+    setExpiry(date);
+
+    if (date) {
+      const expiryDate = new Date(date);
+      const today = new Date();
+      const diff = Math.ceil((expiryDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      setDaysRemaining(diff);
+    }
+  };
 
   return (
     <details className="group rounded-2xl border border-ccr-ink/10 p-4">
@@ -22,34 +49,80 @@ export function ResidencySection() {
         responsables des dossiers de séjour de l&rsquo;église voient ces informations, pour vous accompagner.
       </p>
 
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        <label className="block">
-          <span className="text-sm font-semibold">Ma situation</span>
-          <select
-            name="residencyStatus"
-            className={field}
-            defaultValue=""
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">Je ne souhaite pas répondre</option>
-            {Object.entries(RESIDENCY_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
-        </label>
+      <label className="mt-3 block">
+        <span className="text-sm font-semibold">Ma situation</span>
+        <select
+          name="residencyStatus"
+          className={field}
+          value={status}
+          onChange={handleStatusChange}
+        >
+          <option value="">Je ne souhaite pas répondre</option>
+          {Object.entries(RESIDENCY_LABELS).map(([k, v]) => (
+            <option key={k} value={k}>{v}</option>
+          ))}
+        </select>
+      </label>
 
-        {/* Afficher les autres champs que si la carte est valide */}
-        {isValid && (
-          <label className="block">
-            <span className="text-sm font-semibold">Date d&rsquo;expiration (carte ou récépissé)</span>
-            <input name="residencyExpiry" type="date" className={field} />
-          </label>
-        )}
-      </div>
+      {/* Détails selon le statut */}
+      {showDetails && (
+        <div className="mt-4 rounded-xl border border-ccr-gold/20 bg-ccr-gold/5 p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-sm font-semibold">
+                {isValid ? "Date d'expiration de la carte" : isInProgress ? "Date de réception du récépissé" : "Date d'expiration"}
+              </span>
+              <input
+                type="date"
+                name="residencyExpiry"
+                value={expiry}
+                onChange={handleExpiryChange}
+                className={field}
+              />
+            </label>
 
-      {/* Documents manquants - visible seulement si pas valide ou pas sélectionné */}
-      {status === "" || !isValid ? (
-        <div className="mt-3">
+            {isValid && (
+              <label className="block">
+                <span className="text-sm font-semibold">Numéro de la carte</span>
+                <input
+                  type="text"
+                  name="cardNumber"
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(e.target.value)}
+                  placeholder="Ex. ABC123456"
+                  className={field}
+                />
+              </label>
+            )}
+          </div>
+
+          {daysRemaining !== null && (
+            <div className={`mt-3 rounded-lg p-3 ${
+              isValid
+                ? daysRemaining < 45 ? "bg-yellow-50 text-yellow-700" : "bg-green-50 text-green-700"
+                : isInProgress
+                ? "bg-blue-50 text-blue-700"
+                : "bg-red-50 text-red-700"
+            }`}>
+              <p className="text-xs font-semibold">
+                {isValid && daysRemaining < 0
+                  ? `⚠️ Carte expirée depuis ${Math.abs(daysRemaining)} jours`
+                  : isValid && daysRemaining < 45
+                  ? `⚠️ Expire dans ${daysRemaining} jours`
+                  : isValid
+                  ? `✓ Carte valide pour ${daysRemaining} jours`
+                  : isInProgress
+                  ? `ℹ️ Dépôt prévu dans ${daysRemaining} jours`
+                  : ""}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Documents manquants - visible seulement si pas valide */}
+      {showDocuments && (
+        <div className="mt-4">
           <p className="text-sm font-semibold">Documents qui me manquent</p>
           <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
             {RESIDENCY_DOCUMENTS.map((d) => (
@@ -60,17 +133,10 @@ export function ResidencySection() {
             ))}
           </div>
         </div>
-      ) : (
-        /* Si valide, montrer que c'est rempli automatiquement */
-        <div className="mt-3 rounded-lg bg-green-50 p-3">
-          <p className="text-xs text-green-700">
-            Vous avez déclaré avoir une carte valide. Les documents ne sont plus visibles.
-          </p>
-        </div>
       )}
 
-      {/* Note de procédure - toujours affichée */}
-      <label className="mt-3 block">
+      {/* Note de procédure */}
+      <label className="mt-4 block">
         <span className="text-sm font-semibold">Où en est ma procédure ?</span>
         <textarea
           name="residencyNote"
