@@ -46,10 +46,10 @@ export default async function DepartementPage({
 
   return (
     <>
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-ccr-gold/8 via-ccr-blue/5 to-ccr-cream/50 backdrop-blur-3xl" />
-        <div className="absolute -top-96 -right-96 h-96 w-96 rounded-full bg-ccr-gold/10 blur-3xl" />
-        <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-ccr-blue/8 blur-2xl" />
+      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-ccr-gold/12 via-ccr-blue/8 to-ccr-cream/40 backdrop-blur-xl" />
+        <div className="absolute -top-96 -right-96 h-96 w-96 rounded-full bg-ccr-gold/18 blur-3xl" />
+        <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-ccr-blue/12 blur-2xl" />
       </div>
 
       <PageHeader

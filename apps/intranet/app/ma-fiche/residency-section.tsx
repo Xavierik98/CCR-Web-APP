@@ -99,7 +99,7 @@ export function ResidencySection() {
           {daysRemaining !== null && (
             <div className={`mt-3 rounded-lg p-3 ${
               isValid
-                ? daysRemaining < 45 ? "bg-yellow-50 text-yellow-700" : "bg-green-50 text-green-700"
+                ? daysRemaining < 45 ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"
                 : isInProgress
                 ? daysRemaining <= 30 ? "bg-orange-50 text-orange-700" : "bg-blue-50 text-blue-700"
                 : "bg-red-50 text-red-700"

@@ -36,6 +36,7 @@ export async function POST(req: Request) {
       "Trésorerie",
       "Partenariat",
       "Responsables des églises de maison",
+      "Intercession",
     ];
 
     const remaining = await prisma.department.findMany({

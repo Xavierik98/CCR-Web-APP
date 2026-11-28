@@ -167,15 +167,6 @@ export default async function MaFichePage({
 
                 <fieldset className="space-y-4">
                   <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">⛪ 2. Votre service</legend>
-                  <label className="block">
-                    <span className="text-sm font-semibold">Ma fonction dans l&rsquo;église</span>
-                    <select name="function" className={field} defaultValue="">
-                      <option value="">Aucune pour l&rsquo;instant</option>
-                      {CHURCH_FUNCTIONS.map((f) => (
-                        <option key={f} value={f}>{f}</option>
-                      ))}
-                    </select>
-                  </label>
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="block">
                       <span className="text-sm font-semibold">Le département où je sers</span>
