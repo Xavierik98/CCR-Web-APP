@@ -69,6 +69,24 @@ enum EventType {
   OTHER
 }
 
+enum DepartmentEventType {
+  REHEARSAL
+  PRAYER
+  CLEANING
+  ANNOUNCEMENT
+  OTHER
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
 enum ContentType {
   NEWS
   EVENT
@@ -136,6 +154,26 @@ model Department {
   groups      Group[]
   needs       NeedsStatement[]
   expenses    Expense[]
+  events      DepartmentEvent[]
+}
+
+// Événements récurrents d'un département (répétitions, prières, nettoyage, annonces).
+// Chaque semaine à jour/heure fixe, notifications mail + WhatsApp envoyées aux responsables.
+model DepartmentEvent {
+  id              String                @id @default(cuid())
+  departmentId    String
+  department      Department            @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  title           String                // Ex: "Répétition Louange", "Prière Département Ordre"
+  description     String?
+  type            DepartmentEventType   @default(OTHER)
+  dayOfWeek       DayOfWeek             // MONDAY, TUESDAY, ... SUNDAY
+  startTime       String                // Format HH:mm (ex: "14:30")
+  endTime         String?               // Format HH:mm
+  notifyLeads     Boolean               @default(true)   // Notifier les leads/responsables
+  notifyAllMembers Boolean              @default(false)  // Notifier tous les membres du département
+  isActive        Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 }
 
 // Une personne peut servir dans plusieurs départements, avec une fonction

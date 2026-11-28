@@ -3,6 +3,7 @@
   "regions": ["dub1"],
   "crons": [
     { "path": "/api/cron/rapport-pasteur", "schedule": "45 13 * * 0" },
-    { "path": "/api/cron/social", "schedule": "0 8 * * *" }
+    { "path": "/api/cron/social", "schedule": "0 8 * * *" },
+    { "path": "/api/cron/department-events", "schedule": "0 6 * * *" }
   ]
 }
