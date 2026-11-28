@@ -8,6 +8,8 @@ export const RESIDENCY_DOCUMENTS = [
   "Relevés bancaires",
   "Extrait de casier judiciaire",
   "Certificat médical",
+  "Homologation",
+  "Légalisation",
   "Assurance maladie",
   "Timbre fiscal",
 ] as const;
