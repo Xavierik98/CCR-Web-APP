@@ -3,7 +3,6 @@
 import { prisma, type MemberCategory, type ProfessionalStatus, type ResidencyStatus } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { checkField } from "@ccr/ui/src/validation";
-import { TITLES } from "@/lib/labels";
 import { normalizePhone } from "@/lib/members";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 
@@ -44,7 +43,6 @@ export async function submitFiche(formData: FormData) {
   if (!category || !CATEGORIES.includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
     redirect("/ma-fiche?erreur=incomplet");
   }
-  const title = text(formData, "title", 30);
   const rs = text(formData, "residencyStatus");
   const rexp = text(formData, "residencyExpiry", 10);
   const docs = new Set<string>(RESIDENCY_DOCUMENTS);
@@ -71,7 +69,6 @@ export async function submitFiche(formData: FormData) {
       email,
       birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? new Date(`${birth}T00:00:00Z`) : null,
       neighborhood,
-      title: title && TITLES.includes(title) ? title : null,
       residencyStatus: rs && ["VALID", "IN_PROGRESS", "EXPIRED", "NEVER_HAD"].includes(rs) ? (rs as ResidencyStatus) : null,
       residencyExpiry: rexp && /^\d{4}-\d{2}-\d{2}$/.test(rexp) ? new Date(`${rexp}T00:00:00Z`) : null,
       residencyMissing: formData.getAll("residencyMissing").map(String).filter((d) => docs.has(d)),
