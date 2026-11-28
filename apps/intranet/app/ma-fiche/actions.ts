@@ -30,6 +30,12 @@ export async function submitFiche(formData: FormData) {
   if (!rawPhone || checkField("phone", rawPhone)) redirect("/ma-fiche?erreur=telephone");
   if (!email || checkField("email", email)) redirect("/ma-fiche?erreur=email");
 
+  // Vérifier que l'email n'est pas déjà enregistré
+  const existingEmail = await prisma.member.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+  });
+  if (existingEmail) redirect("/ma-fiche?erreur=email");
+
   const category = text(formData, "category");
   const pro = text(formData, "professionalStatus");
   const birth = text(formData, "birthDate", 10);
