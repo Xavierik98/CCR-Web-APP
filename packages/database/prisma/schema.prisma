@@ -660,6 +660,16 @@ model Expense {
   @@index([spentAt])
 }
 
+// Configuration sensible de l'application (WhatsApp, etc.), stockée en base plutôt qu'en env.
+// RLS : accessible uniquement par SUPER_ADMIN.
+model Config {
+  key       String   @id // Clé unique (ex: "whatsapp_group_louange", "whatsapp_group_ordre")
+  value     String   // Valeur chiffrée (ex: numéro groupe, URL, token)
+  label     String?  // Description pour l'admin
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?  // ID du User qui a modifié
+}
+
 // Église de maison : réunion par quartier, avec son responsable.
 model HouseChurch {
   id           String   @id @default(cuid())
