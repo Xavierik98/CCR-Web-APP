@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 const PUBLIC_SITE_URL = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL ?? "https://ccr-famille-public.vercel.app";
 
 export const authInput =
-  "mt-1 w-full rounded-lg border border-ccr-ink/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
+  "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 export const authButton =
-  "w-full rounded-full bg-ccr-gold px-6 py-3 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light";
+  "w-full rounded-full bg-ccr-gold px-6 py-3 text-sm font-semibold text-ccr-ink transition-all duration-200 hover:bg-ccr-gold-light shadow-sm hover:shadow-md active:scale-95";
 
 // Cadre commun des pages de connexion.
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
