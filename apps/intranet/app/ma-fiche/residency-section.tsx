@@ -6,12 +6,12 @@ import { RESIDENCY_LABELS } from "@/lib/labels";
 
 const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 
-const statusColors = {
-  VALID: { bg: "bg-ccr-gold/15 border-ccr-gold/30 text-ccr-gold" },
-  IN_PROGRESS: { bg: "bg-ccr-blue/15 border-ccr-blue/30 text-ccr-blue" },
-  EXPIRED: { bg: "bg-ccr-magenta/15 border-ccr-magenta/30 text-ccr-magenta" },
-  DEROGATION: { bg: "bg-amber-50 border-amber-200 text-amber-700" },
-  NEVER_HAD: { bg: "bg-ccr-ink/5 border-ccr-ink/10 text-ccr-ink/60" },
+const statusColors: Record<string, { bg: string; border: string; text: string }> = {
+  VALID: { bg: "bg-ccr-gold/15", border: "border-ccr-gold/30", text: "text-ccr-gold" },
+  IN_PROGRESS: { bg: "bg-ccr-blue/15", border: "border-ccr-blue/30", text: "text-ccr-blue" },
+  EXPIRED: { bg: "bg-ccr-magenta/15", border: "border-ccr-magenta/30", text: "text-ccr-magenta" },
+  DEROGATION: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700" },
+  NEVER_HAD: { bg: "bg-ccr-ink/5", border: "border-ccr-ink/10", text: "text-ccr-ink/60" },
 };
 
 export function ResidencySection() {
@@ -46,7 +46,7 @@ export function ResidencySection() {
     }
   };
 
-  const colors = statusColors[status as keyof typeof statusColors] || statusColors.NEVER_HAD;
+  const colors = statusColors[status] || statusColors.NEVER_HAD;
 
   return (
     <details className="group rounded-3xl bg-white/60 backdrop-blur-xl border border-white/40 p-4 shadow-sm hover:shadow-md transition-all">
@@ -56,8 +56,7 @@ export function ResidencySection() {
       </summary>
 
       <p className="mt-2 text-xs text-slate-500">
-        Pour signaler une procédure en cours, une carte expirée ou des documents manquants. Seuls les
-        responsables des dossiers de séjour de l&rsquo;église voient ces informations, pour vous accompagner.
+        Pour signaler une procédure en cours, une carte expirée ou des documents manquants.
       </p>
 
       <label className="mt-3 block">
@@ -76,7 +75,6 @@ export function ResidencySection() {
         </select>
       </label>
 
-      {/* Détails selon le statut */}
       {showDetails && (
         <div className={`mt-4 rounded-2xl border ${colors.border} ${colors.bg} p-4 transition-colors`}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -84,51 +82,18 @@ export function ResidencySection() {
               <span className="text-sm font-semibold">
                 {isValid ? "Date d'expiration de la carte" : isInProgress ? "Date de réception du récépissé" : isDerogation ? "Date limite dépassée" : "Date d'expiration"}
               </span>
-              <input
-                type="date"
-                name="residencyExpiry"
-                value={expiry}
-                onChange={handleExpiryChange}
-                className={field}
-              />
+              <input type="date" name="residencyExpiry" value={expiry} onChange={handleExpiryChange} className={field} />
             </label>
-
             {isValid && (
               <label className="block">
                 <span className="text-sm font-semibold">Numéro de la carte</span>
-                <input
-                  type="text"
-                  name="cardNumber"
-                  value={cardNumber}
-                  onChange={(e) => setCardNumber(e.target.value)}
-                  placeholder="Ex. ABC123456"
-                  className={field}
-                />
+                <input type="text" name="cardNumber" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} placeholder="Ex. ABC123456" className={field} />
               </label>
             )}
           </div>
-
-          {daysRemaining !== null && (
-            <div className={`mt-3 rounded-lg p-3 ${colors.bg} ${colors.text} font-semibold text-xs`}>
-              {isValid && daysRemaining < 0
-                ? `⚠️ Carte expirée depuis ${Math.abs(daysRemaining)} jours`
-                : isValid && daysRemaining < 45
-                ? `⚠️ Expire dans ${daysRemaining} jours`
-                : isValid
-                ? `✓ Carte valide pour ${daysRemaining} jours`
-                : isInProgress && daysRemaining <= 30
-                ? `🚨 Préparer dossier carte de séjour (délai environ 30 jours)`
-                : isInProgress
-                ? `ℹ️ Récépissé reçu - relancer après 30 jours`
-                : isDerogation
-                ? `🔔 Contacter l'administration pour dérogation`
-                : ""}
-            </div>
-          )}
         </div>
       )}
 
-      {/* Documents manquants - visible seulement si pas valide */}
       {showDocuments && (
         <div className="mt-4">
           <p className="text-sm font-semibold">Documents qui me manquent</p>
@@ -143,15 +108,9 @@ export function ResidencySection() {
         </div>
       )}
 
-      {/* Note de procédure */}
       <label className="mt-4 block">
         <span className="text-sm font-semibold">Où en est ma procédure ?</span>
-        <textarea
-          name="residencyNote"
-          rows={2}
-          className={field}
-          placeholder="Ex. dossier déposé en septembre, pas de réponse depuis"
-        />
+        <textarea name="residencyNote" rows={2} className={field} placeholder="Ex. dossier déposé en septembre" />
       </label>
     </details>
   );
