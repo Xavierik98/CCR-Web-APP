@@ -15,10 +15,10 @@ import { NEED_STATUS, departmentsFor, mad as madNeed } from "@/lib/needs";
 import { qty } from "@/lib/stock";
 
 const TONES = {
-  gold: "bg-gradient-to-br from-amber-50 to-amber-100/50 text-amber-700",
-  blue: "bg-gradient-to-br from-blue-50 to-blue-100/50 text-blue-600",
-  magenta: "bg-gradient-to-br from-pink-50 to-pink-100/50 text-pink-600",
-  ink: "bg-gradient-to-br from-slate-50 to-slate-100/30 text-slate-600",
+  gold: "bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 text-ccr-gold",
+  blue: "bg-gradient-to-br from-ccr-blue/20 to-ccr-blue/10 text-ccr-blue",
+  magenta: "bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 text-ccr-magenta",
+  ink: "bg-gradient-to-br from-ccr-ink/5 to-ccr-ink/10 text-ccr-ink/60",
 };
 
 function StatCard({
@@ -308,7 +308,7 @@ export default async function TableauDeBordPage({
                         {b.urgent ? ", urgent" : ""}
                       </span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${b.status === "SUBMITTED" ? "bg-gradient-to-br from-pink-50 to-pink-100/50 text-pink-600" : "bg-gradient-to-br from-blue-50 to-blue-100/50 text-blue-600"}`}>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${b.status === "SUBMITTED" ? "bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 text-ccr-magenta" : "bg-gradient-to-br from-ccr-blue/20 to-ccr-blue/10 text-ccr-blue"}`}>
                       {NEED_STATUS[b.status].label}
                     </span>
                   </Link>
@@ -539,7 +539,7 @@ export default async function TableauDeBordPage({
         {see.actualites ? (
           <section className="rounded-2xl border-2 border-dashed border-ccr-ink/15 p-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-50 to-amber-100/50 text-amber-700">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 text-ccr-gold">
                 <Icon name="pen" className="h-5 w-5" />
               </span>
               <h2 className="font-display text-xl font-bold">Publications</h2>

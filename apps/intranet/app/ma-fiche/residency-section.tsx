@@ -7,11 +7,11 @@ import { RESIDENCY_LABELS } from "@/lib/labels";
 const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 
 const statusColors = {
-  VALID: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700" },
-  IN_PROGRESS: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
-  EXPIRED: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
-  DEROGATION: { bg: "bg-orange-50", border: "border-orange-200", text: "text-orange-700" },
-  NEVER_HAD: { bg: "bg-slate-50", border: "border-slate-200", text: "text-slate-700" },
+  VALID: { bg: "bg-ccr-gold/15 border-ccr-gold/30 text-ccr-gold" },
+  IN_PROGRESS: { bg: "bg-ccr-blue/15 border-ccr-blue/30 text-ccr-blue" },
+  EXPIRED: { bg: "bg-ccr-magenta/15 border-ccr-magenta/30 text-ccr-magenta" },
+  DEROGATION: { bg: "bg-amber-50 border-amber-200 text-amber-700" },
+  NEVER_HAD: { bg: "bg-ccr-ink/5 border-ccr-ink/10 text-ccr-ink/60" },
 };
 
 export function ResidencySection() {
