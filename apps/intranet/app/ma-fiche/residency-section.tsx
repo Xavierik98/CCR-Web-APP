@@ -4,7 +4,15 @@ import { useState } from "react";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 import { RESIDENCY_LABELS } from "@/lib/labels";
 
-const field = "mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
+const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
+
+const statusColors = {
+  VALID: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700" },
+  IN_PROGRESS: { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700" },
+  EXPIRED: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700" },
+  DEROGATION: { bg: "bg-orange-50", border: "border-orange-200", text: "text-orange-700" },
+  NEVER_HAD: { bg: "bg-slate-50", border: "border-slate-200", text: "text-slate-700" },
+};
 
 export function ResidencySection() {
   const [status, setStatus] = useState<string>("");
@@ -14,6 +22,7 @@ export function ResidencySection() {
 
   const isValid = status === "VALID";
   const isInProgress = status === "IN_PROGRESS";
+  const isDerogation = status === "DEROGATION";
   const showDocuments = status === "" || !isValid;
   const showDetails = status !== "" && status !== "NEVER_HAD";
 
@@ -37,14 +46,16 @@ export function ResidencySection() {
     }
   };
 
+  const colors = statusColors[status as keyof typeof statusColors] || statusColors.NEVER_HAD;
+
   return (
-    <details className="group rounded-2xl border border-ccr-ink/10 p-4">
+    <details className="group rounded-3xl bg-white/60 backdrop-blur-xl border border-white/40 p-4 shadow-sm hover:shadow-md transition-all">
       <summary className="cursor-pointer list-none text-sm font-semibold">
-        3. Titre de séjour <span className="font-normal text-ccr-ink/50">(facultatif et confidentiel)</span>
-        <span className="ml-1 text-ccr-ink/40 group-open:hidden">▸</span>
+        3. Titre de séjour <span className="font-normal text-slate-500">(facultatif et confidentiel)</span>
+        <span className="ml-1 text-slate-400 group-open:hidden">▸</span>
       </summary>
 
-      <p className="mt-2 text-xs text-ccr-ink/60">
+      <p className="mt-2 text-xs text-slate-500">
         Pour signaler une procédure en cours, une carte expirée ou des documents manquants. Seuls les
         responsables des dossiers de séjour de l&rsquo;église voient ces informations, pour vous accompagner.
       </p>
@@ -61,16 +72,17 @@ export function ResidencySection() {
           {Object.entries(RESIDENCY_LABELS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
+          <option value="DEROGATION">En attente de dérogation (délai dépassé)</option>
         </select>
       </label>
 
       {/* Détails selon le statut */}
       {showDetails && (
-        <div className="mt-4 rounded-xl border border-ccr-gold/20 bg-ccr-gold/5 p-4">
+        <div className={`mt-4 rounded-2xl border ${colors.border} ${colors.bg} p-4 transition-colors`}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block">
               <span className="text-sm font-semibold">
-                {isValid ? "Date d'expiration de la carte" : isInProgress ? "Date de réception du récépissé" : "Date d'expiration"}
+                {isValid ? "Date d'expiration de la carte" : isInProgress ? "Date de réception du récépissé" : isDerogation ? "Date limite dépassée" : "Date d'expiration"}
               </span>
               <input
                 type="date"
@@ -97,26 +109,20 @@ export function ResidencySection() {
           </div>
 
           {daysRemaining !== null && (
-            <div className={`mt-3 rounded-lg p-3 ${
-              isValid
-                ? daysRemaining < 45 ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"
+            <div className={`mt-3 rounded-lg p-3 ${colors.bg} ${colors.text} font-semibold text-xs`}>
+              {isValid && daysRemaining < 0
+                ? `⚠️ Carte expirée depuis ${Math.abs(daysRemaining)} jours`
+                : isValid && daysRemaining < 45
+                ? `⚠️ Expire dans ${daysRemaining} jours`
+                : isValid
+                ? `✓ Carte valide pour ${daysRemaining} jours`
+                : isInProgress && daysRemaining <= 30
+                ? `🚨 Préparer dossier carte de séjour (délai environ 30 jours)`
                 : isInProgress
-                ? daysRemaining <= 30 ? "bg-orange-50 text-orange-700" : "bg-blue-50 text-blue-700"
-                : "bg-red-50 text-red-700"
-            }`}>
-              <p className="text-xs font-semibold">
-                {isValid && daysRemaining < 0
-                  ? `⚠️ Carte expirée depuis ${Math.abs(daysRemaining)} jours`
-                  : isValid && daysRemaining < 45
-                  ? `⚠️ Expire dans ${daysRemaining} jours`
-                  : isValid
-                  ? `✓ Carte valide pour ${daysRemaining} jours`
-                  : isInProgress && daysRemaining <= 30
-                  ? `🚨 Préparer dossier carte de séjour (délai environ 30 jours)`
-                  : isInProgress
-                  ? `ℹ️ Récépissé reçu - relancer après 30 jours`
-                  : ""}
-              </p>
+                ? `ℹ️ Récépissé reçu - relancer après 30 jours`
+                : isDerogation
+                ? `🔔 Contacter l'administration pour dérogation`
+                : ""}
             </div>
           )}
         </div>
