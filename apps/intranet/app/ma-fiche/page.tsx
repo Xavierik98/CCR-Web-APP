@@ -16,18 +16,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const ERREURS: Record<string, string> = {
-  nom: "Le nom ou le prénom n'est pas conforme : au moins 2 lettres, sans chiffres ni symboles.",
-  telephone: "Le numéro de téléphone n'est pas conforme. Ex. : +212 6XX XX XX XX",
-  email: "L'adresse e-mail n'est pas conforme. Exemple : prenom.nom@gmail.com",
-  consentement: "Merci de cocher la case d'accord pour envoyer votre fiche.",
-  incomplet: "Fiche incomplète : indiquez si vous êtes une femme, un homme ou un enfant, votre date de naissance, votre quartier et votre situation professionnelle.",
-};
+const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 
-const field =
-  "mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-4 py-3 text-sm outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30";
-
-// Page publique (sans connexion) : chaque membre remplit sa propre fiche.
 export default async function MaFichePage({
   searchParams,
 }: {
@@ -37,170 +27,113 @@ export default async function MaFichePage({
   const departments = merci ? [] : await prisma.department.findMany({ orderBy: { name: "asc" } });
 
   return (
-    <main className="min-h-screen bg-ccr-cream">
+    <main className="min-h-screen bg-gradient-to-br from-ccr-cream via-white to-ccr-cream">
       <div className="bg-ccr-ink px-6 pb-20 pt-10 text-ccr-cream">
         <div className="mx-auto flex max-w-2xl items-center gap-4">
           <Image src="/logo-ccr-famille.png" alt="CCR Famille" width={40} height={70} className="h-14 w-auto" />
           <div>
-            <h1 className="font-display text-3xl font-black">Ma fiche membre</h1>
-            <p className="text-sm text-ccr-cream/70">CCR Famille Casablanca</p>
+            <h1 className="font-display text-3xl font-black">Ma fiche</h1>
+            <p className="text-sm text-ccr-cream/70">3 sections faciles</p>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto -mt-12 max-w-2xl px-6 pb-16">
-        <div className="rounded-3xl bg-white p-8 shadow-[0_20px_50px_-25px_rgba(32,28,22,0.35)]">
-          {merci ? (
-            <div className="text-center">
-              <h2 className="font-display text-2xl font-bold">Merci !</h2>
-              <p className="mt-2 text-ccr-ink/70">
-                Votre fiche a bien été envoyée. Elle sera vérifiée par l&rsquo;équipe avant
-                d&rsquo;être enregistrée.
-              </p>
+      <div className="mx-auto max-w-2xl px-6 py-10">
+        {merci ? (
+          <div className="rounded-2xl bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 backdrop-blur-xl border border-ccr-gold/30 p-6 text-center">
+            <p className="font-display text-xl font-bold text-ccr-gold">✓ Merci!</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Votre fiche a été enregistrée.</p>
+          </div>
+        ) : (
+          <form action={submitFiche} className="space-y-6">
+            {erreur ? (
+              <div className="rounded-2xl bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 backdrop-blur-xl border border-ccr-magenta/30 p-4 text-sm text-ccr-magenta">
+                {erreur}
+              </div>
+            ) : null}
+
+            {/* SECTION 1: IDENTITÉ */}
+            <div className="rounded-2xl bg-white/15 backdrop-blur-3xl border border-white/20 p-6">
+              <h2 className="font-display text-sm font-bold mb-4">1. Identité</h2>
+              <div className="space-y-3">
+                <input name="firstName" placeholder="Prénom" required className={field} />
+                <input name="lastName" placeholder="Nom" required className={field} />
+                <input name="phone" type="tel" placeholder="Téléphone" className={field} />
+                <input name="email" type="email" placeholder="E-mail" className={field} />
+                <QuartierField />
+              </div>
             </div>
-          ) : (
-            <>
-              <p className="text-sm text-ccr-ink/70">
-                Remplissez ou mettez à jour vos informations. Elles remplaceront celles que
-                l&rsquo;église a déjà, après vérification par l&rsquo;équipe.
-              </p>
-              {erreur && ERREURS[erreur] ? (
-                <p className="mt-4 rounded-lg bg-ccr-magenta/10 p-3 text-sm text-ccr-magenta">{ERREURS[erreur]}</p>
-              ) : null}
 
-              <form action={submitFiche} className="mt-6 space-y-7">
-                <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+            {/* SECTION 2: PROFIL */}
+            <div className="rounded-2xl bg-white/15 backdrop-blur-3xl border border-white/20 p-6">
+              <h2 className="font-display text-sm font-bold mb-4">2. Profil</h2>
+              <div className="space-y-3">
+                <select name="category" className={field}>
+                  <option value="">Catégorie</option>
+                  <option value="MAN">Homme</option>
+                  <option value="WOMAN">Femme</option>
+                  <option value="CHILD">Enfant</option>
+                </select>
+                <input name="birthDate" type="date" className={field} />
+                <select name="professionalStatus" className={field}>
+                  <option value="">Situation professionnelle</option>
+                  {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>{v}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-                <fieldset className="space-y-4">
-                  <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">👤 1. Vous</legend>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-sm font-semibold">Nationalité</span>
-                      <select name="nationality" className={field} defaultValue="">
-                        <option value="">Choisir…</option>
-                        {NATIONALITIES.map((n) => (
-                          <option key={n} value={n}>{n}</option>
-                        ))}
-                      </select>
-                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                    </label>
+            {/* SECTION 3: ÉGLISE */}
+            <div className="rounded-2xl bg-white/15 backdrop-blur-3xl border border-white/20 p-6">
+              <h2 className="font-display text-sm font-bold mb-4">3. Église</h2>
+              <div className="space-y-3">
+                <select name="nationality" className={field}>
+                  <option value="">Nationalité</option>
+                  {NATIONALITIES.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+                <select name="department" className={field}>
+                  <option value="">Département</option>
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>{d.name}</option>
+                  ))}
+                </select>
+                <div className="mt-4">
+                  <p className="text-xs font-semibold mb-2">Fonctions</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {CHURCH_FUNCTIONS.map((f) => (
+                      <label key={f} className="flex items-center gap-2 text-sm">
+                        <input type="checkbox" name="functions" value={f} className="accent-ccr-gold" />
+                        {f}
+                      </label>
+                    ))}
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <CheckedField kind="name" label="Nom(s)" name="lastName" autoComplete="family-name" hint="Exemple : KIFILA" inputClassName={field} />
-                    <CheckedField kind="name" label="Prénom(s)" name="firstName" autoComplete="given-name" hint="Exemple : Arsène" inputClassName={field} />
-                    <CheckedField kind="phone" label="Téléphone (WhatsApp)" name="phone" autoComplete="tel" inputClassName={field} />
-                    <CheckedField kind="email" label="E-mail" name="email" autoComplete="email" inputClassName={field} />
-                  </div>
+                </div>
+              </div>
+            </div>
 
-                  <div>
-                    <span className="text-sm font-semibold">Je suis <span className="text-red-600">*</span></span>
-                    <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup">
-                      {(["WOMAN", "MAN", "CHILD"] as const).map((v) => (
-                        <label key={v} className="cursor-pointer">
-                          <input type="radio" name="category" value={v} required className="peer sr-only" />
-                          <span className="block rounded-xl border border-ccr-ink/15 px-3 py-2.5 text-center text-sm font-semibold transition-colors hover:border-ccr-gold peer-checked:border-ccr-gold peer-checked:bg-ccr-gold peer-checked:text-ccr-ink peer-focus-visible:ring-2 peer-focus-visible:ring-ccr-gold/40">
-                            {v === "WOMAN" ? "Une femme" : v === "MAN" ? "Un homme" : "Un enfant"}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </div>
+            {/* RÉSIDENCY */}
+            <ResidencySection />
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-sm font-semibold">Quartier <span className="text-red-600">*</span></span>
-                      <QuartierField className={field} required />
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold">Date de naissance <span className="text-red-600">*</span></span>
-                      <input name="birthDate" type="date" required className={field} />
-                    </label>
-                  </div>
+            {/* CONSENTEMENT */}
+            <label className="flex items-start gap-3 rounded-2xl bg-white/15 backdrop-blur-3xl border border-white/20 p-4">
+              <input type="checkbox" name="consent" required className="mt-1 accent-ccr-gold" />
+              <span className="text-xs text-ccr-ink/70">
+                J'accepte que CCR Famille utilise mes informations pour m'accompagner spirituellement et administrativement.
+              </span>
+            </label>
 
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-sm font-semibold">Situation professionnelle <span className="text-red-600">*</span></span>
-                      <select name="professionalStatus" required className={field} defaultValue="">
-                        <option value="" disabled>Choisir…</option>
-                        {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
-                          <option key={k} value={k}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold">Situation matrimoniale</span>
-                      <select name="maritalStatus" className={field} defaultValue="">
-                        <option value="">Je préfère ne pas répondre</option>
-                        <option value="SINGLE">Célibataire</option>
-                        <option value="MARRIED">Marié(e)</option>
-                        <option value="DIVORCED">Divorcé(e)</option>
-                        <option value="WIDOWED">Veuf(ve)</option>
-                        <option value="DOMESTIC_PARTNERSHIP">En union libre</option>
-                      </select>
-                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                    </label>
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-sm font-semibold">Numéro d'identité nationale</span>
-                      <input name="idNumber" className={field} placeholder="Ex. ABC123456" />
-                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold">Numéro d'urgence</span>
-                      <input name="emergencyPhone" type="tel" className={field} placeholder="+212 6XX XX XX XX" autoComplete="tel-national" />
-                      <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif</span>
-                    </label>
-                  </div>
-                </fieldset>
-
-                <fieldset className="space-y-4">
-                  <legend className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-ccr-gold">⛪ 2. Votre service</legend>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-sm font-semibold">Le département où je sers</span>
-                      <select name="departmentId" className={field} defaultValue="">
-                        <option value="">Aucun pour l&rsquo;instant</option>
-                        {departments.map((d) => (
-                          <option key={d.id} value={d.id}>{d.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="block">
-                      <span className="text-sm font-semibold">Mon rôle dans ce département</span>
-                      <input name="departmentRole" className={field} placeholder="Ex. choriste, technicien" />
-                    </label>
-                  </div>
-                </fieldset>
-
-                <label className="block">
-                  <span className="text-sm font-semibold">💬 Notes ou demandes spéciales</span>
-                  <textarea name="message" rows={2} className={field} placeholder="Ex. changement d'adresse prévu, absence temporaire, demande particulière…" />
-                  <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif - pour signaler des changements ou besoins à l'équipe</span>
-                </label>
-
-                {/* Partie confidentielle : lue uniquement par les responsables des dossiers de séjour. */}
-                <ResidencySection />
-
-                <label className="flex items-start gap-3 rounded-xl bg-ccr-cream p-4 text-sm text-ccr-ink/70">
-                  <input type="checkbox" name="consentement" required className="mt-0.5 h-5 w-5 shrink-0 accent-ccr-gold" />
-                  <span>
-                    J&rsquo;accepte que ces informations soient conservées par CCR Famille pour la vie et
-                    l&rsquo;organisation de l&rsquo;église. <span className="text-red-600">*</span>
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-ccr-gold px-6 py-3.5 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light"
-                >
-                  Envoyer ma fiche
-                </button>
-              </form>
-            </>
-          )}
-        </div>
+            {/* BOUTON */}
+            <button
+              type="submit"
+              className="w-full rounded-full bg-gradient-to-r from-ccr-gold to-ccr-magenta px-6 py-3 text-sm font-semibold text-white transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
+            >
+              Valider ma fiche
+            </button>
+          </form>
+        )}
       </div>
     </main>
   );
