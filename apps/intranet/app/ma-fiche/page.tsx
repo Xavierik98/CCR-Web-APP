@@ -84,8 +84,8 @@ export default async function MaFichePage({
 
             {/* SECTION 1 */}
             <SectionBox number={1} title="Identité">
-              <input name="firstName" placeholder="Prénom" required className={field} />
-              <input name="lastName" placeholder="Nom" required className={field} />
+              <input name="firstName" placeholder="Prénom *" required className={field} />
+              <input name="lastName" placeholder="Nom *" required className={field} />
               <input name="phone" type="tel" placeholder="Téléphone" className={field} />
               <input name="email" type="email" placeholder="E-mail" className={field} />
               <QuartierField />
@@ -93,15 +93,15 @@ export default async function MaFichePage({
 
             {/* SECTION 2 */}
             <SectionBox number={2} title="Profil">
-              <select name="category" className={field}>
-                <option value="">Catégorie</option>
+              <select name="category" required className={field}>
+                <option value="">Catégorie *</option>
                 <option value="MAN">Homme</option>
                 <option value="WOMAN">Femme</option>
                 <option value="CHILD">Enfant</option>
               </select>
-              <input name="birthDate" type="date" className={field} />
-              <select name="professionalStatus" className={field}>
-                <option value="">Situation professionnelle</option>
+              <input name="birthDate" type="date" required className={field} />
+              <select name="professionalStatus" required className={field}>
+                <option value="">Situation pro *</option>
                 {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
@@ -117,10 +117,12 @@ export default async function MaFichePage({
                 ))}
               </select>
               <select name="department" className={field}>
-                <option value="">Département</option>
+                <option value="">Aucun département</option>
+                <option value="none">Je cherche un département</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
+                <option value="communication-media">Communication et Media</option>
               </select>
               <select name="functions" className={field}>
                 <option value="">Fonction dans l'église</option>
@@ -137,7 +139,7 @@ export default async function MaFichePage({
             <label className="flex items-start gap-3 rounded-3xl bg-white/15 backdrop-blur-3xl border border-white/20 p-4">
               <input type="checkbox" name="consent" required className="mt-1 accent-ccr-gold" />
               <span className="text-xs text-ccr-ink/70">
-                J'accepte que CCR Famille utilise mes informations.
+                J'accepte que CCR Famille utilise mes informations. *
               </span>
             </label>
 
