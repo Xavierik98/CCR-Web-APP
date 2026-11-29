@@ -1,7 +1,6 @@
 import { prisma } from "@ccr/database";
 import { QuartierField } from "@ccr/ui/src/quartier-field";
 import type { Metadata } from "next";
-import { CheckedField } from "@ccr/ui/src/checked-field";
 import Image from "next/image";
 import { PROFESSIONAL_LABELS } from "@/lib/labels";
 import { CHURCH_FUNCTIONS } from "@/lib/members";
@@ -11,7 +10,6 @@ import { ResidencySection } from "./residency-section";
 
 export const metadata: Metadata = {
   title: "Ma fiche membre | CCR Famille",
-  description: "Mettez à jour vos informations de membre de CCR Famille Casablanca.",
 };
 
 export const dynamic = "force-dynamic";
@@ -124,17 +122,12 @@ export default async function MaFichePage({
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
               </select>
-              <div className="mt-4">
-                <p className="text-xs font-semibold mb-2">Fonctions</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {CHURCH_FUNCTIONS.map((f) => (
-                    <label key={f} className="flex items-center gap-2 text-sm">
-                      <input type="checkbox" name="functions" value={f} className="accent-ccr-gold" />
-                      {f}
-                    </label>
-                  ))}
-                </div>
-              </div>
+              <select name="functions" className={field}>
+                <option value="">Fonction dans l'église</option>
+                {CHURCH_FUNCTIONS.map((f) => (
+                  <option key={f} value={f}>{f}</option>
+                ))}
+              </select>
             </SectionBox>
 
             {/* RÉSIDENCY */}
@@ -144,7 +137,7 @@ export default async function MaFichePage({
             <label className="flex items-start gap-3 rounded-3xl bg-white/15 backdrop-blur-3xl border border-white/20 p-4">
               <input type="checkbox" name="consent" required className="mt-1 accent-ccr-gold" />
               <span className="text-xs text-ccr-ink/70">
-                J'accepte que CCR Famille utilise mes informations pour m'accompagner spirituellement et administrativement.
+                J'accepte que CCR Famille utilise mes informations.
               </span>
             </label>
 
