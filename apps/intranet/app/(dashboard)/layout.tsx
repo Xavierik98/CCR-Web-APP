@@ -1,5 +1,6 @@
 import { prisma } from "@ccr/database";
 import Image from "next/image";
+import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { IdleLogout } from "@/components/idle-logout";
 import { MobileHeader } from "@/components/mobile-header";
@@ -71,13 +72,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <IdleLogout />
       <MobileHeader items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} siteUrl={SITE_URL} />
       <aside className="hidden bg-ccr-ink text-ccr-cream print:hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] md:shrink-0 md:flex-col">
-        <div className="flex items-center gap-3 px-6 pb-6 pt-6">
+        <Link
+          href="/tableau-de-bord"
+          title="Retour au tableau de bord"
+          className="mx-3 mb-3 mt-3 flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-ccr-cream/10"
+        >
           <Image src="/logo-ccr-famille.png" alt="" width={32} height={56} className="h-11 w-auto" />
           <div>
-            <p className="font-display text-lg font-bold leading-tight">CCR Famille</p>
+            <p className="font-display text-lg font-bold leading-tight">CCR Casablanca</p>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ccr-gold-light/80">Espace gestion</p>
           </div>
-        </div>
+        </Link>
         <SidebarNav items={items} />
         <div className="mt-auto border-t border-ccr-cream/10 p-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">

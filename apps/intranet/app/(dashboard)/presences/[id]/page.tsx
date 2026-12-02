@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SendReportButton } from "@/components/send-report-button";
 import { WhatsAppPreview } from "@/components/whatsapp-preview";
 import { Button, Card, Input, Notice, PageHeader } from "@/components/ui";
+import { isAttendanceLocked } from "@/lib/attendance-lock";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate } from "@/lib/labels";
 import { eventReport } from "@/lib/pastor-report";
@@ -18,7 +19,6 @@ export default async function PointagePage({
   searchParams: Promise<{ rapport?: string; enligne?: string }>;
 }) {
   const user = await requireAccess("presences");
-  const editable = canEdit(user.role, "presences");
   const { id } = await params;
   const { rapport, enligne } = await searchParams;
 
@@ -27,6 +27,8 @@ export default async function PointagePage({
     include: { attendances: { select: { memberId: true, checkInMethod: true } } },
   });
   if (!event) notFound();
+  const locked = isAttendanceLocked(event.startAt, user.role);
+  const editable = canEdit(user.role, "presences") && !locked;
   const presentIds = new Set(event.attendances.map((a) => a.memberId));
   const onlineIds = new Set(event.attendances.filter((a) => a.checkInMethod === "ONLINE").map((a) => a.memberId));
 
@@ -63,6 +65,9 @@ export default async function PointagePage({
         }
         back={{ href: "/presences", label: "Tous les dimanches" }}
       />
+      {locked && canEdit(user.role, "presences") ? (
+        <Notice tone="magenta">Pointage clôturé : la date du culte est passée, il ne peut plus être modifié. Seul le super administrateur peut le corriger.</Notice>
+      ) : null}
 
       <Checklist
         eventId={event.id}

@@ -4,10 +4,20 @@ import { prisma, type EventType, type MemberCategory } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { isAttendanceLocked, isPastDay } from "@/lib/attendance-lock";
 import { ensureOnlineMethod } from "@/lib/online-presence";
 import { eventReport } from "@/lib/pastor-report";
 import { casablancaToUtc, isSunday } from "@/lib/programme";
 import { sendWhatsApp } from "@/lib/whatsapp";
+
+// Refuse toute modification d'un pointage clôturé (jour du culte passé).
+async function requireOpenEvent(eventId: string) {
+  const user = await requireAccess("presences", "edit");
+  const event = await prisma.serviceEvent.findUnique({ where: { id: eventId }, select: { startAt: true } });
+  if (!event) throw new Error("Culte introuvable");
+  if (isAttendanceLocked(event.startAt, user.role)) throw new Error("Pointage clôturé : seul le super administrateur peut le modifier.");
+  return user;
+}
 
 // Date (AAAA-MM-JJ) d'un culte à Casablanca.
 function dayOf(d: Date) {
@@ -18,9 +28,10 @@ function dayOf(d: Date) {
 // sinon le crée (Rassemblement dominical, 10h30). Les dates ne sont donc plus
 // saisies à la main.
 export async function openSunday(formData: FormData) {
-  await requireAccess("presences", "edit");
+  const user = await requireAccess("presences", "edit");
   const day = String(formData.get("day") ?? "");
   if (!isSunday(day)) redirect("/presences?erreur=dimanche");
+  if (isPastDay(day, user.role)) redirect("/presences?erreur=cloture");
 
   const around = await prisma.serviceEvent.findMany({
     where: {
@@ -40,11 +51,12 @@ export async function openSunday(formData: FormData) {
 
 // Culte ou événement exceptionnel, en dehors du dimanche.
 export async function createEvent(formData: FormData) {
-  await requireAccess("presences", "edit");
+  const user = await requireAccess("presences", "edit");
   const title = String(formData.get("title") ?? "").trim() || "Culte exceptionnel";
   const day = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "19:30");
   if (!day) redirect("/presences?erreur=date");
+  if (isPastDay(day, user.role)) redirect("/presences?erreur=cloture");
   const event = await prisma.serviceEvent.create({
     data: { title, startAt: casablancaToUtc(day, time), type: (String(formData.get("type")) || "OTHER") as EventType },
   });
@@ -55,7 +67,7 @@ export async function createEvent(formData: FormData) {
 // Pointage case par case : chaque clic est enregistré tout de suite. Une
 // personne présente l'est sur place ou en ligne.
 export async function setAttendance(eventId: string, memberId: string, present: boolean, online = false) {
-  await requireAccess("presences", "edit");
+  await requireOpenEvent(eventId);
   if (present) {
     if (online) await ensureOnlineMethod();
     const checkInMethod = online ? "ONLINE" : "MANUAL";
@@ -76,7 +88,7 @@ export async function setAttendance(eventId: string, memberId: string, present: 
 // Classe, depuis le pointage, une personne dont la catégorie manque. Une
 // catégorie déjà renseignée ne se modifie que dans la fiche du membre.
 export async function classifyMember(eventId: string, memberId: string, category: MemberCategory) {
-  await requireAccess("presences", "edit");
+  await requireOpenEvent(eventId);
   if (!["MAN", "WOMAN", "CHILD"].includes(category)) return { ok: false };
   await prisma.member.updateMany({ where: { id: memberId, category: null }, data: { category } });
   revalidatePath(`/presences/${eventId}`);
@@ -84,8 +96,9 @@ export async function classifyMember(eventId: string, memberId: string, category
 }
 
 export async function deleteEvent(formData: FormData) {
-  await requireAccess("presences", "edit");
-  await prisma.serviceEvent.delete({ where: { id: String(formData.get("id")) } });
+  const id = String(formData.get("id"));
+  await requireOpenEvent(id);
+  await prisma.serviceEvent.delete({ where: { id } });
   revalidatePath("/presences");
   redirect("/presences");
 }
@@ -93,8 +106,8 @@ export async function deleteEvent(formData: FormData) {
 // Personnes connectées en ligne qu'on ne peut pas nommer (s'ajoutent aux
 // personnes pointées « en ligne »).
 export async function setOnlineCount(formData: FormData) {
-  await requireAccess("presences", "edit");
   const id = String(formData.get("eventId"));
+  await requireOpenEvent(id);
   const raw = String(formData.get("onlineCount") ?? "").trim();
   const n = raw === "" ? null : Math.max(0, Math.floor(Number(raw)));
   await prisma.serviceEvent.update({ where: { id }, data: { onlineCount: Number.isFinite(n as number) ? n : null } });

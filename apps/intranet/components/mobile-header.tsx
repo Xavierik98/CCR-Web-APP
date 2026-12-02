@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/login/actions";
@@ -42,13 +43,13 @@ export function MobileHeader({
       <header className="border-b border-ccr-cream/5 bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between px-4">
           {/* Logo + section */}
-          <div className="flex min-w-0 items-center gap-3">
+          <Link href="/tableau-de-bord" aria-label="CCR Casablanca, retour au tableau de bord" className="flex min-w-0 items-center gap-3">
             <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-9 w-auto" />
             <div className="min-w-0">
               <p className="font-display text-lg font-black leading-5 text-ccr-cream">{current?.label ?? "Tableau de bord"}</p>
-              <p className="text-xs font-medium text-ccr-gold-light/70">Bonjour {name.split(" ")[0]}</p>
+              <p className="text-xs font-medium text-ccr-gold-light/70">CCR Casablanca</p>
             </div>
-          </div>
+          </Link>
 
           {/* Menu button avec notifications */}
           <button

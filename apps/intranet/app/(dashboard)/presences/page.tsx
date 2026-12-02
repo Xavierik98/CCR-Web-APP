@@ -2,6 +2,7 @@ import { prisma } from "@ccr/database";
 import Link from "next/link";
 import { Button, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { isPastDay } from "@/lib/attendance-lock";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate } from "@/lib/labels";
 import { casablancaToday, formatDay, recentSundays } from "@/lib/programme";
@@ -63,7 +64,11 @@ export default async function PresencesPage({
       </div>
 
       <PageHeader title="Présences" subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement." />
-      {erreur ? <Notice tone="magenta">Cette date n&rsquo;est pas valide.</Notice> : null}
+      {erreur === "cloture" ? (
+        <Notice tone="magenta">Cette date est passée : le pointage est clôturé. Seul le super administrateur peut le modifier.</Notice>
+      ) : erreur ? (
+        <Notice tone="magenta">Cette date n&rsquo;est pas valide.</Notice>
+      ) : null}
 
       <div className="mb-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {sundays.map(({ day, event }, i) => {
@@ -91,9 +96,9 @@ export default async function PresencesPage({
                     href={`/presences/${event.id}`}
                     className={`inline-flex items-center gap-1 text-sm font-semibold ${i === 0 ? "text-ccr-gold-light" : "text-ccr-magenta"} hover:underline`}
                   >
-                    {editable ? "Pointer" : "Voir"} <Icon name="arrow" className="h-4 w-4" />
+                    {editable && !isPastDay(day, user.role) ? "Pointer" : "Voir"} <Icon name="arrow" className="h-4 w-4" />
                   </Link>
-                ) : editable ? (
+                ) : editable && !isPastDay(day, user.role) ? (
                   <form action={openSunday}>
                     <input type="hidden" name="day" value={day} />
                     <button

@@ -17,7 +17,7 @@ BEGIN;
 
 ALTER TYPE "CheckInMethod" ADD VALUE IF NOT EXISTS 'ONLINE';
 
-CREATE FUNCTION pg_temp.ccr_key(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+CREATE OR REPLACE FUNCTION pg_temp.ccr_key(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
   SELECT coalesce(array_to_string(ARRAY(
     SELECT w FROM unnest(regexp_split_to_array(trim(regexp_replace(
       translate(lower(coalesce(t, '')), 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿ', 'aaaaaaceeeeiiiinooooouuuuyy'),
