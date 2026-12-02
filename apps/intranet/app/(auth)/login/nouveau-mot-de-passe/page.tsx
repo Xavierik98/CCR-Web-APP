@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
-import { PASSWORD_RULES } from "@/lib/login-step";
+import { PasswordStrength } from "@/components/password-strength";
 import { createSupabaseServerClient } from "@/lib/supabase";
 import { setNewPassword } from "../actions";
 
@@ -21,8 +21,7 @@ export default async function NouveauMotDePassePage({ searchParams }: { searchPa
       <form action={setNewPassword} className="flex flex-col gap-4">
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Nouveau mot de passe</span>
-          <input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" className={authInput} />
-          <span className="mt-1 block text-xs text-ccr-ink/50">{PASSWORD_RULES}</span>
+          <PasswordStrength className={authInput} email={data.user!.email ?? undefined} />
         </label>
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Confirmer</span>
