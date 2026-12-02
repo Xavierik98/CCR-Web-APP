@@ -46,23 +46,6 @@ export default async function DepartementPage({
 
   return (
     <>
-      <style>{`
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .animate-gradient {
-          animation: gradientShift 8s ease infinite;
-          background-size: 200% 200%;
-        }
-      `}</style>
-
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-ccr-blue via-[#5ba3c7] via-ccr-gold to-ccr-blue/80 animate-gradient" />
-        <div className="absolute -top-96 -right-96 h-96 w-96 rounded-full bg-ccr-blue opacity-70 blur-3xl mix-blend-multiply" />
-        <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-ccr-gold opacity-60 blur-3xl mix-blend-screen" />
-      </div>
 
       <PageHeader
         title={dept.name}
