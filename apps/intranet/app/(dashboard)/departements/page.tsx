@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Button, ButtonLink, Card, Input, PageHeader } from "@/components/ui";
 import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
+import { visibleDepartmentIds } from "@/lib/department-programme";
 import { saveDepartment, saveGroup } from "./actions";
 
 const NOUVEAU_DEPUIS_JOURS = 90;
@@ -18,9 +19,12 @@ function wishesOf(text: string | null) {
 export default async function DepartementsPage() {
   const user = await requireAccess("departements");
   const editable = canEdit(user.role, "departements");
+  const visible = await visibleDepartmentIds(user);
+  const all = visible === "all";
   const since = new Date(Date.now() - NOUVEAU_DEPUIS_JOURS * 86400000);
   const [departments, groups, nouveaux, fichesEnAttente] = await Promise.all([
     prisma.department.findMany({
+      where: all ? {} : { id: { in: visible } },
       orderBy: { name: "asc" },
       include: {
         _count: { select: { memberships: true } },
@@ -28,11 +32,13 @@ export default async function DepartementsPage() {
       },
     }),
     prisma.group.findMany({
+      where: all ? {} : { id: "__aucun__" },
       orderBy: { name: "asc" },
       include: { leader: true, _count: { select: { members: true } } },
     }),
     prisma.member.findMany({
       where: {
+        ...(all ? {} : { id: "__aucun__" }),
         membershipStatus: "ACTIVE",
         memberships: { none: {} },
         // Nouveau : fiche « Ma fiche » transformée en membre récemment.
@@ -41,7 +47,7 @@ export default async function DepartementsPage() {
       orderBy: { createdAt: "desc" },
       select: { id: true, firstName: true, lastName: true, createdAt: true, notes: true },
     }),
-    canView(user.role, "fiches")
+    all && canView(user.role, "fiches")
       ? prisma.memberSubmission.findMany({
           where: { status: "PENDING", message: { contains: CHERCHE } },
           select: { id: true, firstName: true, lastName: true, message: true },
@@ -52,8 +58,17 @@ export default async function DepartementsPage() {
 
   return (
     <>
-      <PageHeader title="Départements et groupes" action={<ButtonLink href="/departements/eglises-de-maison" variant="secondary">Églises de maison</ButtonLink>} />
+      <PageHeader
+        title={all ? "Départements et groupes" : departments.length > 1 ? "Mes départements" : "Mon département"}
+        action={all ? <ButtonLink href="/departements/eglises-de-maison" variant="secondary">Églises de maison</ButtonLink> : undefined}
+      />
+      {!all && departments.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">
+          Votre compte n&rsquo;est rattaché à aucun département. Demandez au super administrateur de relier votre compte à votre fiche membre.
+        </p>
+      ) : null}
 
+      {all ? (
       <section className="mb-8">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-bold">À orienter</h2>
@@ -89,8 +104,9 @@ export default async function DepartementsPage() {
           <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">Personne à orienter pour le moment.</p>
         )}
       </section>
+      ) : null}
 
-      <div className="grid gap-8 xl:grid-cols-2">
+      <div className={`grid gap-8 ${all ? "xl:grid-cols-2" : ""}`}>
         <section>
           <h2 className="mb-3 font-display text-xl font-bold">Départements</h2>
           <ul className="overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white">
@@ -119,6 +135,7 @@ export default async function DepartementsPage() {
           ) : null}
         </section>
 
+        {all ? (
         <section>
           <h2 className="mb-3 font-display text-xl font-bold">Groupes de suivi</h2>
           <ul className="overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white">
@@ -144,6 +161,7 @@ export default async function DepartementsPage() {
             </Card>
           ) : null}
         </section>
+        ) : null}
       </div>
     </>
   );

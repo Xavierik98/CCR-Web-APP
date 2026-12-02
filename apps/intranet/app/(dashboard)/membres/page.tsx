@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge, ButtonLink, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { CHURCH_FUNCTIONS } from "@/lib/members";
-import { CATEGORY_LABELS, STATUS_LABELS, fullName } from "@/lib/labels";
+import { CATEGORY_LABELS, STATUS_LABELS, fullName, statusLabel } from "@/lib/labels";
 
 // Module Membres (section 3). Champs sensibles (titre de séjour) exclus de
 // cette liste : ils vivent dans le module Accompagnement social.
@@ -40,7 +40,7 @@ export default async function MembresPage({
     ...(params.fonction ? { functions: { has: params.fonction } } : {}),
   };
 
-  const [total, membres] = await Promise.all([
+  const [total, membres, repartition] = await Promise.all([
     prisma.member.count({ where }),
     prisma.member.findMany({
       where,
@@ -52,7 +52,15 @@ export default async function MembresPage({
         _count: { select: { attendances: true } },
       },
     }),
+    prisma.member.groupBy({ by: ["category", "membershipStatus"], _count: true }),
   ]);
+  const effectif = (category: MemberCategory, status: MembershipStatus) =>
+    repartition.find((r) => r.category === category && r.membershipStatus === status)?._count ?? 0;
+  const SYNTHESE: { key: MemberCategory; label: string; text: string; ring: string }[] = [
+    { key: "WOMAN", label: "Femmes", text: "text-ccr-magenta", ring: "border-ccr-magenta/25" },
+    { key: "MAN", label: "Hommes", text: "text-ccr-blue", ring: "border-ccr-blue/25" },
+    { key: "CHILD", label: "Enfants", text: "text-[#b07a12]", ring: "border-ccr-gold/40" },
+  ];
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (p: number) =>
     `/membres?${new URLSearchParams({ ...(q && { q }), ...(params.categorie && { categorie: params.categorie }), ...(params.statut && { statut: params.statut }), ...(params.fonction && { fonction: params.fonction }), page: String(p) })}`;
@@ -66,6 +74,29 @@ export default async function MembresPage({
         action={editable ? <ButtonLink href="/membres/nouveau">Ajouter un membre</ButtonLink> : undefined}
       />
       {params.supprime ? <Notice>Fiche supprimée.</Notice> : null}
+
+      {/* Effectifs par catégorie : actifs et inactifs (cliquables pour filtrer). */}
+      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+        {SYNTHESE.map((c) => (
+          <div key={c.key} className={`rounded-2xl border bg-white p-4 ${c.ring}`}>
+            <p className={`text-sm font-semibold ${c.text}`}>{c.label}</p>
+            <div className="mt-1 flex items-baseline gap-4">
+              <Link href={`/membres?categorie=${c.key}&statut=ACTIVE`} className="hover:underline">
+                <span className={`font-display text-3xl font-black ${c.text}`}>{effectif(c.key, "ACTIVE")}</span>{" "}
+                <span className="text-xs text-ccr-ink/60">{c.key === "WOMAN" ? "actives" : "actifs"}</span>
+              </Link>
+              <Link href={`/membres?categorie=${c.key}&statut=INACTIVE`} className="hover:underline">
+                <span className="font-display text-xl font-bold text-ccr-ink/60">{effectif(c.key, "INACTIVE")}</span>{" "}
+                <span className="text-xs text-ccr-ink/50">{c.key === "WOMAN" ? "inactives" : "inactifs"}</span>
+              </Link>
+              <Link href={`/membres?categorie=${c.key}&statut=DEPARTED`} className="hover:underline">
+                <span className="font-display text-xl font-bold text-ccr-ink/40">{effectif(c.key, "DEPARTED")}</span>{" "}
+                <span className="text-xs text-ccr-ink/40">{c.key === "WOMAN" ? "parties" : "partis"}</span>
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_200px_auto]">
         <input
@@ -101,7 +132,7 @@ export default async function MembresPage({
             <td className="px-4 py-3 text-ccr-ink/70">{m.phone}</td>
             <td className="px-4 py-3">
               <Badge tone={m.membershipStatus === "ACTIVE" ? "gold" : m.membershipStatus === "DEPARTED" ? "magenta" : "neutral"}>
-                {STATUS_LABELS[m.membershipStatus]}
+                {statusLabel(m.membershipStatus, m.category)}
               </Badge>
             </td>
             <td className="px-4 py-3 text-ccr-ink/70">

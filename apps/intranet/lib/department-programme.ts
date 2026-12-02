@@ -99,3 +99,15 @@ export function programmeIcs(departmentName: string, events: DepartmentEvent[]) 
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
 }
+
+// Rôles qui voient tous les départements ; les autres ne voient que ceux où
+// leur fiche membre est inscrite.
+const SEES_ALL_DEPARTMENTS = ["SUPER_ADMIN", "PASTOR", "ADMIN", "SECRETARY", "TREASURER"];
+
+export async function visibleDepartmentIds(user: CurrentUser): Promise<string[] | "all"> {
+  if (SEES_ALL_DEPARTMENTS.includes(user.role)) return "all";
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { memberId: true } });
+  if (!account?.memberId) return [];
+  const rows = await prisma.departmentMembership.findMany({ where: { memberId: account.memberId }, select: { departmentId: true } });
+  return rows.map((r) => r.departmentId);
+}

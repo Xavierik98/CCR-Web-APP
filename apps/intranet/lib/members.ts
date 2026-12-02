@@ -6,6 +6,7 @@ export const CHURCH_FUNCTIONS = [
   "Pasteur principal",
   "Assistant pasteur",
   "Ancien",
+  "Ancienne",
   "Diacre",
   "Diaconesse",
   "Responsable d'église de maison",

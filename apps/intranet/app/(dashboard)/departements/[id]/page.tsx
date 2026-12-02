@@ -1,10 +1,10 @@
 import { prisma } from "@ccr/database";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Button, Card, Field, Input, Notice, PageHeader, Select, Textarea } from "@/components/ui";
 import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
-import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents } from "@/lib/department-programme";
+import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents, visibleDepartmentIds } from "@/lib/department-programme";
 import { intranetRolesFor } from "@/lib/department-roles";
 import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceDays } from "@/lib/service-leads";
 import { waLink } from "@/lib/whatsapp";
@@ -48,6 +48,10 @@ export default async function DepartementPage({
     }),
   ]);
   if (!dept) notFound();
+  const visible = await visibleDepartmentIds(user);
+  if (visible !== "all" && !visible.includes(dept.id)) redirect("/departements");
+  const seeMembers = canView(user.role, "membres");
+  const canAskNeeds = canView(user.role, "besoins") && (visible === "all" || visible.includes(dept.id));
   const manage = await canManageDepartment(user, dept.id);
   const { events, available } = await loadDepartmentEvents(dept.id);
   // Leads des cultes : départements dont l'équipe compte des chantres ou leads.
@@ -69,7 +73,7 @@ export default async function DepartementPage({
       <PageHeader
         title={dept.name}
         subtitle={`${equipe.length} dans l'équipe${enfants.length ? `, ${enfants.length} enfant(s)` : ""}`}
-        back={{ href: "/departements", label: "Départements et groupes" }}
+        back={{ href: "/departements", label: visible === "all" ? "Départements et groupes" : "Mon département" }}
       />
       {enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
       {erreur === "groupe" ? <Notice tone="magenta">Le lien doit être un lien d&rsquo;invitation WhatsApp (https://chat.whatsapp.com/…).</Notice> : null}
@@ -150,9 +154,13 @@ export default async function DepartementPage({
           <ul className="mt-4 divide-y divide-ccr-ink/5">
             {[...equipe].sort((a, b) => Number(!!b.role?.toLowerCase().startsWith("responsable")) - Number(!!a.role?.toLowerCase().startsWith("responsable"))).map((ms) => (
               <li key={ms.id} className="flex flex-wrap items-center gap-3 py-2">
-                <Link href={`/membres/${ms.memberId}`} className="w-48 font-semibold hover:text-ccr-magenta">
-                  {fullName(ms.member)}
-                </Link>
+                {seeMembers ? (
+                  <Link href={`/membres/${ms.memberId}`} className="w-48 font-semibold hover:text-ccr-magenta">
+                    {fullName(ms.member)}
+                  </Link>
+                ) : (
+                  <span className="w-48 font-semibold">{fullName(ms.member)}</span>
+                )}
                 {manage ? (
                   <form action={updateMembershipRole} className="flex flex-1 gap-2">
                     <input type="hidden" name="id" value={ms.id} />
@@ -175,18 +183,22 @@ export default async function DepartementPage({
             <div className="mt-6 border-t border-ccr-ink/10 pt-4">
               <h3 className="font-display text-base font-bold">Enfants ({enfants.length})</h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                {enfants.map((ms) => (
-                  <Link key={ms.id} href={`/membres/${ms.memberId}`} className="rounded-full bg-ccr-cream px-3 py-1 text-xs font-semibold hover:bg-ccr-gold/20">
-                    {fullName(ms.member)}
-                  </Link>
-                ))}
+                {enfants.map((ms) =>
+                  seeMembers ? (
+                    <Link key={ms.id} href={`/membres/${ms.memberId}`} className="rounded-full bg-ccr-cream px-3 py-1 text-xs font-semibold hover:bg-ccr-gold/20">
+                      {fullName(ms.member)}
+                    </Link>
+                  ) : (
+                    <span key={ms.id} className="rounded-full bg-ccr-cream px-3 py-1 text-xs font-semibold">{fullName(ms.member)}</span>
+                  ),
+                )}
               </div>
             </div>
           ) : null}
           <div className="mt-6 border-t border-ccr-ink/10 pt-4">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-display text-base font-bold">États de besoin</h3>
-              {canView(user.role, "besoins") ? (
+              {canAskNeeds ? (
                 <Link href={`/besoins/nouveau?departement=${dept.id}`} className="text-sm font-semibold text-ccr-magenta hover:underline">+ Faire un état de besoin</Link>
               ) : null}
             </div>

@@ -7,11 +7,11 @@ import { classifyMember, setAttendance } from "../actions";
 type Category = "MAN" | "WOMAN" | "CHILD" | "UNKNOWN";
 type Row = { id: string; lastName: string; firstName: string; present: boolean; online: boolean; category: Category };
 
-const GROUPS: { key: Category; label: string; text: string; bar: string; ring: string }[] = [
-  { key: "WOMAN", label: "Femmes", text: "text-ccr-magenta", bar: "bg-ccr-magenta", ring: "border-ccr-magenta/25" },
-  { key: "MAN", label: "Hommes", text: "text-ccr-blue", bar: "bg-ccr-blue", ring: "border-ccr-blue/25" },
-  { key: "CHILD", label: "Enfants", text: "text-[#b07a12]", bar: "bg-ccr-gold", ring: "border-ccr-gold/40" },
-  { key: "UNKNOWN", label: "À classer", text: "text-ccr-ink/70", bar: "bg-ccr-ink/40", ring: "border-ccr-ink/15" },
+const GROUPS: { key: Category; label: string; present: string; text: string; bar: string; ring: string; tint: string; edge: string; chip: string }[] = [
+  { key: "WOMAN", label: "Femmes", present: "Femmes présentes", text: "text-ccr-magenta", bar: "bg-ccr-magenta", ring: "border-ccr-magenta/25", tint: "bg-ccr-magenta/10", edge: "border-l-ccr-magenta", chip: "bg-ccr-magenta text-white" },
+  { key: "MAN", label: "Hommes", present: "Hommes présents", text: "text-ccr-blue", bar: "bg-ccr-blue", ring: "border-ccr-blue/25", tint: "bg-ccr-blue/10", edge: "border-l-ccr-blue", chip: "bg-ccr-blue text-white" },
+  { key: "CHILD", label: "Enfants", present: "Enfants présents", text: "text-[#b07a12]", bar: "bg-ccr-gold", ring: "border-ccr-gold/40", tint: "bg-ccr-gold/15", edge: "border-l-ccr-gold", chip: "bg-ccr-gold text-ccr-ink" },
+  { key: "UNKNOWN", label: "À classer", present: "À classer", text: "text-ccr-ink/70", bar: "bg-ccr-ink/40", ring: "border-ccr-ink/15", tint: "bg-ccr-ink/5", edge: "border-l-ccr-ink/30", chip: "bg-ccr-ink text-ccr-cream" },
 ];
 
 const CLASSES: { key: Exclude<Category, "UNKNOWN">; short: string; label: string }[] = [
@@ -37,6 +37,7 @@ export function Checklist({
   editable: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const [only, setOnly] = useState<Category | "ALL">("ALL");
   const [checked, setChecked] = useState(() => new Set(rows.filter((r) => r.present).map((r) => r.id)));
   const [online, setOnline] = useState(() => new Set(rows.filter((r) => r.present && r.online).map((r) => r.id)));
   const router = useRouter();
@@ -105,7 +106,7 @@ export function Checklist({
 
   const cards = [
     { label: "Sur place", value: counts.onSite, cls: "bg-ccr-ink text-ccr-cream", text: "" },
-    ...GROUPS.slice(0, 3).map((g) => ({ label: g.label, value: counts[g.key], cls: `border bg-white ${g.ring}`, text: g.text })),
+    ...GROUPS.slice(0, 3).map((g) => ({ label: g.present, value: counts[g.key], cls: `border bg-white ${g.ring}`, text: g.text })),
     { label: "En ligne", value: counts.online, cls: "border border-ccr-blue/25 bg-ccr-blue/5", text: "text-ccr-blue" },
   ];
 
@@ -143,6 +144,20 @@ export function Checklist({
         </span>
       </div>
 
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filtrer par catégorie">
+        {[{ key: "ALL" as const, label: "Tous", chip: "bg-ccr-ink text-ccr-cream" }, ...GROUPS.filter((g) => g.key !== "UNKNOWN" || rows.some((r) => r.category === "UNKNOWN"))].map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => setOnly(f.key)}
+            aria-pressed={only === f.key}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${only === f.key ? f.chip : "border border-ccr-ink/15 bg-white text-ccr-ink/70 hover:border-ccr-ink"}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       {editable ? (
         <p className="mb-4 text-xs text-ccr-ink/55">
           Cochez les présents. Pour une personne qui a suivi le culte à distance, touchez ensuite <span className="font-semibold text-ccr-blue">En ligne</span> à côté de son nom.
@@ -152,7 +167,7 @@ export function Checklist({
       <div className="space-y-5">
         {GROUPS.map((g) => {
           const list = rows.filter((r) => r.category === g.key);
-          if (!list.length) return null;
+          if (!list.length || (only !== "ALL" && only !== g.key)) return null;
           const visible = list.filter((r) => !q || `${r.lastName} ${r.firstName}`.toLowerCase().includes(q));
           const presentHere = list.filter((r) => checked.has(r.id)).length;
           return (
@@ -180,7 +195,7 @@ export function Checklist({
                   return (
                     <div
                       key={row.id}
-                      className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isChecked ? (isOnline ? "bg-ccr-blue/10" : "bg-ccr-gold/10") : ""}`}
+                      className={`flex items-center gap-2 rounded-lg border-l-4 px-2 py-1 ${isChecked ? `${g.tint} ${g.edge}` : "border-l-transparent"}`}
                     >
                       <label className={`flex min-w-0 flex-1 items-center gap-2.5 py-1 text-sm ${editable ? "cursor-pointer" : ""}`}>
                         <input

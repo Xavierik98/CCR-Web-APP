@@ -4,7 +4,7 @@ import { prisma, type NeedStatus } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canEdit, requireAccess } from "@/lib/auth";
-import { departmentsFor, readItems } from "@/lib/needs";
+import { NEED_STATUS, departmentsFor, readItems } from "@/lib/needs";
 
 function text(formData: FormData, key: string, max = 500) {
   const v = String(formData.get(key) ?? "").trim().slice(0, max);
@@ -55,17 +55,49 @@ export async function saveNeed(formData: FormData) {
   redirect(`/besoins/${created.id}?envoye=1`);
 }
 
+// La réponse arrive dans « Mes tâches » de la personne qui a fait la demande
+// et des responsables du département (sauf celui qui décide).
+async function notifyDepartment(
+  need: { id: string; title: string; status: NeedStatus; decisionNote: string | null; createdBy: string; departmentId: string; department: { name: string } },
+  deciderId: string,
+) {
+  const responsables = await prisma.user.findMany({
+    where: { member: { memberships: { some: { departmentId: need.departmentId, role: { startsWith: "Responsable" } } } } },
+    select: { id: true },
+  });
+  const requester = await prisma.user.findUnique({ where: { email: need.createdBy }, select: { id: true } });
+  const ids = [...new Set([requester?.id, ...responsables.map((r) => r.id)].filter((x): x is string => !!x && x !== deciderId))];
+  if (!ids.length) return;
+  const label = NEED_STATUS[need.status].label.toLowerCase();
+  await prisma.task.createMany({
+    data: ids.map((assigneeId) => ({
+      assigneeId,
+      createdById: deciderId,
+      dueAt: new Date(),
+      title: `État de besoin ${label} : ${need.title}`,
+      description: [
+        `Département : ${need.department.name}.`,
+        need.decisionNote ? `Motif : ${need.decisionNote}` : null,
+        `Détail : /besoins/${need.id}`,
+      ].filter(Boolean).join("\n"),
+    })),
+  });
+}
+
 // Décision du pasteur, de la trésorerie ou du super administrateur.
 export async function decideNeed(status: NeedStatus, formData: FormData) {
   const user = await requireAccess("besoins", "edit");
   const id = String(formData.get("id"));
   const note = text(formData, "decisionNote", 1000);
   if (status === "REJECTED" && !note) redirect(`/besoins/${id}?erreur=motif`);
-  await prisma.needsStatement.update({
+  const need = await prisma.needsStatement.update({
     where: { id },
     data: { status, decisionNote: note, decidedBy: user.email, decidedAt: new Date() },
+    include: { department: { select: { name: true } } },
   });
+  await notifyDepartment(need, user.id);
   refresh();
+  revalidatePath("/mes-taches");
   redirect(`/besoins/${id}?decision=1`);
 }
 

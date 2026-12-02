@@ -18,6 +18,13 @@ export const STATUS_LABELS: Record<MembershipStatus, string> = {
   DEPARTED: "Parti",
 };
 
+const STATUS_LABELS_FEMININ: Record<MembershipStatus, string> = { ACTIVE: "Active", INACTIVE: "Inactive", DEPARTED: "Partie" };
+
+// Statut accordé au féminin pour les femmes.
+export function statusLabel(status: MembershipStatus, category: MemberCategory | null) {
+  return category === "WOMAN" ? STATUS_LABELS_FEMININ[status] : STATUS_LABELS[status];
+}
+
 export const PROFESSIONAL_LABELS: Record<ProfessionalStatus, string> = {
   EMPLOYEE: "Salarié",
   ENTREPRENEUR: "Entrepreneur",

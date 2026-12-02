@@ -1,3 +1,4 @@
+import { visibleDepartmentIds } from "@/lib/department-programme";
 import { prisma } from "@ccr/database";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -182,7 +183,13 @@ export default async function TableauDeBordPage({
 
   const culte = nextCulte();
   const semaine = upcoming(5).filter((o) => +o.date !== +culte.date).slice(0, 4);
-  const equipes = [...departements].sort((a, b) => b._count.memberships - a._count.memberships).slice(0, 6);
+  // Responsables de département : seulement leur(s) département(s).
+  const visibles = await visibleDepartmentIds(user);
+  const equipes = [...departements]
+    .filter((d) => visibles === "all" || visibles.includes(d.id))
+    .sort((a, b) => b._count.memberships - a._count.memberships)
+    .slice(0, 6);
+  const chiffresEglise = see.membres || see.presences;
   const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Casablanca" });
   const maxPresents = Math.max(...resumes.map((r) => r.summary.total), 1);
 
@@ -361,6 +368,7 @@ export default async function TableauDeBordPage({
         </section>
       ) : null}
 
+      {chiffresEglise ? (
       <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard
           icon="users"
@@ -411,6 +419,7 @@ export default async function TableauDeBordPage({
           <StatCard icon="layers" tone="ink" label="Départements" value={departements.length} href={see.departements ? "/departements" : undefined} />
         )}
       </div>
+      ) : null}
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Panel
@@ -440,7 +449,7 @@ export default async function TableauDeBordPage({
               </div>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">Équipes de service</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">{visibles === "all" ? "Équipes de service" : "Mon équipe"}</p>
               <ul className="mt-2 divide-y divide-ccr-ink/5">
                 {equipes.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
@@ -460,7 +469,7 @@ export default async function TableauDeBordPage({
               </ul>
               {see.departements ? (
                 <div className="mt-2">
-                  <MoreLink href="/departements">Tous les départements &rarr;</MoreLink>
+                  <MoreLink href="/departements">{visibles === "all" ? "Tous les départements" : "Voir mon département"} &rarr;</MoreLink>
                 </div>
               ) : null}
             </div>

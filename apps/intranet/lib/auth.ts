@@ -70,8 +70,10 @@ const MATRIX: Record<Role, Partial<Record<Module, Level>>> = {
   // Dossiers de séjour : données très sensibles, module séparé du social,
   // ouvert au responsable de la jeunesse (beaucoup d'étudiants concernés).
   YOUTH_LEADER: grant(["sejour"], ["membres", "presences", "departements", "besoins"]),
-  DEPARTMENT_LEADER: grant([], ["membres", "presences", "departements", "besoins"]),
-  GROUP_LEADER: grant([], ["membres", "presences", "departements", "besoins"]),
+  // Responsables : uniquement leur(s) département(s) et leurs états de
+  // besoin (filtrés dans les pages, voir visibleDepartmentIds).
+  DEPARTMENT_LEADER: grant([], ["departements", "besoins"]),
+  GROUP_LEADER: grant([], ["departements", "besoins"]),
   READ_ONLY: grant([], ["membres", "presences", "departements", "actualites"]),
 };
 
@@ -123,8 +125,8 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   COMMUNICATION: "Valide les présences et absences, rien d'autre.",
   ADMIN: "Membres, présences, départements, actualités, fiches, tâches, messages du site.",
   SECRETARY: "Membres, présences, départements, actualités, fiches, tâches, messages du site.",
-  DEPARTMENT_LEADER: "Consultation des membres, présences et départements.",
-  GROUP_LEADER: "Consultation des membres, présences et départements.",
+  DEPARTMENT_LEADER: "Son département uniquement (équipe, programme, états de besoin).",
+  GROUP_LEADER: "Son département uniquement (équipe, programme, états de besoin).",
   SOCIAL_SUPPORT: "Stock de dons, demandes de soutien, appels aux dons et actualités, dossiers de séjour ; consulte les membres.",
   YOUTH_LEADER: "Dossiers de séjour (procédures, documents manquants, expirations) ; consulte membres, présences et départements.",
   ATTENDANCE_MANAGER: "Valide les présences et absences, rien d'autre.",

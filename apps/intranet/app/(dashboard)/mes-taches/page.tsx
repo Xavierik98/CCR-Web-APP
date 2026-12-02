@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@ccr/database";
 import { Badge, Button, Card, Notice, PageHeader } from "@/components/ui";
 import { RemindButton } from "@/components/remind-button";
@@ -80,7 +81,22 @@ export default async function MesTachesPage({
                       <p className={`text-sm ${late ? "font-semibold text-ccr-magenta" : "text-ccr-ink/60"}`}>
                         {formatDue(t.dueAt)} {late ? <Badge tone="magenta">En retard</Badge> : null}
                       </p>
-                      {t.description ? <p className="mt-2 whitespace-pre-line text-sm text-ccr-ink/80">{t.description}</p> : null}
+                      {t.description ? (
+                        <p className="mt-2 whitespace-pre-line text-sm text-ccr-ink/80">
+                          {t.description.split("\n").map((line, i) => {
+                            const link = line.match(/^Détail : (\/\S+)$/);
+                            return (
+                              <span key={i} className="block">
+                                {link ? (
+                                  <Link href={link[1]} className="font-semibold text-ccr-magenta hover:underline">Voir le détail</Link>
+                                ) : (
+                                  line
+                                )}
+                              </span>
+                            );
+                          })}
+                        </p>
+                      ) : null}
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
                         <a href={googleCalendarUrl(t)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
                           Ajouter à Google Agenda
