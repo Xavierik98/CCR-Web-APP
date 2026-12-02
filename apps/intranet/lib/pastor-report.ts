@@ -65,8 +65,11 @@ export async function eventReport(eventId: string) {
   const prev = await prisma.serviceEvent.findFirst({
     where: { type: "SERVICE", startAt: { lt: event.startAt } },
     orderBy: { startAt: "desc" },
-    include: { _count: { select: { attendances: { where: { present: true, checkInMethod: { not: "ONLINE" } } } } } },
+    include: { attendances: { where: { present: true }, select: { checkInMethod: true } } },
   });
+  // Filtré ici et non dans la requête : la valeur ONLINE peut ne pas encore
+  // exister dans la base.
+  const prevOnSite = prev ? prev.attendances.filter((a) => a.checkInMethod !== "ONLINE").length : null;
   const text = pastorMessage({
     date: event.startAt,
     total: onSite,
@@ -74,7 +77,7 @@ export async function eventReport(eventId: string) {
     woman: c.WOMAN,
     child: c.CHILD,
     online,
-    previous: prev ? { total: prev._count.attendances, date: prev.startAt } : null,
+    previous: prev ? { total: prevOnSite!, date: prev.startAt } : null,
   });
-  return { event, text, total: onSite, online, counts: c, previous: prev ? prev._count.attendances : null };
+  return { event, text, total: onSite, online, counts: c, previous: prevOnSite };
 }
