@@ -40,7 +40,7 @@ export function ResidencySection() {
   return (
     <details className={`group rounded-3xl ${status ? colors.mainBg : "bg-white/15 border-white/20"} border p-6 shadow-lg transition-all`}>
       <summary className="cursor-pointer list-none text-sm font-semibold">
-        3. Titre de séjour <span className="font-normal text-slate-500">(facultatif)</span>
+        Titre de séjour <span className="font-normal text-slate-500">(facultatif)</span>
         <span className="ml-1 text-slate-400 group-open:hidden">▸</span>
       </summary>
 

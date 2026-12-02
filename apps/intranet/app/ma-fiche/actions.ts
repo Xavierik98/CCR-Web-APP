@@ -29,12 +29,6 @@ export async function submitFiche(formData: FormData) {
   if (!rawPhone || checkField("phone", rawPhone)) redirect("/ma-fiche?erreur=telephone");
   if (!email || checkField("email", email)) redirect("/ma-fiche?erreur=email");
 
-  // Vérifier que l'email n'est pas déjà enregistré
-  const existingEmail = await prisma.member.findFirst({
-    where: { email: { equals: email, mode: "insensitive" } },
-  });
-  if (existingEmail) redirect("/ma-fiche?erreur=email");
-
   const category = text(formData, "category");
   const pro = text(formData, "professionalStatus");
   const birth = text(formData, "birthDate", 10);
@@ -43,7 +37,23 @@ export async function submitFiche(formData: FormData) {
   if (!category || !CATEGORIES.includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
     redirect("/ma-fiche?erreur=incomplet");
   }
-  const rs = text(formData, "residencyStatus");
+  // « En attente de dérogation » n'est pas un statut en base : il est gardé
+  // dans la note du titre de séjour, comme le numéro de carte.
+  const rawStatus = text(formData, "residencyStatus");
+  const rs = rawStatus === "DEROGATION" ? null : rawStatus;
+  const cardNumber = text(formData, "cardNumber", 40);
+  const residencyNote = [
+    rawStatus === "DEROGATION" ? "En attente de dérogation (délai de dépôt dépassé)." : null,
+    cardNumber ? `N° de carte : ${cardNumber}` : null,
+    text(formData, "residencyNote", 1000),
+  ].filter(Boolean).join("\n") || null;
+  const nationality = text(formData, "nationality", 60);
+  const lookingForDepartment = text(formData, "departmentId") === "none";
+  const message = [
+    nationality ? `Nationalité : ${nationality}` : null,
+    lookingForDepartment ? "Cherche un département où servir." : null,
+    text(formData, "message", 1000),
+  ].filter(Boolean).join("\n") || null;
   const rexp = text(formData, "residencyExpiry", 10);
   const docs = new Set<string>(RESIDENCY_DOCUMENTS);
   // Une seule fonction et un seul département, choisis dans des listes.
@@ -72,12 +82,12 @@ export async function submitFiche(formData: FormData) {
       residencyStatus: rs && ["VALID", "IN_PROGRESS", "EXPIRED", "NEVER_HAD"].includes(rs) ? (rs as ResidencyStatus) : null,
       residencyExpiry: rexp && /^\d{4}-\d{2}-\d{2}$/.test(rexp) ? new Date(`${rexp}T00:00:00Z`) : null,
       residencyMissing: formData.getAll("residencyMissing").map(String).filter((d) => docs.has(d)),
-      residencyNote: text(formData, "residencyNote", 1000),
+      residencyNote,
       category: category && CATEGORIES.includes(category) ? (category as MemberCategory) : null,
       professionalStatus: pro && PRO.includes(pro) ? (pro as ProfessionalStatus) : null,
       functions: [...new Set(functions)],
       departments,
-      message: text(formData, "message", 1000),
+      message,
     },
   });
   redirect("/ma-fiche?merci=1");

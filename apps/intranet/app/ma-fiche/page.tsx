@@ -14,6 +14,14 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const ERREURS: Record<string, string> = {
+  consentement: "Merci de cocher la case d'accord pour l'utilisation de vos informations.",
+  nom: "Merci d'indiquer votre prénom et votre nom.",
+  telephone: "Le numéro de téléphone n'est pas valide.",
+  email: "L'adresse e-mail n'est pas valide.",
+  incomplet: "Il manque une information obligatoire : catégorie, date de naissance, situation professionnelle ou quartier.",
+};
+
 const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
 
 function SectionBox({ number, title, children }: { number: 1 | 2 | 3; title: string; children: React.ReactNode }) {
@@ -71,14 +79,14 @@ export default async function MaFichePage({
       <div className="mx-auto max-w-2xl px-6 py-10">
         {merci ? (
           <div className="rounded-3xl bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 backdrop-blur-xl border border-ccr-gold/30 p-6 text-center">
-            <p className="font-display text-xl font-bold text-ccr-gold">✓ Merci!</p>
-            <p className="mt-2 text-sm text-ccr-ink/70">Votre fiche a été enregistrée.</p>
+            <p className="font-display text-xl font-bold text-ccr-ink">Merci !</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Votre fiche a bien été envoyée. L&rsquo;équipe de l&rsquo;église la vérifie avant de mettre votre dossier à jour.</p>
           </div>
         ) : (
           <form action={submitFiche} className="space-y-6">
             {erreur ? (
               <div className="rounded-3xl bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 backdrop-blur-xl border border-ccr-magenta/30 p-4 text-sm text-ccr-magenta">
-                {erreur}
+                {ERREURS[erreur] ?? "L'envoi n'a pas abouti. Vérifiez les champs et réessayez."}
               </div>
             ) : null}
 
@@ -86,9 +94,9 @@ export default async function MaFichePage({
             <SectionBox number={1} title="Identité">
               <input name="firstName" placeholder="Prénom *" required className={field} />
               <input name="lastName" placeholder="Nom *" required className={field} />
-              <input name="phone" type="tel" placeholder="Téléphone" className={field} />
-              <input name="email" type="email" placeholder="E-mail" className={field} />
-              <QuartierField />
+              <input name="phone" type="tel" placeholder="Téléphone *" required className={field} />
+              <input name="email" type="email" placeholder="E-mail *" required className={field} />
+              <QuartierField required className={field} />
             </SectionBox>
 
             {/* SECTION 2 */}
@@ -99,7 +107,10 @@ export default async function MaFichePage({
                 <option value="WOMAN">Femme</option>
                 <option value="CHILD">Enfant</option>
               </select>
-              <input name="birthDate" type="date" required className={field} />
+              <label className="block text-xs font-semibold text-ccr-ink/70">
+                Date de naissance *
+                <input name="birthDate" type="date" required className={field} />
+              </label>
               <select name="professionalStatus" required className={field}>
                 <option value="">Situation pro *</option>
                 {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
@@ -116,15 +127,14 @@ export default async function MaFichePage({
                   <option key={n} value={n}>{n}</option>
                 ))}
               </select>
-              <select name="department" className={field}>
+              <select name="departmentId" className={field}>
                 <option value="">Aucun département</option>
                 <option value="none">Je cherche un département</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>{d.name}</option>
                 ))}
-                <option value="communication-media">Communication et Media</option>
               </select>
-              <select name="functions" className={field}>
+              <select name="function" className={field}>
                 <option value="">Fonction dans l'église</option>
                 {CHURCH_FUNCTIONS.map((f) => (
                   <option key={f} value={f}>{f}</option>
@@ -137,9 +147,9 @@ export default async function MaFichePage({
 
             {/* CONSENTEMENT */}
             <label className="flex items-start gap-3 rounded-3xl bg-white/15 backdrop-blur-3xl border border-white/20 p-4">
-              <input type="checkbox" name="consent" required className="mt-1 accent-ccr-gold" />
+              <input type="checkbox" name="consentement" required className="mt-1 accent-ccr-gold" />
               <span className="text-xs text-ccr-ink/70">
-                J'accepte que CCR Famille utilise mes informations. *
+                J&rsquo;accepte que l&rsquo;église utilise ces informations pour la gestion de ses membres. *
               </span>
             </label>
 
