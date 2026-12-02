@@ -3,10 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button, ButtonLink, Card, Input, Notice, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { FOLLOW_UP, FOLLOW_UP_ORDER, ledGroupId, seesFollowUp, supervisesFollowUp } from "@/lib/follow-up";
+import { FOLLOW_UP, FOLLOW_UP_ORDER, NOT_CHILD, ledGroupId, newcomersWithoutGroup, seesFollowUp, supervisesFollowUp } from "@/lib/follow-up";
 import { formatDate, fullName } from "@/lib/labels";
 import { saveGroup } from "../departements/actions";
-import { setFollowUp } from "./actions";
+import { assignNewcomers, setFollowUp } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +24,14 @@ function Progress({ counts, total }: { counts: Partial<Record<FollowUpStatus | "
 // Suivi pastoral : les groupes, leur responsable et l'avancement de chaque
 // personne suivie. Visible par tous les responsables de suivi ; chacun met à
 // jour son groupe, la supervision (pasteur) peut tout modifier et répartir.
-export default async function SuiviPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; erreur?: string }> }) {
+export default async function SuiviPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; erreur?: string; attribues?: string }> }) {
   const user = await requireUser();
   if (!(await seesFollowUp(user))) redirect("/tableau-de-bord?erreur=role");
-  const { enregistre, erreur } = await searchParams;
+  const { enregistre, erreur, attribues } = await searchParams;
   const supervise = supervisesFollowUp(user);
   const mine = await ledGroupId(user);
 
-  const [groups, sansGroupe] = await Promise.all([
+  const [groups, sansGroupe, nouveauxSansGroupe] = await Promise.all([
     prisma.group.findMany({
       orderBy: { name: "asc" },
       include: {
@@ -43,7 +43,8 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
         },
       },
     }),
-    supervise ? prisma.member.count({ where: { membershipStatus: "ACTIVE", groupId: null, category: { not: "CHILD" } } }) : 0,
+    supervise ? prisma.member.count({ where: { membershipStatus: "ACTIVE", groupId: null, ledGroup: { is: null }, ...NOT_CHILD } }) : 0,
+    supervise ? newcomersWithoutGroup().then((l) => l.length) : 0,
   ]);
   // Mon groupe en premier.
   groups.sort((a, b) => Number(b.id === mine) - Number(a.id === mine));
@@ -60,6 +61,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
         subtitle={supervise ? "Supervision : répartition des personnes et avancement de tous les groupes." : "Avancement de tous les groupes de suivi ; vous mettez à jour le vôtre."}
       />
       {enregistre ? <Notice>Avancement enregistré.</Notice> : null}
+      {attribues ? <Notice>{attribues} nouveau(x) attribué(s) automatiquement à un groupe de suivi.</Notice> : null}
       {erreur === "droit" ? <Notice tone="magenta">Seul le responsable du groupe ou la supervision peut modifier cet avancement.</Notice> : null}
 
       <Card className="mb-6">
@@ -78,8 +80,17 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
           ))}
           <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/50">Sans niveau : {counts.NONE ?? 0}</li>
         </ul>
+        <p className="mt-3 text-xs text-ccr-ink/55">
+          Chaque nouveau dont la fiche est validée (ou ajouté à la main) est confié automatiquement à un groupe : celui de son quartier, sinon celui qui suit le moins de personnes. Le responsable reçoit une tâche.
+        </p>
         {supervise && sansGroupe ? (
-          <p className="mt-3 text-sm text-ccr-magenta">{sansGroupe} membre(s) actif(s) (hors enfants) ne sont dans aucun groupe de suivi.</p>
+          <p className="mt-2 text-sm text-ccr-magenta">{sansGroupe} membre(s) actif(s) (hors enfants) ne sont dans aucun groupe de suivi.</p>
+        ) : null}
+        {supervise && nouveauxSansGroupe ? (
+          <form action={assignNewcomers} className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-ccr-gold/10 px-3 py-2.5">
+            <span className="flex-1 text-sm">{nouveauxSansGroupe} nouveau(x) venu(s) par « Ma fiche » sans groupe de suivi.</span>
+            <Button type="submit">Les attribuer maintenant</Button>
+          </form>
         ) : null}
       </Card>
 

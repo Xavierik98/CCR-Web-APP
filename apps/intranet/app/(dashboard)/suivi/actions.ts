@@ -4,7 +4,7 @@ import { prisma, type FollowUpStatus } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { FOLLOW_UP, ledGroupId, supervisesFollowUp } from "@/lib/follow-up";
+import { FOLLOW_UP, assignFollowUp, ledGroupId, newcomersWithoutGroup, supervisesFollowUp } from "@/lib/follow-up";
 
 // Niveau d'avancement d'une personne suivie : par le responsable de son
 // groupe, ou par la supervision (pasteur, super administrateur).
@@ -25,4 +25,15 @@ export async function setFollowUp(formData: FormData) {
   revalidatePath("/suivi");
   revalidatePath("/tableau-de-bord");
   redirect(`/suivi?enregistre=1#groupe-${member!.groupId}`);
+}
+
+// Rattrapage : attribue tous les nouveaux (fiches validées) encore sans groupe.
+export async function assignNewcomers() {
+  const user = await requireUser();
+  if (!supervisesFollowUp(user)) redirect("/suivi?erreur=droit");
+  let n = 0;
+  for (const m of await newcomersWithoutGroup()) if (await assignFollowUp(m.id, user.id)) n++;
+  revalidatePath("/suivi");
+  revalidatePath("/tableau-de-bord");
+  redirect(`/suivi?attribues=${n}`);
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { categoryFromTitle } from "@/lib/members";
+import { assignFollowUp } from "@/lib/follow-up";
 
 // Champs qu'une fiche peut écrire sur un membre.
 const SUBMISSION_FIELDS = [
@@ -122,8 +123,11 @@ export async function createFromSubmission(formData: FormData) {
     where: { id },
     data: { status: "CREATED", memberId: member.id, reviewedBy: user.email, reviewedAt: new Date() },
   });
+  // Tout nouveau est confié automatiquement à un groupe de suivi.
+  const suivi = await assignFollowUp(member.id, user.id);
   done();
-  redirect(`/fiches?traite=cree`);
+  revalidatePath("/suivi");
+  redirect(`/fiches?traite=cree${suivi ? `&suivi=${encodeURIComponent(suivi.leader ?? suivi.group)}` : ""}`);
 }
 
 export async function rejectSubmission(formData: FormData) {

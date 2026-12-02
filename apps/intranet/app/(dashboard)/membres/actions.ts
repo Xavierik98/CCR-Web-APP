@@ -9,6 +9,7 @@ import {
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { assignFollowUp } from "@/lib/follow-up";
 import { checkField } from "@ccr/ui/src/validation";
 import { categoryFromTitle, mergeMembers } from "@/lib/members";
 
@@ -43,7 +44,7 @@ function date(formData: FormData, key: string) {
 }
 
 export async function saveMember(formData: FormData) {
-  await requireAccess("membres", "edit");
+  const user = await requireAccess("membres", "edit");
   const id = text(formData, "id");
   const status = (text(formData, "membershipStatus") ?? "ACTIVE") as MembershipStatus;
   const data = {
@@ -74,6 +75,8 @@ export async function saveMember(formData: FormData) {
   const member = id
     ? await prisma.member.update({ where: { id }, data })
     : await prisma.member.create({ data });
+  // Un nouveau ajouté à la main sans groupe est confié automatiquement au suivi.
+  if (!id && !data.groupId && status === "ACTIVE") await assignFollowUp(member.id, user.id);
   revalidatePath("/membres");
   redirect(`/membres/${member.id}?enregistre=1`);
 }

@@ -23,10 +23,10 @@ const TRAITE: Record<string, string> = {
 export default async function FichesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ vue?: string; traite?: string }>;
+  searchParams: Promise<{ vue?: string; traite?: string; suivi?: string }>;
 }) {
   await requireAccess("fiches");
-  const { vue, traite } = await searchParams;
+  const { vue, traite, suivi } = await searchParams;
   const historique = vue === "traitees";
 
   const fiches = await prisma.memberSubmission.findMany({
@@ -54,7 +54,12 @@ export default async function FichesPage({
         title="Fiches à valider"
         subtitle="Les membres remplissent eux-mêmes leur fiche. Rien n'est enregistré avant votre validation."
       />
-      {traite && TRAITE[traite] ? <Notice>{TRAITE[traite]}</Notice> : null}
+      {traite && TRAITE[traite] ? (
+        <Notice>
+          {TRAITE[traite]}
+          {suivi ? ` Son suivi est confié à ${suivi}.` : ""}
+        </Notice>
+      ) : null}
 
       <Card className="mb-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
