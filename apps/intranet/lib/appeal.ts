@@ -2,6 +2,7 @@ import { prisma } from "@ccr/database";
 import { sendEmail } from "./notify";
 import { qty } from "./stock";
 import { sendWhatsApp } from "./whatsapp";
+import { pushTask } from "./push";
 
 // Articles dont le stock est au seuil d'alerte ou en dessous.
 export async function lowStockItems() {
@@ -66,6 +67,7 @@ export async function remindStockLevel() {
     const recent = await prisma.task.findFirst({ where: { assigneeId: u.id, title: { startsWith: "Stock bas" }, createdAt: { gte: since } } });
     if (!recent) {
       await prisma.task.create({ data: { title, description: lines.join("\n"), dueAt: new Date(), assigneeId: u.id } });
+      await pushTask([u.id], title);
     }
   }
   const emails = process.env.SOCIAL_EMAIL ? [process.env.SOCIAL_EMAIL] : users.map((u) => u.email);

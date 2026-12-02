@@ -393,6 +393,22 @@ model User {
   tasks         Task[]  @relation("TaskAssignee")
   createdTasks  Task[]  @relation("TaskCreator")
   authEvents    AuthEvent[]
+  pushSubscriptions PushSubscription[]
+}
+
+// Abonnement aux notifications push d'un appareil (téléphone, ordinateur) :
+// l'alerte arrive même quand l'intranet est fermé.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  device    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 enum AuthEventType {

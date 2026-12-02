@@ -2,6 +2,7 @@ import { prisma } from "@ccr/database";
 import { checkField } from "@ccr/ui/src/validation";
 import { normalizePhone } from "@/lib/members";
 import { cors, preflight } from "@/lib/public-api";
+import { pushToModule } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
   }
   if (!message) return Response.json({ ok: false, erreur: "Le message est vide." }, { status: 400, headers });
   const n = normalizePhone(phone);
-  await prisma.contactMessage.create({
+  const created = await prisma.contactMessage.create({
     data: {
       kind,
       lastName,
@@ -51,6 +52,12 @@ export async function POST(request: Request) {
       department: str(body.department, 120),
       message,
     },
+  });
+  await pushToModule("messages", {
+    title: kind === "BESOIN" ? "Nouvelle demande sur le site" : "Nouveau message du site",
+    body: `${firstName} ${lastName}${created.subject ? ` : ${created.subject}` : ""}`,
+    href: "/messages",
+    tag: `message:${created.id}`,
   });
   return Response.json({ ok: true }, { headers });
 }

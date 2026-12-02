@@ -1,5 +1,6 @@
 import { prisma, type FollowUpStatus } from "@ccr/database";
 import { canEdit, canView, type CurrentUser } from "./auth";
+import { pushTask } from "./push";
 
 export const FOLLOW_UP: Record<FollowUpStatus, { label: string; chip: string; bar: string }> = {
   TO_CONTACT: { label: "À contacter", chip: "bg-ccr-ink/10 text-ccr-ink/70", bar: "bg-ccr-ink/30" },
@@ -64,6 +65,7 @@ export async function assignFollowUp(memberId: string, createdById?: string | nu
           description: "Aucun groupe de suivi n'a de responsable : désignez-en un pour que les nouveaux soient attribués.\nDétail : /suivi",
         })),
       });
+      await pushTask(supervisors.map((s) => s.id), `Nouveau à confier pour le suivi : ${name}`);
     }
     await prisma.member.update({ where: { id: member.id }, data: { followUpStatus: "TO_CONTACT", followUpAt: new Date(), followUpBy: "attribution automatique" } });
     return null;
@@ -100,6 +102,7 @@ export async function assignFollowUp(memberId: string, createdById?: string | nu
       ].filter(Boolean).join("\n"),
     })),
   });
+  await pushTask(assignees, leaderUser ? `Nouveau à suivre : ${name}` : `Prévenir ${leaderName} : nouveau à suivre, ${name}`);
   return { group: group.name, leader: group.leader ? leaderName : null };
 }
 

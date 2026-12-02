@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canEdit, requireAccess, requireUser } from "@/lib/auth";
 import { casablancaToUtc } from "@/lib/programme";
+import { pushTask } from "@/lib/push";
 
 function text(formData: FormData, key: string, max = 500) {
   const v = String(formData.get(key) ?? "").trim().slice(0, max);
@@ -37,6 +38,7 @@ export async function createTask(formData: FormData) {
       createdById: user.id,
     },
   });
+  await pushTask([assigneeId], title!);
   refresh();
   redirect("/taches?cree=1");
 }

@@ -9,8 +9,8 @@ type LiveItem = { id: string; title: string; body: string; href: string; at: str
 
 // --- Petit magasin partagé entre le moteur (une seule instance dans la mise
 // en page) et les cloches (en-tête mobile et barre du haut).
-type State = { items: LiveItem[]; unread: number; sound: boolean; permission: NotificationPermission | "unsupported"; panel: boolean };
-let state: State = { items: [], unread: 0, sound: true, permission: "default", panel: false };
+type State = { items: LiveItem[]; unread: number; sound: boolean; permission: NotificationPermission | "unsupported"; panel: boolean; push: boolean };
+let state: State = { items: [], unread: 0, sound: true, permission: "default", panel: false, push: false };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
@@ -47,8 +47,11 @@ function unlockAudio() {
   } catch {}
 }
 function ring() {
+  navigator.vibrate?.([120, 60, 120]);
   if (!audio) return;
-  const t = audio.currentTime;
+  // Le téléphone met le son en pause quand l'onglet passe en arrière-plan.
+  if (audio.state === "suspended") void audio.resume();
+  const t = audio.currentTime + 0.05;
   for (const [freq, start] of [[880, 0], [1318.5, 0.16], [1760, 0.32]] as const) {
     const osc = audio.createOscillator();
     const gain = audio.createGain();
@@ -61,7 +64,6 @@ function ring() {
     osc.start(t + start);
     osc.stop(t + start + 0.55);
   }
-  navigator.vibrate?.([120, 60, 120]);
 }
 
 async function systemNotify(item: LiveItem) {
@@ -74,13 +76,40 @@ async function systemNotify(item: LiveItem) {
   } catch {}
 }
 
+const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+function vapidKey(base64: string) {
+  const b = atob((base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+
+// Abonne cet appareil aux notifications push (alerte même intranet fermé,
+// avec la sonnerie du téléphone).
+async function ensurePush() {
+  if (!VAPID || !("serviceWorker" in navigator) || !("PushManager" in window) || Notification.permission !== "granted") return false;
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
+    const sub =
+      (await reg.pushManager.getSubscription()) ??
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKey(VAPID) }));
+    const res = await fetch("/api/push", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...sub.toJSON(), device: navigator.userAgent.slice(0, 120) }),
+    });
+    set({ push: res.ok });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function enableSystemNotifications() {
   if (!("Notification" in window)) return set({ permission: "unsupported" });
   unlockAudio();
-  try {
-    await navigator.serviceWorker?.register("/sw.js");
-  } catch {}
-  set({ permission: await Notification.requestPermission() });
+  const permission = await Notification.requestPermission();
+  set({ permission });
+  if (permission === "granted" && (await ensurePush())) void fetch("/api/push/test", { method: "POST" });
 }
 
 const POLL_MS = 15000;
@@ -99,7 +128,7 @@ export function LiveNotifications() {
       sound: store.get(SOUND_KEY) !== "off",
       permission: "Notification" in window ? Notification.permission : "unsupported",
     });
-    if ("Notification" in window && Notification.permission === "granted") navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    if ("Notification" in window && Notification.permission === "granted") void ensurePush();
     const unlock = () => unlockAudio();
     window.addEventListener("pointerdown", unlock, { once: true });
     window.addEventListener("keydown", unlock, { once: true });
@@ -121,7 +150,8 @@ export function LiveNotifications() {
         if (fresh.length) {
           if (state.sound) ring();
           setToasts((t) => [...fresh.slice(0, 3), ...t].slice(0, 3));
-          if (document.visibilityState === "hidden") fresh.slice(0, 3).forEach((i) => void systemNotify(i));
+          // Avec le push, le serveur envoie déjà l'alerte du téléphone.
+          if (!state.push && document.visibilityState === "hidden") fresh.slice(0, 3).forEach((i) => void systemNotify(i));
           router.refresh();
         }
       } catch {}
@@ -246,12 +276,21 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
               </span>
             </button>
           </div>
-          {live.permission === "default" ? (
+          {live.permission === "granted" ? (
+            <div className="flex items-center justify-between gap-3 bg-ccr-cream px-4 py-2.5 text-xs text-ccr-ink/65">
+              <span>{live.push ? "Alertes du téléphone activées, même intranet fermé." : "Alertes du téléphone activées quand l'intranet est ouvert."}</span>
+              {live.push ? (
+                <button type="button" onClick={() => void fetch("/api/push/test", { method: "POST" })} className="shrink-0 font-semibold text-ccr-magenta hover:underline">
+                  Tester
+                </button>
+              ) : null}
+            </div>
+          ) : live.permission === "default" ? (
             <button type="button" onClick={() => void enableSystemNotifications()} className="flex w-full items-center gap-3 bg-ccr-gold/10 px-4 py-3 text-left text-sm hover:bg-ccr-gold/15">
               <Icon name="bell" className="h-4 w-4 shrink-0 text-ccr-gold" />
               <span>
                 <span className="block font-semibold">Recevoir aussi les alertes du téléphone</span>
-                <span className="block text-xs text-ccr-ink/55">Même quand l&rsquo;intranet est en arrière-plan.</span>
+                <span className="block text-xs text-ccr-ink/55">Avec la sonnerie du téléphone, même quand l&rsquo;intranet est fermé.</span>
               </span>
             </button>
           ) : live.permission === "denied" ? (

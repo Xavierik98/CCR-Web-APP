@@ -3,6 +3,7 @@ import { checkField } from "@ccr/ui/src/validation";
 import { findDuplicates, normalizePhone } from "@/lib/members";
 import { notifySupportRequest } from "@/lib/notify";
 import { cors, preflight } from "@/lib/public-api";
+import { pushToModule } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,8 @@ export async function POST(request: Request) {
   };
   // Rattachement automatique à la fiche membre quand le téléphone correspond.
   const match = (await findDuplicates({ firstName, lastName, phone: data.phone, email }, undefined, 1))[0];
-  await prisma.supportRequest.create({ data: { ...data, memberId: match && match.score >= 10 ? match.member.id : null } });
+  const created = await prisma.supportRequest.create({ data: { ...data, memberId: match && match.score >= 10 ? match.member.id : null } });
+  await pushToModule("social", { title: "Nouvelle demande de soutien", body: `${firstName} ${lastName}`, href: `/accompagnement-social/demandes/${created.id}`, tag: `soutien:${created.id}` });
   await notifySupportRequest(data);
   return Response.json({ ok: true }, { headers });
 }
