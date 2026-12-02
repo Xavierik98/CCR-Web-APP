@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
+import { SubmitButton } from "@/components/submit-button";
 import { forgotPassword } from "../actions";
 
 export default async function OubliePage({ searchParams }: { searchParams: Promise<{ envoye?: string; erreur?: string }> }) {
@@ -18,7 +19,7 @@ export default async function OubliePage({ searchParams }: { searchParams: Promi
               <span className="text-sm font-semibold text-ccr-ink">Adresse e-mail</span>
               <input name="email" type="email" required autoComplete="email" className={authInput} />
             </label>
-            <button type="submit" className={authButton}>Recevoir le lien</button>
+            <SubmitButton className={authButton} pendingLabel="Envoi…">Recevoir le lien</SubmitButton>
           </form>
         </>
       )}

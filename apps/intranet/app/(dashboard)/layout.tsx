@@ -38,14 +38,17 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
 // rôle de la personne connectée peut ouvrir.
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [pendingFiches, myTasks] = await Promise.all([
+  // Tous les compteurs du menu en parallèle (cette mise en page s'exécute à
+  // chaque page ouverte).
+  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name] = await Promise.all([
     canView(user.role, "fiches") ? prisma.memberSubmission.count({ where: { status: "PENDING" } }) : 0,
     prisma.task.count({ where: { assigneeId: user.id, doneAt: null } }),
+    user.role === "TREASURER" ? pledgesToRemind().then((l) => l.length) : 0,
+    canView(user.role, "social") ? prisma.supportRequest.count({ where: { status: "NEW" } }) : 0,
+    canView(user.role, "messages") ? prisma.contactMessage.count({ where: { status: "NEW" } }) : 0,
+    canEdit(user.role, "besoins") ? prisma.needsStatement.count({ where: { status: "SUBMITTED" } }) : 0,
+    getDisplayName(user),
   ]);
-  const myReminders = user.role === "TREASURER" ? (await pledgesToRemind()).length : 0;
-  const supportRequests = canView(user.role, "social") ? await prisma.supportRequest.count({ where: { status: "NEW" } }) : 0;
-  const siteMessages = canView(user.role, "messages") ? await prisma.contactMessage.count({ where: { status: "NEW" } }) : 0;
-  const needsToDecide = canEdit(user.role, "besoins") ? await prisma.needsStatement.count({ where: { status: "SUBMITTED" } }) : 0;
 
   const items: NavItem[] = NAV.filter((n) => !n.module || canView(user.role, n.module)).map(
     ({ module, ...n }) => ({
@@ -64,7 +67,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
               : undefined,
     }),
   );
-  const name = await getDisplayName(user);
   const initials = name.initials;
 
   return (

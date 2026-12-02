@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
+import { SubmitButton } from "@/components/submit-button";
 import { supabaseEnv } from "@/lib/supabase";
 import { loginPassword } from "./actions";
 
@@ -38,7 +39,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="text-sm font-semibold text-ccr-ink">Mot de passe</span>
               <input name="password" type="password" required autoComplete="current-password" className={authInput} />
             </label>
-            <button type="submit" className={authButton}>Continuer</button>
+            <SubmitButton className={authButton} pendingLabel="Connexion…">Continuer</SubmitButton>
           </form>
           <p className="mt-5 text-center text-sm">
             <Link href="/login/mot-de-passe-oublie" className="font-semibold text-ccr-magenta hover:underline">

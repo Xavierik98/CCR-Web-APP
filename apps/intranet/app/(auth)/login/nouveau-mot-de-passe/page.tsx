@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
+import { SubmitButton } from "@/components/submit-button";
 import { PasswordStrength } from "@/components/password-strength";
 import { createSupabaseServerClient } from "@/lib/supabase";
 import { setNewPassword } from "../actions";
@@ -27,7 +28,7 @@ export default async function NouveauMotDePassePage({ searchParams }: { searchPa
           <span className="text-sm font-semibold text-ccr-ink">Confirmer</span>
           <input name="confirm" type="password" required minLength={12} maxLength={128} autoComplete="new-password" className={authInput} />
         </label>
-        <button type="submit" className={authButton}>Enregistrer</button>
+        <SubmitButton className={authButton} pendingLabel="Enregistrement…">Enregistrer</SubmitButton>
       </form>
     </AuthCard>
   );

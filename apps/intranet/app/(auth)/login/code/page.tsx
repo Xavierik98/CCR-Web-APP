@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice, authButton } from "@/components/auth-card";
+import { SubmitButton } from "@/components/submit-button";
 import { STEP_COOKIE, readStep } from "@/lib/login-step";
 import { resendCode, verifyCode } from "../actions";
 
@@ -31,7 +32,7 @@ export default async function CodePage({ searchParams }: { searchParams: Promise
           autoFocus
           className="w-full rounded-xl border border-ccr-ink/15 bg-white px-4 py-3 text-center font-display text-2xl tracking-[0.3em] outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30"
         />
-        <button type="submit" className={authButton}>Valider le code</button>
+        <SubmitButton className={authButton} pendingLabel="Vérification…">Valider le code</SubmitButton>
       </form>
       <form action={resendCode} className="mt-4 text-center">
         <button type="submit" className="text-sm font-semibold text-ccr-ink/70 hover:text-ccr-ink hover:underline">Renvoyer un code</button>
