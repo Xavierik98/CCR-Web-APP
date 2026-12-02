@@ -5,7 +5,7 @@ import { Button, Card, Field, Input, Notice, PageHeader, Select, Textarea } from
 import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
 import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents } from "@/lib/department-programme";
-import { DEPARTMENT_ROLES } from "@/lib/members";
+import { intranetRolesFor } from "@/lib/department-roles";
 import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceDays } from "@/lib/service-leads";
 import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
@@ -58,7 +58,7 @@ export default async function DepartementPage({
     loadGroupUrl(dept.id),
   ]);
   const roleOptions = (current: string | null) =>
-    [...new Set([...DEPARTMENT_ROLES, ...(current ? [current] : [])])].map((r) => [r, r] as [string, string]);
+    [...new Set([...intranetRolesFor(dept.name), ...(current ? [current] : [])])].map((r) => [r, r] as [string, string]);
   // Les enfants (Écodim) sont listés à part de l'équipe qui les encadre.
   const enfants = dept.memberships.filter((m) => m.member.category === "CHILD" || m.role === "Enfant");
   const equipe = dept.memberships.filter((m) => !enfants.includes(m));

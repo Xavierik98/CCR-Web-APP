@@ -3,7 +3,8 @@
 import { prisma, type MemberCategory, type ProfessionalStatus, type ResidencyStatus } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { checkField } from "@ccr/ui/src/validation";
-import { CHURCH_FUNCTIONS, DEPARTMENT_ROLES, normalizePhone } from "@/lib/members";
+import { rolesFor } from "@/lib/department-roles";
+import { CHURCH_FUNCTIONS, normalizePhone } from "@/lib/members";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 
 function text(formData: FormData, key: string, max = 200) {
@@ -49,9 +50,13 @@ export async function submitFiche(formData: FormData) {
   ].filter(Boolean).join("\n") || null;
   const nationality = text(formData, "nationality", 60);
   const lookingForDepartment = text(formData, "departmentId") === "none";
+  const allDepartments = await prisma.department.findMany({ select: { id: true, name: true } });
+  const wishes = lookingForDepartment
+    ? allDepartments.filter((d) => formData.getAll("souhaits").map(String).includes(d.id)).map((d) => d.name)
+    : [];
   const message = [
     nationality ? `Nationalité : ${nationality}` : null,
-    lookingForDepartment ? "Cherche un département où servir." : null,
+    lookingForDepartment ? `Cherche un département où servir.${wishes.length ? ` Souhaite servir : ${wishes.join(", ")}.` : ""}` : null,
     text(formData, "message", 1000),
   ].filter(Boolean).join("\n") || null;
   const rexp = text(formData, "residencyExpiry", 10);
@@ -60,12 +65,10 @@ export async function submitFiche(formData: FormData) {
   const fn = text(formData, "function", 60);
   const functions = fn && CHURCH_FUNCTIONS.includes(fn) ? [fn] : [];
 
-  const knownDepartments = new Set((await prisma.department.findMany({ select: { id: true } })).map((d) => d.id));
   const departmentId = text(formData, "departmentId");
-  const departments =
-    departmentId && knownDepartments.has(departmentId)
-      ? [{ departmentId, role: DEPARTMENT_ROLES.includes(text(formData, "departmentRole") ?? "") ? text(formData, "departmentRole") : null }]
-      : [];
+  const chosen = allDepartments.find((d) => d.id === departmentId);
+  const role = text(formData, "departmentRole");
+  const departments = chosen ? [{ departmentId: chosen.id, role: role && rolesFor(chosen.name).includes(role) ? role : null }] : [];
 
   await prisma.memberSubmission.create({
     data: {

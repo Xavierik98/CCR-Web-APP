@@ -3,9 +3,10 @@ import { QuartierField } from "@ccr/ui/src/quartier-field";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PROFESSIONAL_LABELS } from "@/lib/labels";
-import { CHURCH_FUNCTIONS, DEPARTMENT_ROLES } from "@/lib/members";
+import { CHURCH_FUNCTIONS } from "@/lib/members";
 import { NATIONALITIES } from "@/lib/nationalities";
 import { submitFiche } from "./actions";
+import { DepartmentStep } from "./department-step";
 import { FicheSteps } from "./fiche-steps";
 import { ResidencySection } from "./residency-section";
 
@@ -122,23 +123,7 @@ export default async function MaFichePage({
                   hint: "Le département est le lieu où vous servez ; la fonction est votre titre dans l'église. Laissez vide si vous ne servez pas encore.",
                   content: (
                     <>
-                      <Champ label="Département où je sers">
-                        <select name="departmentId" className={field} defaultValue="">
-                          <option value="">Aucun pour l&rsquo;instant</option>
-                          <option value="none">Je cherche un département</option>
-                          {departments.map((d) => (
-                            <option key={d.id} value={d.id}>{d.name}</option>
-                          ))}
-                        </select>
-                      </Champ>
-                      <Champ label="Mon rôle dans ce département">
-                        <select name="departmentRole" className={field} defaultValue="">
-                          <option value="">Choisir…</option>
-                          {DEPARTMENT_ROLES.map((r) => (
-                            <option key={r} value={r}>{r}</option>
-                          ))}
-                        </select>
-                      </Champ>
+                      <DepartmentStep departments={departments.map((d) => ({ id: d.id, name: d.name }))} field={field} />
                       <Champ label="Fonction dans l'église">
                         <select name="function" className={field} defaultValue="">
                           <option value="">Aucune fonction particulière</option>

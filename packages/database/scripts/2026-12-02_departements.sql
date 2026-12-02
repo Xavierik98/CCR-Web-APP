@@ -2,8 +2,8 @@
 -- À exécuter une fois dans Supabase > SQL Editor ; peut être relancé sans effet
 -- de bord. Tout se fait dans une transaction : en cas d'erreur, rien ne change.
 --
--- Départements (où l'on sert) : Louange (Glad), Intercession, Accueil,
--- Service d'ordre, Communication et Média, Jeunesse (JCCR), Écodim, Social,
+-- Départements (où l'on sert) : Louange (Glad), Intercession,
+-- Service d'ordre (dont l'Accueil), Communication et Média, Jeunesse (JCCR), Écodim, Social,
 -- Finances (remplace Trésorerie). Partenariat et « Responsables des églises de
 -- maison » sont retirés (ce dernier devient une fonction).
 -- Fonctions (titre dans l'église) : Pasteur principal, Assistant pasteur,
@@ -109,10 +109,11 @@ SELECT pg_temp.ccr_merge_dept('Communication & Digital', 'Communication et Médi
 SELECT pg_temp.ccr_merge_dept('Communication et Digital', 'Communication et Média');
 SELECT pg_temp.ccr_merge_dept('Communication', 'Communication et Média');
 SELECT pg_temp.ccr_merge_dept('Ordre', 'Service d''ordre');
-SELECT pg_temp.ccr_merge_dept('Protocole', 'Accueil');
+SELECT pg_temp.ccr_merge_dept('Protocole', 'Service d''ordre');
+SELECT pg_temp.ccr_merge_dept('Accueil', 'Service d''ordre');
 
 SELECT pg_temp.ccr_ensure_dept(n) FROM unnest(ARRAY[
-  'Louange (Glad)', 'Intercession', 'Accueil', 'Service d''ordre', 'Communication et Média',
+  'Louange (Glad)', 'Intercession', 'Service d''ordre', 'Communication et Média',
   'Jeunesse (JCCR)', 'Écodim', 'Social', 'Finances'
 ]) AS n;
 
@@ -148,8 +149,8 @@ INSERT INTO ccr_fn_map VALUES
   ('Responsable des chantres (Glad)', 'Louange (Glad)', 'Responsable'),
   ('Musicien', 'Louange (Glad)', 'Musicien'),
   ('Intercesseur', 'Intercession', 'Membre'),
-  ('Protocole', 'Accueil', 'Membre'),
-  ('Accueil', 'Accueil', 'Membre'),
+  ('Protocole', 'Service d''ordre', 'Accueil'),
+  ('Accueil', 'Service d''ordre', 'Accueil'),
   ('Moniteur Ecodim', 'Écodim', 'Moniteur'),
   ('Responsable de la jeunesse', 'Jeunesse (JCCR)', 'Responsable'),
   ('Responsable de la trésorerie', 'Finances', 'Responsable');

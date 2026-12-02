@@ -8,6 +8,12 @@ import { saveDepartment, saveGroup } from "./actions";
 const NOUVEAU_DEPUIS_JOURS = 90;
 const CHERCHE = "Cherche un département";
 
+// « Souhaite servir : Louange (Glad), Social. » noté par Ma fiche.
+function wishesOf(text: string | null) {
+  const m = text?.match(/Souhaite servir : ([^\n]+?)\./);
+  return m ? m[1] : null;
+}
+
 // Départements (où l'on sert), groupes de suivi, et nouveaux à orienter.
 export default async function DepartementsPage() {
   const user = await requireAccess("departements");
@@ -36,8 +42,12 @@ export default async function DepartementsPage() {
       select: { id: true, firstName: true, lastName: true, createdAt: true, notes: true },
     }),
     canView(user.role, "fiches")
-      ? prisma.memberSubmission.count({ where: { status: "PENDING", message: { contains: CHERCHE } } })
-      : 0,
+      ? prisma.memberSubmission.findMany({
+          where: { status: "PENDING", message: { contains: CHERCHE } },
+          select: { id: true, firstName: true, lastName: true, message: true },
+          orderBy: { createdAt: "desc" },
+        })
+      : [],
   ]);
 
   return (
@@ -51,28 +61,29 @@ export default async function DepartementsPage() {
             Nouveaux arrivés par « Ma fiche » (moins de {NOUVEAU_DEPUIS_JOURS} jours) ou personnes qui cherchent un département, sans département pour l&rsquo;instant.
           </p>
         </div>
-        {nouveaux.length || fichesEnAttente ? (
+        {nouveaux.length || fichesEnAttente.length ? (
           <Card>
-            {fichesEnAttente ? (
-              <p className="mb-3 text-sm">
-                <Link href="/fiches" className="font-semibold text-ccr-magenta hover:underline">
-                  {fichesEnAttente} fiche(s) en attente
-                </Link>{" "}
-                de personnes qui cherchent un département.
-              </p>
-            ) : null}
-            <div className="flex flex-wrap gap-2">
-              {nouveaux.map((m) => (
-                <Link
-                  key={m.id}
-                  href={`/membres/${m.id}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-ccr-ink/10 bg-white px-3 py-1.5 text-sm font-semibold hover:border-ccr-magenta hover:text-ccr-magenta"
-                >
-                  {fullName(m)}
-                  {m.notes?.includes(CHERCHE) ? <span className="rounded-full bg-ccr-gold/20 px-2 text-[10px] font-semibold uppercase tracking-wide text-ccr-ink/70">cherche</span> : null}
-                </Link>
+            <ul className="divide-y divide-ccr-ink/5">
+              {fichesEnAttente.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                  <Link href={`/fiches/${f.id}`} className="font-semibold hover:text-ccr-magenta">{f.firstName} {f.lastName}</Link>
+                  <span className="rounded-full bg-ccr-magenta/10 px-2 py-0.5 text-[11px] font-semibold text-ccr-magenta">Veut servir</span>
+                  <span className="rounded-full bg-ccr-ink/5 px-2 py-0.5 text-[11px] text-ccr-ink/60">fiche à valider</span>
+                  {wishesOf(f.message) ? <span className="text-xs text-ccr-ink/60">Intéressé(e) par : {wishesOf(f.message)}</span> : null}
+                </li>
               ))}
-            </div>
+              {nouveaux.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                  <Link href={`/membres/${m.id}`} className="font-semibold hover:text-ccr-magenta">{fullName(m)}</Link>
+                  {m.notes?.includes(CHERCHE) ? (
+                    <span className="rounded-full bg-ccr-magenta/10 px-2 py-0.5 text-[11px] font-semibold text-ccr-magenta">Veut servir</span>
+                  ) : (
+                    <span className="rounded-full bg-ccr-gold/20 px-2 py-0.5 text-[11px] font-semibold text-ccr-ink/70">Nouveau</span>
+                  )}
+                  {wishesOf(m.notes) ? <span className="text-xs text-ccr-ink/60">Intéressé(e) par : {wishesOf(m.notes)}</span> : null}
+                </li>
+              ))}
+            </ul>
           </Card>
         ) : (
           <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">Personne à orienter pour le moment.</p>
