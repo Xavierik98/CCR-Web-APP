@@ -46,7 +46,7 @@ export async function middleware(request: NextRequest) {
     const last = Number(request.cookies.get(ACTIVITY_COOKIE)?.value ?? 0);
     if (last && Date.now() - last > INACTIVITY_MS) {
       await supabase.auth.signOut();
-      const out = NextResponse.redirect(new URL("/login?erreur=inactif", request.url));
+      const out = NextResponse.redirect(new URL("/login", request.url));
       for (const c of response.cookies.getAll()) out.cookies.set(c);
       out.cookies.delete(ACTIVITY_COOKIE);
       return out;

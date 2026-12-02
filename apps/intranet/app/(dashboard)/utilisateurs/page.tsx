@@ -1,5 +1,8 @@
 import { prisma, type Role } from "@ccr/database";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { ShareLink } from "@/components/share-link";
+import { PASSWORD_LINK_COOKIE } from "@/lib/login-step";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
@@ -25,6 +28,15 @@ export default async function UtilisateursPage({
 }) {
   const me = await requireAccess("utilisateurs");
   const { enregistre, revoque, erreur, mdp, lien, detail } = await searchParams;
+  // Lien de réinitialisation préparé à l'instant (cookie de 5 minutes).
+  let prepared: { email: string; link: string } | null = null;
+  if (lien) {
+    try {
+      prepared = JSON.parse((await cookies()).get(PASSWORD_LINK_COOKIE)?.value ?? "null");
+    } catch {
+      prepared = null;
+    }
+  }
   const [users, membersWithEmail, leaders] = await Promise.all([
     prisma.user.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }], include: { member: true } }),
     prisma.member.findMany({
@@ -62,7 +74,19 @@ export default async function UtilisateursPage({
       {enregistre ? <Notice>Accès enregistré.</Notice> : null}
       {revoque ? <Notice>Accès révoqué.</Notice> : null}
       {mdp ? <Notice>Mot de passe provisoire enregistré : transmettez-le à la personne, elle pourra le changer avec « Mot de passe oublié ».</Notice> : null}
-      {lien ? <Notice>Lien envoyé : la personne choisit elle-même son mot de passe.</Notice> : null}
+      {prepared ? (
+        <Card className="mb-6 border-ccr-gold/40">
+          <h2 className="font-display text-lg font-bold">Lien de réinitialisation pour {prepared.email}</h2>
+          <p className="mt-1 text-sm text-ccr-ink/65">
+            Envoyez-le à la personne (WhatsApp ou autre). Il ouvre la page de choix du mot de passe, sur n&rsquo;importe quel appareil, et ne sert qu&rsquo;une fois. Il n&rsquo;est plus affiché ici dans quelques minutes.
+          </p>
+          <div className="mt-3">
+            <ShareLink url={prepared.link} message="Bonjour, voici le lien pour choisir votre mot de passe de l'intranet CCR Casablanca :" />
+          </div>
+        </Card>
+      ) : lien ? (
+        <Notice tone="magenta">Le lien a expiré de cette page : préparez-en un nouveau.</Notice>
+      ) : null}
       {erreur === "mdp" ? <Notice tone="magenta">{detail ?? "Mot de passe refusé."}</Notice> : null}
       {erreur === "service" ? <Notice tone="magenta">Opération impossible pour le moment (service d&rsquo;authentification).</Notice> : null}
       {erreur === "trop" ? <Notice tone="magenta">Trop d&rsquo;e-mails envoyés en peu de temps : réessayez dans quelques minutes.</Notice> : null}
@@ -152,7 +176,7 @@ export default async function UtilisateursPage({
                   <div className="mt-2 w-56 space-y-2 rounded-xl border border-ccr-ink/10 bg-white p-3">
                     <form action={sendPasswordLink}>
                       <input type="hidden" name="email" value={u.email} />
-                      <button type="submit" className="text-xs font-semibold text-ccr-blue hover:underline">Envoyer un lien de réinitialisation</button>
+                      <button type="submit" className="text-xs font-semibold text-ccr-blue hover:underline">Préparer un lien de réinitialisation</button>
                     </form>
                     <form action={setTemporaryPassword} className="space-y-1.5">
                       <input type="hidden" name="email" value={u.email} />

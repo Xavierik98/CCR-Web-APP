@@ -101,8 +101,14 @@ export async function setNewPassword(formData: FormData) {
   const problem = passwordProblem(password, current.user?.email);
   if (problem) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent(problem)}`);
   if (password !== confirm) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent("Les deux mots de passe ne sont pas identiques.")}`);
-  const { error } = (await supabase?.auth.updateUser({ password })) ?? { error: true };
-  if (error) redirect("/login/mot-de-passe-oublie?erreur=lien");
+  if (!current.user) redirect("/login/mot-de-passe-oublie?erreur=lien");
+  const { error } = (await supabase?.auth.updateUser({ password })) ?? { error: { message: "service indisponible" } };
+  if (error) {
+    const detail = /same|different/i.test(error.message)
+      ? "Choisissez un mot de passe différent de l'ancien."
+      : `Le changement n'a pas abouti (${error.message}). Réessayez ou demandez un lien au super administrateur.`;
+    redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent(detail)}`);
+  }
   await supabase?.auth.signOut({ scope: "local" });
   redirect("/login?change=1");
 }
@@ -112,7 +118,7 @@ export async function signOutInactive() {
   if (user) await recordAuthEvent("LOGOUT", user.email, user.id);
   const supabase = await createSupabaseServerClient();
   await supabase?.auth.signOut();
-  redirect("/login?erreur=inactif");
+  redirect("/login");
 }
 
 export async function signOut() {

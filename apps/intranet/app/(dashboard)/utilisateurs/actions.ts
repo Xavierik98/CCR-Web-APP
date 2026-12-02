@@ -4,8 +4,8 @@ import { prisma, type Role } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import { headers } from "next/headers";
-import { passwordProblem } from "@/lib/login-step";
+import { cookies, headers } from "next/headers";
+import { PASSWORD_LINK_COOKIE, passwordProblem } from "@/lib/login-step";
 import { checkField } from "@ccr/ui/src/validation";
 import { requireAccess, ROLE_LABELS } from "@/lib/auth";
 
@@ -109,7 +109,9 @@ export async function setTemporaryPassword(formData: FormData) {
   redirect("/utilisateurs?mdp=1");
 }
 
-// Envoie à la personne un lien pour choisir elle-même son mot de passe.
+// Prépare un lien pour que la personne choisisse elle-même son mot de passe.
+// Le lien n'est pas envoyé par e-mail (limité par Supabase) : il est montré
+// une seule fois au super administrateur, qui le transmet (WhatsApp…).
 export async function sendPasswordLink(formData: FormData) {
   await requireAccess("utilisateurs", "edit");
   const email = String(formData.get("email") ?? "").toLowerCase();
@@ -119,8 +121,12 @@ export async function sendPasswordLink(formData: FormData) {
     // Compte de connexion pas encore créé : il l'est, sans mot de passe utilisable.
     await admin!.auth.admin.createUser({ email, email_confirm: true });
   }
+  const { data, error } = await admin!.auth.admin.generateLink({ type: "recovery", email });
+  const hashed = data?.properties?.hashed_token;
+  if (error || !hashed) redirect("/utilisateurs?erreur=service");
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  const { error } = await admin!.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/callback?type=recovery` });
-  redirect(error ? `/utilisateurs?erreur=${error.status === 429 ? "trop" : "service"}` : "/utilisateurs?lien=1");
+  const link = `${origin}/auth/callback?type=recovery&token_hash=${encodeURIComponent(hashed!)}`;
+  (await cookies()).set(PASSWORD_LINK_COOKIE, JSON.stringify({ email, link }), { httpOnly: true, secure: true, sameSite: "strict", path: "/utilisateurs", maxAge: 300 });
+  redirect("/utilisateurs?lien=1");
 }

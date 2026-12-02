@@ -12,7 +12,15 @@ import { createSupabaseServerClient } from "@/lib/supabase";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const step = request.nextUrl.searchParams.get("etape");
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
   const supabase = await createSupabaseServerClient();
+  // Lien de réinitialisation à jeton : valable sur n'importe quel appareil,
+  // contrairement au lien à code, lié au navigateur qui a fait la demande.
+  if (tokenHash && supabase && request.nextUrl.searchParams.get("type") === "recovery") {
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    if (!error) return NextResponse.redirect(new URL("/login/nouveau-mot-de-passe", request.url));
+    return NextResponse.redirect(new URL("/login/mot-de-passe-oublie?erreur=lien", request.url));
+  }
   if (code && supabase) {
     const result = await supabase.auth.exchangeCodeForSession(code);
     if (!result.error && result.data.session) {

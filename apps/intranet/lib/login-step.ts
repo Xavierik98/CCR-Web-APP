@@ -3,6 +3,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // Étape « mot de passe vérifié » : jeton signé (HMAC) gardé 10 minutes dans
 // un cookie, le temps de saisir le code reçu par e-mail.
 export const STEP_COOKIE = "ccr_etape";
+// Lien de réinitialisation préparé par le super administrateur, montré une fois.
+export const PASSWORD_LINK_COOKIE = "ccr_lien_mdp";
 const TTL = 10 * 60 * 1000;
 
 function secret() {
