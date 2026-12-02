@@ -2,6 +2,7 @@ import { prisma } from "@ccr/database";
 import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import { NeedItems } from "@/components/need-items";
+import { unitsFor } from "@/lib/department-roles";
 import { PrintButton } from "@/components/print-button";
 import { Badge, Button, Card, Field, Input, Notice, PageHeader, Textarea } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
@@ -46,7 +47,7 @@ export default async function BesoinPage({
             <input type="hidden" name="departmentId" value={n.departmentId} />
             <Field label="Objet"><Input name="title" defaultValue={n.title} required /></Field>
             <Field label="Justification (facultative)"><Textarea name="purpose" rows={2} defaultValue={n.purpose ?? ""} /></Field>
-            <NeedItems initial={items} />
+            <NeedItems initial={items} units={unitsFor(n.department.name)} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Pour le (facultatif)"><Input name="neededBy" type="date" defaultValue={toDateInput(n.neededBy)} /></Field>
               <label className="flex items-center gap-3 self-end rounded-xl border border-ccr-ink/10 p-3">

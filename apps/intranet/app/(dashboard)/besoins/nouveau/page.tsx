@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { NeedItems } from "@/components/need-items";
-import { Button, Card, Field, Input, Notice, PageHeader, Select, Textarea } from "@/components/ui";
+import { NeedDepartmentFields } from "@/components/need-department-fields";
+import { Button, Card, Field, Input, Notice, PageHeader, Textarea, fieldClass } from "@/components/ui";
 import { requireAccess } from "@/lib/auth";
 import { departmentsFor } from "@/lib/needs";
 import { saveNeed } from "../actions";
@@ -17,21 +17,14 @@ export default async function NouveauBesoinPage({ searchParams }: { searchParams
       {sp.erreur === "departement" ? <Notice tone="magenta">Choisissez un de vos départements.</Notice> : null}
       <Card className="max-w-4xl">
         <form action={saveNeed} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Département">
-              <Select name="departmentId" defaultValue={sp.departement ?? (depts.length === 1 ? depts[0].id : "")} empty={depts.length > 1 ? "Choisir…" : undefined} options={depts.map((d) => [d.id, d.name])} required />
-            </Field>
+          <NeedDepartmentFields departments={depts} defaultDepartment={sp.departement} selectClassName={`${fieldClass} mt-1`}>
             <Field label="Objet">
               <Input name="title" placeholder="Ex. matériel pour la louange de Noël" required />
             </Field>
-          </div>
-          <Field label="Justification (facultative)">
-            <Textarea name="purpose" rows={2} placeholder="Pourquoi ce besoin, pour quelle activité" />
-          </Field>
-          <div>
-            <p className="mb-2 text-sm font-semibold">Ce qu&rsquo;il faut</p>
-            <NeedItems />
-          </div>
+            <Field label="Justification (facultative)">
+              <Textarea name="purpose" rows={2} placeholder="Pourquoi ce besoin, pour quelle activité" />
+            </Field>
+          </NeedDepartmentFields>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Pour le (facultatif)">
               <Input name="neededBy" type="date" />

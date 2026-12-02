@@ -4,12 +4,18 @@ import { useState } from "react";
 
 type Row = { label: string; quantity: string; unit: string; unitPrice: string };
 const empty = (): Row => ({ label: "", quantity: "", unit: "", unitPrice: "" });
-const UNITS = ["pièce", "lot", "paquet", "carton", "boîte", "sachet", "kg", "g", "litre", "mètre", "rouleau", "heure", "jour", "forfait"];
 const num = (v: string) => Number(v.replace(",", ".").replace(/\s/g, "")) || 0;
 
 // Lignes de l'état de besoin (désignation, quantité, unité, prix unitaire
 // estimé) avec le total calculé en direct. Envoyées en JSON dans « items ».
-export function NeedItems({ initial }: { initial?: { label: string; quantity: number; unit: string | null; unitPrice: number | null }[] }) {
+export function NeedItems({
+  initial,
+  units,
+}: {
+  initial?: { label: string; quantity: number; unit: string | null; unitPrice: number | null }[];
+  units: string[];
+}) {
+  const UNITS = units;
   const [rows, setRows] = useState<Row[]>(
     initial?.length
       ? initial.map((i) => ({ label: i.label, quantity: String(i.quantity), unit: i.unit ?? "", unitPrice: i.unitPrice === null ? "" : String(i.unitPrice) }))

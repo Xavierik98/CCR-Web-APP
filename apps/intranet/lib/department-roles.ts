@@ -28,3 +28,21 @@ export function intranetRolesFor(departmentName: string) {
   const roles = rolesFor(departmentName);
   return /louange|glad/.test(key(departmentName)) ? [...roles, "Lead"] : roles;
 }
+
+// Unités proposées dans les états de besoin, selon ce que le département achète.
+const UNITS: { match: RegExp; units: string[] }[] = [
+  { match: /louange|glad/, units: ["pièce", "lot", "jeu", "mètre", "heure de location", "forfait"] },
+  { match: /ordre/, units: ["litre", "bidon", "flacon", "paquet", "rouleau", "sac", "carton", "pièce"] },
+  { match: /social/, units: ["kg", "sac", "litre", "bouteille", "paquet", "carton", "boîte", "pièce"] },
+  { match: /ecodim/, units: ["pièce", "paquet", "boîte", "rame", "lot", "kg"] },
+  { match: /communication|media/, units: ["pièce", "abonnement (mois)", "heure", "impression", "forfait"] },
+  { match: /intercession/, units: ["pièce", "bouteille", "litre", "paquet", "forfait"] },
+  { match: /jeunesse|jccr/, units: ["personne", "pièce", "lot", "kg", "litre", "forfait"] },
+  { match: /finance|tresor/, units: ["pièce", "lot", "mois", "forfait"] },
+];
+const DEFAULT_UNITS = ["pièce", "lot", "paquet", "carton", "boîte", "kg", "litre", "mètre", "forfait"];
+
+export function unitsFor(departmentName: string | null | undefined) {
+  if (!departmentName) return DEFAULT_UNITS;
+  return UNITS.find((u) => u.match.test(key(departmentName)))?.units ?? DEFAULT_UNITS;
+}
