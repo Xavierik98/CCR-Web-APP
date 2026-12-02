@@ -4,14 +4,14 @@ import { useState } from "react";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 import { RESIDENCY_LABELS } from "@/lib/labels";
 
-const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
+const field = "mt-1.5 w-full rounded-2xl border border-ccr-ink/10 bg-white px-4 py-3 text-base outline-none transition focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30 sm:text-sm";
 
 const statusColors: Record<string, { bg: string; border: string; mainBg: string }> = {
-  VALID: { bg: "bg-emerald-50", border: "border-emerald-200", mainBg: "bg-emerald-50/15 border-emerald-200/30" },
-  IN_PROGRESS: { bg: "bg-amber-50", border: "border-amber-200", mainBg: "bg-amber-50/15 border-amber-200/30" },
-  EXPIRED: { bg: "bg-red-50", border: "border-red-200", mainBg: "bg-red-50/15 border-red-200/30" },
-  DEROGATION: { bg: "bg-orange-50", border: "border-orange-200", mainBg: "bg-orange-50/15 border-orange-200/30" },
-  NEVER_HAD: { bg: "bg-slate-50", border: "border-slate-200", mainBg: "bg-slate-50/15 border-slate-200/30" },
+  VALID: { bg: "bg-emerald-50", border: "border-emerald-200", mainBg: "bg-emerald-50 border-emerald-300" },
+  IN_PROGRESS: { bg: "bg-amber-50", border: "border-amber-200", mainBg: "bg-amber-50 border-amber-300" },
+  EXPIRED: { bg: "bg-red-50", border: "border-red-200", mainBg: "bg-red-50 border-red-300" },
+  DEROGATION: { bg: "bg-orange-50", border: "border-orange-200", mainBg: "bg-orange-50 border-orange-300" },
+  NEVER_HAD: { bg: "bg-slate-50", border: "border-slate-200", mainBg: "bg-slate-50 border-slate-300" },
 };
 
 export function ResidencySection() {
@@ -22,7 +22,7 @@ export function ResidencySection() {
   const isValid = status === "VALID";
   const isInProgress = status === "IN_PROGRESS";
   const isDerogation = status === "DEROGATION";
-  const showDocuments = status === "" || !isValid;
+  const showDocuments = status !== "" && !isValid;
   const showDetails = status !== "" && status !== "NEVER_HAD";
 
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -38,13 +38,8 @@ export function ResidencySection() {
   const colors = statusColors[status] || statusColors.NEVER_HAD;
 
   return (
-    <details className={`group rounded-3xl ${status ? colors.mainBg : "bg-white/15 border-white/20"} border p-6 shadow-lg transition-all`}>
-      <summary className="cursor-pointer list-none text-sm font-semibold">
-        Titre de séjour <span className="font-normal text-slate-500">(facultatif)</span>
-        <span className="ml-1 text-slate-400 group-open:hidden">▸</span>
-      </summary>
-
-      <label className="mt-3 block">
+    <div className={`rounded-2xl border p-4 transition-colors ${status ? colors.mainBg : "border-ccr-ink/10 bg-ccr-cream/60"}`}>
+      <label className="block">
         <span className="text-sm font-semibold">Ma situation</span>
         <select
           name="residencyStatus"
@@ -93,10 +88,12 @@ export function ResidencySection() {
         </div>
       )}
 
-      <label className="mt-4 block">
-        <span className="text-sm font-semibold">Procédure</span>
-        <textarea name="residencyNote" rows={2} className={field} placeholder="Notes..." />
-      </label>
-    </details>
+      {status ? (
+        <label className="mt-4 block">
+          <span className="text-sm font-semibold">Précisions sur la procédure</span>
+          <textarea name="residencyNote" rows={2} className={field} />
+        </label>
+      ) : null}
+    </div>
   );
 }

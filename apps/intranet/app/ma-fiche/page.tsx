@@ -6,6 +6,7 @@ import { PROFESSIONAL_LABELS } from "@/lib/labels";
 import { CHURCH_FUNCTIONS } from "@/lib/members";
 import { NATIONALITIES } from "@/lib/nationalities";
 import { submitFiche } from "./actions";
+import { FicheSteps } from "./fiche-steps";
 import { ResidencySection } from "./residency-section";
 
 export const metadata: Metadata = {
@@ -22,37 +23,14 @@ const ERREURS: Record<string, string> = {
   incomplet: "Il manque une information obligatoire : catégorie, date de naissance, situation professionnelle ou quartier.",
 };
 
-const field = "mt-1 w-full rounded-2xl border border-white/40 bg-white/70 backdrop-blur-md px-4 py-2.5 text-sm outline-none transition-all duration-200 focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/40 focus:bg-white/90 shadow-sm hover:shadow-md";
+const field = "mt-1.5 w-full rounded-2xl border border-ccr-ink/10 bg-ccr-cream/60 px-4 py-3 text-base outline-none transition focus:border-ccr-gold focus:bg-white focus:ring-2 focus:ring-ccr-gold/30 sm:text-sm";
 
-function SectionBox({ number, title, children }: { number: 1 | 2 | 3; title: string; children: React.ReactNode }) {
-  const percentage = number === 1 ? 33 : number === 2 ? 66 : 100;
+function Champ({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl bg-white/15 backdrop-blur-3xl border border-white/20 p-6 shadow-lg">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-magenta text-white font-bold text-sm">
-              {number}
-            </span>
-            <h2 className="font-display text-sm font-bold text-ccr-ink">{title}</h2>
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-ccr-gold to-ccr-magenta">
-            {number}/3
-          </div>
-        </div>
-      </div>
-      
-      <div className="mb-4 h-1.5 bg-white/20 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-ccr-gold to-ccr-magenta transition-all duration-300"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-
-      <div className="space-y-3">{children}</div>
-    </div>
+    <label className="block">
+      <span className="text-sm font-semibold text-ccr-ink">{label}</span>
+      {children}
+    </label>
   );
 }
 
@@ -71,7 +49,7 @@ export default async function MaFichePage({
           <Image src="/logo-ccr-famille.png" alt="CCR Famille" width={40} height={70} className="h-14 w-auto" />
           <div>
             <h1 className="font-display text-3xl font-black">Ma fiche</h1>
-            <p className="text-sm text-ccr-cream/70">3 sections faciles</p>
+            <p className="text-sm text-ccr-cream/70">Quatre étapes pour mettre à jour votre dossier</p>
           </div>
         </div>
       </div>
@@ -83,83 +61,104 @@ export default async function MaFichePage({
             <p className="mt-2 text-sm text-ccr-ink/70">Votre fiche a bien été envoyée. L&rsquo;équipe de l&rsquo;église la vérifie avant de mettre votre dossier à jour.</p>
           </div>
         ) : (
-          <form action={submitFiche} className="space-y-6">
+          <form action={submitFiche}>
             {erreur ? (
               <div className="rounded-3xl bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 backdrop-blur-xl border border-ccr-magenta/30 p-4 text-sm text-ccr-magenta">
                 {ERREURS[erreur] ?? "L'envoi n'a pas abouti. Vérifiez les champs et réessayez."}
               </div>
             ) : null}
 
-            {/* SECTION 1 */}
-            <SectionBox number={1} title="Identité">
-              <input name="firstName" placeholder="Prénom *" required className={field} />
-              <input name="lastName" placeholder="Nom *" required className={field} />
-              <input name="phone" type="tel" placeholder="Téléphone *" required className={field} />
-              <input name="email" type="email" placeholder="E-mail *" required className={field} />
-              <QuartierField required className={field} />
-            </SectionBox>
-
-            {/* SECTION 2 */}
-            <SectionBox number={2} title="Profil">
-              <select name="category" required className={field}>
-                <option value="">Catégorie *</option>
-                <option value="MAN">Homme</option>
-                <option value="WOMAN">Femme</option>
-                <option value="CHILD">Enfant</option>
-              </select>
-              <label className="block text-xs font-semibold text-ccr-ink/70">
-                Date de naissance *
-                <input name="birthDate" type="date" required className={field} />
-              </label>
-              <select name="professionalStatus" required className={field}>
-                <option value="">Situation pro *</option>
-                {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
-                ))}
-              </select>
-            </SectionBox>
-
-            {/* SECTION 3 */}
-            <SectionBox number={3} title="Église">
-              <select name="nationality" className={field}>
-                <option value="">Nationalité</option>
-                {NATIONALITIES.map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-              <select name="departmentId" className={field}>
-                <option value="">Aucun département</option>
-                <option value="none">Je cherche un département</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>{d.name}</option>
-                ))}
-              </select>
-              <select name="function" className={field}>
-                <option value="">Fonction dans l'église</option>
-                {CHURCH_FUNCTIONS.map((f) => (
-                  <option key={f} value={f}>{f}</option>
-                ))}
-              </select>
-            </SectionBox>
-
-            {/* RÉSIDENCY */}
-            <ResidencySection />
-
-            {/* CONSENTEMENT */}
-            <label className="flex items-start gap-3 rounded-3xl bg-white/15 backdrop-blur-3xl border border-white/20 p-4">
-              <input type="checkbox" name="consentement" required className="mt-1 accent-ccr-gold" />
-              <span className="text-xs text-ccr-ink/70">
-                J&rsquo;accepte que l&rsquo;église utilise ces informations pour la gestion de ses membres. *
-              </span>
-            </label>
-
-            {/* BOUTON */}
-            <button
-              type="submit"
-              className="w-full rounded-full bg-gradient-to-r from-ccr-gold to-ccr-magenta px-6 py-3 text-sm font-semibold text-white transition-all duration-200 shadow-sm hover:shadow-md active:scale-95"
-            >
-              Valider ma fiche
-            </button>
+            <FicheSteps
+              steps={[
+                {
+                  title: "Vos coordonnées",
+                  hint: "Pour que l'église puisse vous joindre.",
+                  content: (
+                    <>
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Champ label="Prénom *"><input name="firstName" required autoComplete="given-name" className={field} /></Champ>
+                        <Champ label="Nom *"><input name="lastName" required autoComplete="family-name" className={field} /></Champ>
+                      </div>
+                      <Champ label="Téléphone *"><input name="phone" type="tel" required autoComplete="tel" placeholder="06 12 34 56 78" className={field} /></Champ>
+                      <Champ label="E-mail *"><input name="email" type="email" required autoComplete="email" className={field} /></Champ>
+                      <Champ label="Quartier *"><QuartierField required className={field} /></Champ>
+                    </>
+                  ),
+                },
+                {
+                  title: "Votre profil",
+                  content: (
+                    <>
+                      <Champ label="Je suis *">
+                        <select name="category" required className={field} defaultValue="">
+                          <option value="" disabled>Choisir…</option>
+                          <option value="MAN">Un homme</option>
+                          <option value="WOMAN">Une femme</option>
+                          <option value="CHILD">Un enfant</option>
+                        </select>
+                      </Champ>
+                      <Champ label="Date de naissance *"><input name="birthDate" type="date" required className={field} /></Champ>
+                      <Champ label="Nationalité">
+                        <select name="nationality" className={field} defaultValue="">
+                          <option value="">Choisir…</option>
+                          {NATIONALITIES.map((n) => (
+                            <option key={n} value={n}>{n}</option>
+                          ))}
+                        </select>
+                      </Champ>
+                      <Champ label="Situation professionnelle *">
+                        <select name="professionalStatus" required className={field} defaultValue="">
+                          <option value="" disabled>Choisir…</option>
+                          {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
+                            <option key={k} value={k}>{v}</option>
+                          ))}
+                        </select>
+                      </Champ>
+                    </>
+                  ),
+                },
+                {
+                  title: "Votre place dans l'église",
+                  hint: "Facultatif : laissez vide si vous ne servez pas encore.",
+                  content: (
+                    <>
+                      <Champ label="Département où je sers">
+                        <select name="departmentId" className={field} defaultValue="">
+                          <option value="">Aucun pour l&rsquo;instant</option>
+                          <option value="none">Je cherche un département</option>
+                          {departments.map((d) => (
+                            <option key={d.id} value={d.id}>{d.name}</option>
+                          ))}
+                        </select>
+                      </Champ>
+                      <Champ label="Fonction">
+                        <select name="function" className={field} defaultValue="">
+                          <option value="">Aucune fonction particulière</option>
+                          {CHURCH_FUNCTIONS.map((f) => (
+                            <option key={f} value={f}>{f}</option>
+                          ))}
+                        </select>
+                      </Champ>
+                    </>
+                  ),
+                },
+                {
+                  title: "Titre de séjour",
+                  hint: "Facultatif. Ces informations restent confidentielles et servent seulement à vous accompagner.",
+                  content: (
+                    <>
+                      <ResidencySection />
+                      <label className="flex items-start gap-3 rounded-2xl bg-ccr-cream p-4">
+                        <input type="checkbox" name="consentement" required className="mt-0.5 h-5 w-5 shrink-0 accent-ccr-gold" />
+                        <span className="text-sm text-ccr-ink/75">
+                          J&rsquo;accepte que l&rsquo;église utilise ces informations pour la gestion de ses membres. *
+                        </span>
+                      </label>
+                    </>
+                  ),
+                },
+              ]}
+            />
           </form>
         )}
       </div>
