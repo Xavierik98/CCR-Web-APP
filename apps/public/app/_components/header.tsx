@@ -20,7 +20,7 @@ const INTRANET_URL =
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/50 bg-ccr-cream/75 shadow-[0_8px_30px_-12px_rgba(32,28,22,0.35)] backdrop-blur-xl backdrop-saturate-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-gradient-to-r after:from-ccr-magenta after:via-ccr-gold-light after:to-ccr-blue after:content-['']">
+    <header className="sticky top-0 z-50 border-b border-white/50 bg-ccr-cream/75 shadow-[0_8px_30px_-12px_rgba(32,28,22,0.35)] backdrop-blur-xl backdrop-saturate-150 after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-ccr-spectrum after:content-['']">
       <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-6 px-4 py-1.5 sm:px-6 md:py-2">
         <Link href="/" className="flex items-center gap-3">
           <Image

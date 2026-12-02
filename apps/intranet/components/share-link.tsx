@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { WA_BUTTON, WhatsAppGlyph } from "./whatsapp-glyph";
 
 // Lien du formulaire public à partager : copier, ou envoyer sur WhatsApp.
 export function ShareLink({ url, message }: { url: string; message: string }) {
@@ -29,8 +30,9 @@ export function ShareLink({ url, message }: { url: string; message: string }) {
         href={`https://wa.me/?text=${encodeURIComponent(`${message}\n${url}`)}`}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-semibold text-ccr-ink hover:bg-[#1fbe5a]"
+        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${WA_BUTTON}`}
       >
+        <WhatsAppGlyph />
         Partager sur WhatsApp
       </a>
     </div>

@@ -32,7 +32,7 @@ export function Footer() {
     <footer className="relative bg-[#13100c] text-ccr-cream">
       <div
         aria-hidden="true"
-        className="h-[3px] bg-gradient-to-r from-ccr-magenta via-ccr-gold-light to-ccr-blue"
+        className="h-[3px] bg-ccr-spectrum"
       />
       {/* Même structure que sur ordinateur (marque, navigation, adresse), en
           plus petit sur téléphone : marque et navigation côte à côte. */}
@@ -47,7 +47,7 @@ export function Footer() {
           <p className="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.15em] md:mt-4 md:gap-4 md:text-xs md:tracking-[0.2em]">
             <span className="text-ccr-gold-light">Rassembler</span>
             <span className="text-ccr-magenta">Former</span>
-            <span className="text-[#6f9fe0]">Envoyer</span>
+            <span className="text-ccr-sky">Envoyer</span>
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5 md:mt-5 md:gap-2">
             {SOCIAL_LINKS.map((social) => (

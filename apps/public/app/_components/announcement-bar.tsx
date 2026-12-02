@@ -56,11 +56,11 @@ export function AnnouncementBar() {
   );
 
   return (
-    <div className="relative z-[60] bg-[#0c1028] text-ccr-cream">
+    <div className="relative z-[60] bg-ccr-ink text-ccr-cream">
       <div className="flex items-stretch">
         <Link
           href={ANNONCE.lien}
-          className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-[#f25c2a] to-ccr-gold px-3 py-2 text-ccr-ink sm:px-4"
+          className="flex shrink-0 items-center gap-3 bg-gradient-to-r from-ccr-orange to-ccr-gold-light px-3 py-2 text-ccr-ink sm:px-4"
         >
           <span className="hidden text-[10px] font-bold uppercase leading-tight tracking-[0.18em] sm:block">
             31

@@ -27,7 +27,7 @@ import { buildWhatsAppLink } from "./_data/whatsapp";
 const VISION_COLORS = {
   gold: "text-ccr-gold-light",
   magenta: "text-ccr-magenta",
-  blue: "text-[#6f9fe0]",
+  blue: "text-ccr-sky",
 };
 
 // Numéro WhatsApp réel à fournir : tant que la variable n'est pas définie
@@ -95,7 +95,7 @@ export default async function HomePage() {
               href={WHATSAPP_URL ?? "/contact"}
               target={WHATSAPP_URL ? "_blank" : undefined}
               rel={WHATSAPP_URL ? "noopener noreferrer" : undefined}
-              className="order-3 inline-flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-6 py-3.5 text-[15px] font-semibold text-ccr-ink transition-transform hover:scale-105 active:scale-[0.98] sm:order-none sm:rounded-full sm:py-3 sm:text-sm"
+              className="order-3 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-ccr-sky to-ccr-blue px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-ccr-blue/25 transition-transform hover:scale-105 active:scale-[0.98] sm:order-none sm:rounded-full sm:py-3 sm:text-sm"
             >
               <Icon name="chat" className="h-4 w-4" />
               Nous écrire sur WhatsApp

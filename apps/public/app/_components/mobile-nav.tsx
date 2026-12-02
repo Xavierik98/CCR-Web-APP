@@ -169,7 +169,7 @@ export function MobileNav({
                 target="_blank"
                 rel="noreferrer"
                 onClick={close}
-                className="rounded-2xl bg-[#25D366]/90 px-4 py-3 text-center text-sm font-semibold text-ccr-ink active:scale-[0.98]"
+                className="rounded-2xl bg-gradient-to-r from-ccr-sky to-ccr-blue px-4 py-3 text-center text-sm font-semibold text-white active:scale-[0.98]"
               >
                 WhatsApp
               </a>

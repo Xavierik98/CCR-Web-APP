@@ -9,6 +9,7 @@ import { intranetRolesFor } from "@/lib/department-roles";
 import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceDays } from "@/lib/service-leads";
 import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
+import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import {
   addDepartmentEvent,
   addDepartmentMember,
@@ -138,8 +139,9 @@ export default async function DepartementPage({
                     href={`https://wa.me/?text=${encodeURIComponent(planningMessage(dept.name, serviceDays.map((sd) => ({ s: sd, name: leads.get(sd.day) ? fullName(leads.get(sd.day)!) : null }))))}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream hover:bg-ccr-magenta"
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${WA_BUTTON}`}
                   >
+                    <WhatsAppGlyph />
                     Partager le planning sur WhatsApp
                   </a>
                   {groupUrl ? (
@@ -267,8 +269,9 @@ export default async function DepartementPage({
                         href={`https://wa.me/?text=${encodeURIComponent(announcement(dept.name, e))}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="rounded-full bg-ccr-ink px-3 py-1.5 text-xs font-semibold text-ccr-cream hover:bg-ccr-magenta"
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${WA_BUTTON}`}
                       >
+                        <WhatsAppGlyph className="h-3.5 w-3.5" />
                         Prévenir l&rsquo;équipe
                       </a>
                       {manage ? (
