@@ -27,26 +27,52 @@ export function NeedItems({ initial }: { initial?: { label: string; quantity: nu
         name="items"
         value={JSON.stringify(filled.map((r) => ({ label: r.label.trim(), quantity: num(r.quantity) || 1, unit: r.unit.trim() || null, unitPrice: r.unitPrice.trim() ? num(r.unitPrice) : null })))}
       />
-      <div className="hidden grid-cols-[3fr_1fr_1fr_1.2fr_auto] gap-2 px-1 text-xs font-semibold text-ccr-ink/50 sm:grid">
+      <div className="hidden grid-cols-[3fr_1.3fr_1fr_1.2fr_auto] gap-2 px-1 text-xs font-semibold text-ccr-ink/50 sm:grid">
         <span>Désignation</span>
-        <span>Quantité</span>
-        <span>Unité</span>
+        <span>Combien</span>
+        <span>En quoi (unité)</span>
         <span>Prix unitaire (MAD)</span>
         <span className="w-6" />
       </div>
       <div className="mt-1 space-y-2">
         {rows.map((r, i) => (
-          <div key={i} className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 rounded-xl border border-ccr-ink/10 p-2 sm:grid-cols-[3fr_1fr_1fr_1.2fr_auto] sm:border-0 sm:p-0">
+          <div key={i} className="grid grid-cols-[1.2fr_1.15fr_0.9fr_auto] gap-2 rounded-xl border border-ccr-ink/10 p-2 sm:grid-cols-[3fr_1.3fr_1fr_1.2fr_auto] sm:border-0 sm:p-0">
             <label className="col-span-4 sm:col-span-1">
               <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Désignation</span>
               <input value={r.label} onChange={(e) => set(i, "label", e.target.value)} placeholder="Ex. câble micro, rame de papier" className={input} />
             </label>
+            <div>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Combien</span>
+              <div className="flex h-[38px] items-stretch overflow-hidden rounded-lg border border-ccr-ink/15 bg-white focus-within:border-ccr-gold">
+                <button
+                  type="button"
+                  aria-label="Diminuer la quantité"
+                  onClick={() => set(i, "quantity", String(Math.max(1, (num(r.quantity) || 1) - 1)))}
+                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/60 hover:bg-ccr-cream"
+                >
+                  −
+                </button>
+                <input
+                  value={r.quantity}
+                  onChange={(e) => set(i, "quantity", e.target.value.replace(/[^\d.,]/g, ""))}
+                  onFocus={(e) => e.target.select()}
+                  inputMode="decimal"
+                  placeholder="1"
+                  aria-label="Quantité"
+                  className="w-full min-w-0 border-x border-ccr-ink/10 bg-transparent px-1 text-center text-sm outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label="Augmenter la quantité"
+                  onClick={() => set(i, "quantity", String((num(r.quantity) || 0) + 1))}
+                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/60 hover:bg-ccr-cream"
+                >
+                  +
+                </button>
+              </div>
+            </div>
             <label>
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Quantité</span>
-              <input value={r.quantity} onChange={(e) => set(i, "quantity", e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="1" aria-label="Quantité" className={input} />
-            </label>
-            <label>
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Unité</span>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">En quoi</span>
               <select value={r.unit} onChange={(e) => set(i, "unit", e.target.value)} aria-label="Unité" className={input}>
                 <option value="">Unité…</option>
                 {[...new Set([...UNITS, ...(r.unit && !UNITS.includes(r.unit) ? [r.unit] : [])])].map((u) => (
