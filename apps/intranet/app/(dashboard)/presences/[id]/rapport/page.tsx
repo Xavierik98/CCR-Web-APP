@@ -43,6 +43,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
           <div className="rounded-xl bg-ccr-ink p-3 text-ccr-cream print:border print:border-ccr-ink print:bg-white print:text-ccr-ink">
             <p className="text-xs opacity-70">Total</p>
             <p className="font-display text-2xl font-black">{report.total}</p>
+            {report.online ? <p className="text-[10px] opacity-70">dont {report.online} en ligne</p> : null}
           </div>
         </section>
 
@@ -59,6 +60,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
                     <span>
                       {m.lastName ? <span className="font-semibold uppercase">{m.lastName} </span> : null}
                       {m.firstName}
+                      {m.online ? <span className="text-xs text-ccr-blue"> (en ligne)</span> : null}
                     </span>
                   </li>
                 ))}

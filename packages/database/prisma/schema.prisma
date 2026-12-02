@@ -30,6 +30,8 @@ enum MemberCategory {
 enum CheckInMethod {
   MANUAL
   QR_CODE
+  // Présent, mais a suivi le culte en ligne.
+  ONLINE
 }
 
 enum ProfessionalStatus {

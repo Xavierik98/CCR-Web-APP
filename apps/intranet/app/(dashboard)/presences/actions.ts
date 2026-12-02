@@ -1,9 +1,10 @@
 "use server";
 
-import { prisma, type EventType } from "@ccr/database";
+import { prisma, type EventType, type MemberCategory } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { ensureOnlineMethod } from "@/lib/online-presence";
 import { eventReport } from "@/lib/pastor-report";
 import { casablancaToUtc, isSunday } from "@/lib/programme";
 import { sendWhatsApp } from "@/lib/whatsapp";
@@ -51,20 +52,34 @@ export async function createEvent(formData: FormData) {
   redirect(`/presences/${event.id}`);
 }
 
-// Pointage case par case : chaque clic est enregistré tout de suite.
-export async function setAttendance(eventId: string, memberId: string, present: boolean) {
+// Pointage case par case : chaque clic est enregistré tout de suite. Une
+// personne présente l'est sur place ou en ligne.
+export async function setAttendance(eventId: string, memberId: string, present: boolean, online = false) {
   await requireAccess("presences", "edit");
   if (present) {
+    if (online) await ensureOnlineMethod();
+    const checkInMethod = online ? "ONLINE" : "MANUAL";
     await prisma.attendance.upsert({
       where: { memberId_eventId: { memberId, eventId } },
-      create: { eventId, memberId, checkInMethod: "MANUAL" },
-      update: { present: true },
+      create: { eventId, memberId, checkInMethod },
+      update: { present: true, checkInMethod },
     });
   } else {
     await prisma.attendance.deleteMany({ where: { eventId, memberId } });
   }
   revalidatePath("/presences");
+  revalidatePath(`/presences/${eventId}`);
   revalidatePath("/tableau-de-bord");
+  return { ok: true };
+}
+
+// Classe, depuis le pointage, une personne dont la catégorie manque. Une
+// catégorie déjà renseignée ne se modifie que dans la fiche du membre.
+export async function classifyMember(eventId: string, memberId: string, category: MemberCategory) {
+  await requireAccess("presences", "edit");
+  if (!["MAN", "WOMAN", "CHILD"].includes(category)) return { ok: false };
+  await prisma.member.updateMany({ where: { id: memberId, category: null }, data: { category } });
+  revalidatePath(`/presences/${eventId}`);
   return { ok: true };
 }
 
@@ -75,7 +90,8 @@ export async function deleteEvent(formData: FormData) {
   redirect("/presences");
 }
 
-// Nombre de personnes qui ont suivi le culte en ligne.
+// Personnes connectées en ligne qu'on ne peut pas nommer (s'ajoutent aux
+// personnes pointées « en ligne »).
 export async function setOnlineCount(formData: FormData) {
   await requireAccess("presences", "edit");
   const id = String(formData.get("eventId"));

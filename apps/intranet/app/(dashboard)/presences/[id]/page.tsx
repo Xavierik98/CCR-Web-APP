@@ -24,10 +24,11 @@ export default async function PointagePage({
 
   const event = await prisma.serviceEvent.findUnique({
     where: { id },
-    include: { attendances: { select: { memberId: true } } },
+    include: { attendances: { select: { memberId: true, checkInMethod: true } } },
   });
   if (!event) notFound();
   const presentIds = new Set(event.attendances.map((a) => a.memberId));
+  const onlineIds = new Set(event.attendances.filter((a) => a.checkInMethod === "ONLINE").map((a) => a.memberId));
 
   // Membres actifs, plus ceux déjà pointés même s'ils sont partis depuis.
   const members = await prisma.member.findMany({
@@ -40,6 +41,7 @@ export default async function PointagePage({
     lastName: m.lastName,
     firstName: m.firstName,
     present: presentIds.has(m.id),
+    online: onlineIds.has(m.id),
     category: m.category ?? ("UNKNOWN" as const),
   }));
   // Tri par nom (ou par prénom quand le nom manque), sans tenir compte des accents.
@@ -56,7 +58,7 @@ export default async function PointagePage({
         title={event.title}
         subtitle={
           editable
-            ? `${formatDate(event.startAt)}. Cochez les présents : tout est enregistré au fur et à mesure.`
+            ? `${formatDate(event.startAt)}. Tout est enregistré au fur et à mesure.`
             : formatDate(event.startAt)
         }
         back={{ href: "/presences", label: "Tous les dimanches" }}
@@ -66,12 +68,13 @@ export default async function PointagePage({
         eventId={event.id}
         eventLabel={`${event.title} (${formatDate(event.startAt)})`}
         rows={rows}
+        onlineWithoutName={event.onlineCount ?? 0}
         editable={editable}
       />
 
       {rapport === "envoye" ? <Notice>Rapport envoyé au pasteur sur WhatsApp.</Notice> : null}
       {rapport === "echec" ? <Notice tone="magenta">L&rsquo;envoi automatique a échoué : utilisez le bouton WhatsApp.</Notice> : null}
-      {enligne ? <Notice>Nombre de personnes en ligne enregistré.</Notice> : null}
+      {enligne ? <Notice>Connectés sans nom enregistrés.</Notice> : null}
 
       {report ? (
         <Card className="mt-8">
@@ -90,7 +93,7 @@ export default async function PointagePage({
               <form action={setOnlineCount} className="flex items-end gap-2">
                 <input type="hidden" name="eventId" value={event.id} />
                 <label className="block">
-                  <span className="text-xs font-semibold text-ccr-ink/60">Connectés en ligne</span>
+                  <span className="text-xs font-semibold text-ccr-ink/60">Connectés sans nom</span>
                   <Input name="onlineCount" type="number" min={0} defaultValue={event.onlineCount ?? ""} placeholder="0" className="w-28" />
                 </label>
                 <Button type="submit" variant="secondary">OK</Button>

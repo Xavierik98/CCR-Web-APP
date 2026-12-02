@@ -21,10 +21,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     ["Catégorie", "Présents"],
     ...report.groups.map((g) => [g.label, String(g.present.length)]),
     ["Total", String(report.total)],
+    ["dont en ligne", String(report.online)],
     [],
     ["Nom", "Prénom", "Catégorie", "Présence"],
     ...report.groups.flatMap((g) => [
-      ...g.present.map((m) => [m.lastName, m.firstName, g.label, "Présent"]),
+      ...g.present.map((m) => [m.lastName, m.firstName, g.label, m.online ? "Présent en ligne" : "Présent"]),
       ...g.absent.map((m) => [m.lastName, m.firstName, g.label, "Absent"]),
     ]),
   ];

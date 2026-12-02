@@ -2,34 +2,43 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { setAttendance } from "../actions";
+import { classifyMember, setAttendance } from "../actions";
 
 type Category = "MAN" | "WOMAN" | "CHILD" | "UNKNOWN";
-type Row = { id: string; lastName: string; firstName: string; present: boolean; category: Category };
+type Row = { id: string; lastName: string; firstName: string; present: boolean; online: boolean; category: Category };
 
 const GROUPS: { key: Category; label: string; text: string; bar: string; ring: string }[] = [
   { key: "WOMAN", label: "Femmes", text: "text-ccr-magenta", bar: "bg-ccr-magenta", ring: "border-ccr-magenta/25" },
   { key: "MAN", label: "Hommes", text: "text-ccr-blue", bar: "bg-ccr-blue", ring: "border-ccr-blue/25" },
   { key: "CHILD", label: "Enfants", text: "text-[#b07a12]", bar: "bg-ccr-gold", ring: "border-ccr-gold/40" },
-  { key: "UNKNOWN", label: "Autres (catégorie à compléter)", text: "text-ccr-ink/70", bar: "bg-ccr-ink/40", ring: "border-ccr-ink/15" },
+  { key: "UNKNOWN", label: "À classer", text: "text-ccr-ink/70", bar: "bg-ccr-ink/40", ring: "border-ccr-ink/15" },
 ];
 
-// Pointage en direct : chaque case cochée ou décochée met à jour les totaux
-// et est enregistrée aussitôt en base. Les personnes sont rangées par bloc
-// (femmes, hommes, enfants, autres), nom puis prénom.
+const CLASSES: { key: Exclude<Category, "UNKNOWN">; short: string; label: string }[] = [
+  { key: "MAN", short: "H", label: "Homme" },
+  { key: "WOMAN", short: "F", label: "Femme" },
+  { key: "CHILD", short: "E", label: "Enfant" },
+];
+
+// Pointage en direct : chaque case cochée est enregistrée aussitôt. Une
+// personne présente l'est sur place ou en ligne ; les deux comptent comme
+// présence. Les personnes sans catégorie se classent ici d'un clic.
 export function Checklist({
   eventId,
   eventLabel,
   rows,
+  onlineWithoutName,
   editable,
 }: {
   eventId: string;
   eventLabel: string;
   rows: Row[];
+  onlineWithoutName: number;
   editable: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [checked, setChecked] = useState(() => new Set(rows.filter((r) => r.present).map((r) => r.id)));
+  const [online, setOnline] = useState(() => new Set(rows.filter((r) => r.present && r.online).map((r) => r.id)));
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
@@ -37,33 +46,49 @@ export function Checklist({
   const q = query.trim().toLowerCase();
 
   const counts = useMemo(() => {
-    const c = { MAN: 0, WOMAN: 0, CHILD: 0, UNKNOWN: 0, total: 0 };
+    const c = { MAN: 0, WOMAN: 0, CHILD: 0, UNKNOWN: 0, onSite: 0, online: onlineWithoutName };
     for (const r of rows) {
-      if (checked.has(r.id)) {
+      if (!checked.has(r.id)) continue;
+      if (online.has(r.id)) {
+        c.online += 1;
+      } else {
         c[r.category] += 1;
-        c.total += 1;
+        c.onSite += 1;
       }
     }
     return c;
-  }, [rows, checked]);
+  }, [rows, checked, online, onlineWithoutName]);
 
-  function toggle(id: string, present: boolean) {
-    const next = new Set(checked);
-    if (present) next.add(id);
-    else next.delete(id);
-    setChecked(next);
+  function save(id: string, present: boolean, isOnline: boolean) {
+    const before = { checked: new Set(checked), online: new Set(online) };
+    const nextChecked = new Set(checked);
+    const nextOnline = new Set(online);
+    if (present) nextChecked.add(id);
+    else nextChecked.delete(id);
+    if (present && isOnline) nextOnline.add(id);
+    else nextOnline.delete(id);
+    setChecked(nextChecked);
+    setOnline(nextOnline);
     startTransition(async () => {
       try {
-        await setAttendance(eventId, id, present);
+        await setAttendance(eventId, id, present, isOnline);
         setStatus("saved");
         router.refresh();
       } catch {
-        setChecked((cur) => {
-          const back = new Set(cur);
-          if (present) back.delete(id);
-          else back.add(id);
-          return back;
-        });
+        setChecked(before.checked);
+        setOnline(before.online);
+        setStatus("error");
+      }
+    });
+  }
+
+  function classify(id: string, category: Exclude<Category, "UNKNOWN">) {
+    startTransition(async () => {
+      try {
+        await classifyMember(eventId, id, category);
+        setStatus("saved");
+        router.refresh();
+      } catch {
         setStatus("error");
       }
     });
@@ -71,36 +96,40 @@ export function Checklist({
 
   const report = [
     `Rapport de présence - ${eventLabel}`,
-    `Total : ${counts.total} présents`,
+    `Présents sur place : ${counts.onSite}`,
     `Hommes : ${counts.MAN}`,
     `Femmes : ${counts.WOMAN}`,
     `Enfants : ${counts.CHILD}`,
-    ...(counts.UNKNOWN ? [`Autres : ${counts.UNKNOWN}`] : []),
+    `Connectés en ligne : ${counts.online}`,
   ].join("\n");
+
+  const cards = [
+    { label: "Sur place", value: counts.onSite, cls: "bg-ccr-ink text-ccr-cream", text: "" },
+    ...GROUPS.slice(0, 3).map((g) => ({ label: g.label, value: counts[g.key], cls: `border bg-white ${g.ring}`, text: g.text })),
+    { label: "En ligne", value: counts.online, cls: "border border-ccr-blue/25 bg-ccr-blue/5", text: "text-ccr-blue" },
+  ];
 
   return (
     <div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl bg-ccr-ink p-5 text-ccr-cream">
-          <p className="text-sm text-ccr-cream/70">Total des présents</p>
-          <p className="mt-1 font-display text-4xl font-black [font-variant-numeric:lining-nums]">{counts.total}</p>
-        </div>
-        {GROUPS.slice(0, 3).map((g) => (
-          <div key={g.key} className={`rounded-2xl border bg-white p-5 ${g.ring}`}>
-            <p className="text-sm text-ccr-ink/60">{g.label}</p>
-            <p className={`mt-1 font-display text-4xl font-black [font-variant-numeric:lining-nums] ${g.text}`}>{counts[g.key]}</p>
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {cards.map((c) => (
+          <div key={c.label} className={`rounded-2xl p-4 sm:p-5 ${c.cls}`}>
+            <p className="text-sm opacity-70">{c.label}</p>
+            <p className={`mt-1 font-display text-3xl font-black [font-variant-numeric:lining-nums] sm:text-4xl ${c.text}`}>{c.value}</p>
           </div>
         ))}
       </div>
 
-      <div className="sticky top-0 z-10 mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ccr-ink/10 bg-white/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ccr-ink/10 bg-white/95 px-4 py-3 backdrop-blur md:top-0">
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rechercher un nom ou un prénom"
           className="min-w-[200px] flex-1 rounded-lg border border-ccr-ink/15 px-3 py-2 text-sm outline-none focus:border-ccr-gold"
         />
-        <span className="text-sm font-semibold">{counts.total} présent(s)</span>
+        <span className="text-sm font-semibold">
+          {counts.onSite + counts.online - onlineWithoutName} présent(s)
+        </span>
         <span className={`text-xs ${status === "error" ? "text-red-600" : "text-ccr-ink/50"}`} aria-live="polite">
           {!editable
             ? "Consultation seule"
@@ -114,11 +143,18 @@ export function Checklist({
         </span>
       </div>
 
+      {editable ? (
+        <p className="mb-4 text-xs text-ccr-ink/55">
+          Cochez les présents. Pour une personne qui a suivi le culte à distance, touchez ensuite <span className="font-semibold text-ccr-blue">En ligne</span> à côté de son nom.
+        </p>
+      ) : null}
+
       <div className="space-y-5">
         {GROUPS.map((g) => {
           const list = rows.filter((r) => r.category === g.key);
           if (!list.length) return null;
           const visible = list.filter((r) => !q || `${r.lastName} ${r.firstName}`.toLowerCase().includes(q));
+          const presentHere = list.filter((r) => checked.has(r.id)).length;
           return (
             <section key={g.key} className={`overflow-hidden rounded-2xl border bg-white ${g.ring}`}>
               <header className="flex items-center justify-between gap-3 border-b border-ccr-ink/5 px-5 py-3">
@@ -127,39 +163,73 @@ export function Checklist({
                   {g.label}
                 </h2>
                 <span className="text-sm text-ccr-ink/60">
-                  <span className={`font-bold ${g.text}`}>{counts[g.key]}</span> présent(s) sur {list.length}
+                  {g.key === "UNKNOWN" ? (
+                    "Choisissez H, F ou E pour chaque personne"
+                  ) : (
+                    <>
+                      <span className={`font-bold ${g.text}`}>{presentHere}</span> présent(s) sur {list.length}
+                    </>
+                  )}
                 </span>
               </header>
-              <fieldset disabled={!editable} className="grid gap-x-4 gap-y-0.5 p-4 sm:grid-cols-2 xl:grid-cols-3">
+              <fieldset disabled={!editable} className="grid gap-x-4 gap-y-0.5 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
                 {visible.length === 0 ? <p className="px-2 text-sm text-ccr-ink/50">Aucun résultat.</p> : null}
-                {visible.map((row) => (
-                  <label
-                    key={row.id}
-                    className={`flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm ${
-                      editable ? "cursor-pointer hover:bg-ccr-cream" : ""
-                    } ${checked.has(row.id) ? "bg-ccr-gold/10" : ""}`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked.has(row.id)}
-                      onChange={(e) => toggle(row.id, e.target.checked)}
-                      className="h-4 w-4 shrink-0 accent-ccr-gold"
-                    />
-                    <span className="min-w-0 truncate">
-                      {row.lastName ? (
-                        <>
-                          <span className="font-semibold uppercase tracking-wide">{row.lastName}</span>{" "}
-                          <span className="text-ccr-ink/80">{row.firstName}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span className="font-semibold">{row.firstName}</span>{" "}
-                          <span className="text-xs text-ccr-ink/40">nom à compléter</span>
-                        </>
-                      )}
-                    </span>
-                  </label>
-                ))}
+                {visible.map((row) => {
+                  const isChecked = checked.has(row.id);
+                  const isOnline = online.has(row.id);
+                  return (
+                    <div
+                      key={row.id}
+                      className={`flex items-center gap-2 rounded-lg px-2 py-1 ${isChecked ? (isOnline ? "bg-ccr-blue/10" : "bg-ccr-gold/10") : ""}`}
+                    >
+                      <label className={`flex min-w-0 flex-1 items-center gap-2.5 py-1 text-sm ${editable ? "cursor-pointer" : ""}`}>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => save(row.id, e.target.checked, false)}
+                          className="h-4 w-4 shrink-0 accent-ccr-gold"
+                        />
+                        <span className="min-w-0 truncate">
+                          {row.lastName ? (
+                            <>
+                              <span className="font-semibold uppercase tracking-wide">{row.lastName}</span>{" "}
+                              <span className="text-ccr-ink/80">{row.firstName}</span>
+                            </>
+                          ) : (
+                            <span className="font-semibold">{row.firstName}</span>
+                          )}
+                        </span>
+                      </label>
+                      {g.key === "UNKNOWN" && editable ? (
+                        <span className="flex shrink-0 gap-1">
+                          {CLASSES.map((c) => (
+                            <button
+                              key={c.key}
+                              type="button"
+                              title={c.label}
+                              onClick={() => classify(row.id, c.key)}
+                              className="h-7 w-7 rounded-full border border-ccr-ink/15 text-xs font-bold hover:border-ccr-ink hover:bg-ccr-ink hover:text-ccr-cream"
+                            >
+                              {c.short}
+                            </button>
+                          ))}
+                        </span>
+                      ) : null}
+                      {isChecked && (editable || isOnline) ? (
+                        <button
+                          type="button"
+                          onClick={() => save(row.id, true, !isOnline)}
+                          aria-pressed={isOnline}
+                          className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                            isOnline ? "bg-ccr-blue text-white" : "border border-ccr-blue/30 text-ccr-blue hover:bg-ccr-blue/10"
+                          }`}
+                        >
+                          En ligne
+                        </button>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </fieldset>
             </section>
           );
@@ -171,17 +241,19 @@ export function Checklist({
         <div className="mt-4 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <table className="w-full max-w-md text-sm">
             <tbody className="divide-y divide-ccr-ink/5">
-              {GROUPS.map((g) =>
-                g.key === "UNKNOWN" && !counts.UNKNOWN ? null : (
-                  <tr key={g.key}>
-                    <td className="py-2">{g.key === "UNKNOWN" ? "Autres" : g.label}</td>
-                    <td className={`py-2 text-right font-semibold ${g.text}`}>{counts[g.key]}</td>
-                  </tr>
-                ),
-              )}
+              {GROUPS.slice(0, 3).map((g) => (
+                <tr key={g.key}>
+                  <td className="py-2">{g.label}</td>
+                  <td className={`py-2 text-right font-semibold ${g.text}`}>{counts[g.key]}</td>
+                </tr>
+              ))}
               <tr className="border-t-2 border-ccr-ink/20">
-                <td className="py-2 font-bold">Total</td>
-                <td className="py-2 text-right font-display text-2xl font-black">{counts.total}</td>
+                <td className="py-2 font-bold">Présents sur place</td>
+                <td className="py-2 text-right font-display text-2xl font-black">{counts.onSite}</td>
+              </tr>
+              <tr>
+                <td className="py-2">Connectés en ligne</td>
+                <td className="py-2 text-right font-semibold text-ccr-blue">{counts.online}</td>
               </tr>
             </tbody>
           </table>

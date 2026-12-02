@@ -230,12 +230,13 @@ export default async function TableauDeBordPage({
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold">Rapport du dernier culte</p>
             <p className="mt-1 font-display text-2xl font-bold">{formatDate(rapportPasteur.event.startAt)}</p>
-            <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+            <div className="mt-4 grid grid-cols-5 gap-2 text-center">
               {[
-                ["Total", rapportPasteur.total],
+                ["Sur place", rapportPasteur.total],
                 ["Hommes", rapportPasteur.counts.MAN],
                 ["Femmes", rapportPasteur.counts.WOMAN],
                 ["Enfants", rapportPasteur.counts.CHILD],
+                ["En ligne", rapportPasteur.online],
               ].map(([label, v]) => (
                 <div key={label} className="rounded-xl bg-ccr-cream p-2">
                   <p className="font-display text-2xl font-black">{v}</p>

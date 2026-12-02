@@ -7,8 +7,7 @@ export function pastorMessage(input: {
   man: number;
   woman: number;
   child: number;
-  unknown: number;
-  online: number | null;
+  online: number;
   previous?: { total: number; date: Date } | null;
 }) {
   const day = input.date.toLocaleDateString("fr-FR", {
@@ -19,7 +18,7 @@ export function pastorMessage(input: {
     timeZone: "Africa/Casablanca",
   });
   const n = (v: number, one: string, many: string) => `${v} ${v > 1 ? many : one}`;
-  const online = input.online ?? 0;
+  const online = input.online;
   const lines = [
     "Bonjour Papa !",
     "",
@@ -29,7 +28,6 @@ export function pastorMessage(input: {
     `- *${input.man}* ${input.man > 1 ? "hommes" : "homme"}`,
     `- *${input.woman}* ${input.woman > 1 ? "femmes" : "femme"}`,
     `- *${input.child}* ${input.child > 1 ? "enfants" : "enfant"}`,
-    ...(input.unknown ? [`- *${input.unknown}* sans catégorie`] : []),
     online ? `- *${n(online, "personne connectée", "personnes connectées")}* en ligne` : "- *Aucune* personne connectée en ligne",
   ];
   if (input.previous) {
@@ -48,26 +46,35 @@ export function pastorMessage(input: {
 export async function eventReport(eventId: string) {
   const event = await prisma.serviceEvent.findUnique({
     where: { id: eventId },
-    include: { attendances: { where: { present: true }, select: { member: { select: { category: true } } } } },
+    include: {
+      attendances: { where: { present: true }, select: { checkInMethod: true, member: { select: { category: true } } } },
+    },
   });
   if (!event) return null;
+  // Présents sur place, par catégorie ; les personnes pointées « en ligne »
+  // s'ajoutent aux connectés sans nom.
   const c = { MAN: 0, WOMAN: 0, CHILD: 0, UNKNOWN: 0 };
-  for (const a of event.attendances) c[a.member.category ?? "UNKNOWN"] += 1;
-  // Dimanche (culte) précédent, pour la comparaison.
+  let onlineNamed = 0;
+  for (const a of event.attendances) {
+    if (a.checkInMethod === "ONLINE") onlineNamed += 1;
+    else c[a.member.category ?? "UNKNOWN"] += 1;
+  }
+  const onSite = event.attendances.length - onlineNamed;
+  const online = onlineNamed + (event.onlineCount ?? 0);
+  // Dimanche (culte) précédent, pour la comparaison des présents sur place.
   const prev = await prisma.serviceEvent.findFirst({
     where: { type: "SERVICE", startAt: { lt: event.startAt } },
     orderBy: { startAt: "desc" },
-    include: { _count: { select: { attendances: { where: { present: true } } } } },
+    include: { _count: { select: { attendances: { where: { present: true, checkInMethod: { not: "ONLINE" } } } } } },
   });
   const text = pastorMessage({
     date: event.startAt,
-    total: event.attendances.length,
+    total: onSite,
     man: c.MAN,
     woman: c.WOMAN,
     child: c.CHILD,
-    unknown: c.UNKNOWN,
-    online: event.onlineCount,
+    online,
     previous: prev ? { total: prev._count.attendances, date: prev.startAt } : null,
   });
-  return { event, text, total: event.attendances.length, counts: c, previous: prev ? prev._count.attendances : null };
+  return { event, text, total: onSite, online, counts: c, previous: prev ? prev._count.attendances : null };
 }
