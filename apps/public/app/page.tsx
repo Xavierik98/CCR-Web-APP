@@ -334,70 +334,96 @@ export default async function HomePage() {
         </section>
       </Reveal>
 
-      {/* Soutenir l'œuvre : trois façons de donner, une seule action par carte. */}
+      {/* Soutenir l'œuvre : photo de louange, typographie géante et liste
+          façon réglages iOS. Une seule action principale. */}
       <Reveal>
         <section id="soutenir" className="mx-auto max-w-6xl scroll-mt-32 px-4 pb-10 sm:px-6 md:pb-16">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold">Soutenir l&rsquo;œuvre</p>
-              <RevealText as="h2" text="Donner, simplement" className="mt-1 font-display text-2xl font-black sm:text-3xl" />
+          <div className="relative isolate overflow-hidden rounded-[2rem] bg-ccr-ink text-ccr-cream">
+            <div aria-hidden="true" className="absolute inset-0 -z-20 md:left-[36%]">
+              <Image
+                src="/images/galerie/photo-13.jpg"
+                alt=""
+                fill
+                sizes="(min-width: 768px) 720px, 100vw"
+                className="object-cover object-[60%_25%] opacity-75 md:object-[50%_18%] md:opacity-90"
+              />
             </div>
-            <Link href="/faire-un-don" className="text-sm font-semibold text-ccr-magenta hover:underline">
-              En savoir plus &rarr;
-            </Link>
-          </div>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
-            <div className="flex flex-col rounded-3xl border border-ccr-ink/10 bg-white p-5 shadow-[0_10px_30px_-20px_rgba(32,28,22,0.4)]">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ccr-gold/15 text-ccr-gold">
-                <Icon name="home" className="h-5 w-5" />
-              </span>
-              <p className="mt-3 font-display text-lg font-bold">Au culte</p>
-              <p className="mt-1 text-sm text-ccr-ink/65">Dîmes et offrandes, chaque dimanche pendant le culte.</p>
-            </div>
-
-            <div className="flex flex-col rounded-3xl border border-ccr-ink/10 bg-white p-5 shadow-[0_10px_30px_-20px_rgba(32,28,22,0.4)]">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ccr-blue/10 text-ccr-blue">
-                <Icon name="bolt" className="h-5 w-5" />
-              </span>
-              <p className="mt-3 font-display text-lg font-bold">Par virement</p>
-              {RIB_DISPONIBLE ? (
-                <p className="mt-1 text-sm text-ccr-ink/65">
-                  {RIB.titulaire}
-                  {RIB.banque ? `, ${RIB.banque}` : ""}
-                  <span className="mt-1 block break-all font-mono text-xs font-semibold text-ccr-ink">{RIB.numero}</span>
-                </p>
-              ) : (
-                <>
-                  <p className="mt-1 text-sm text-ccr-ink/65">Recevez le RIB de l&rsquo;église en un message.</p>
-                  <a
-                    href={RIB_WHATSAPP_URL ?? "/contact"}
-                    target={RIB_WHATSAPP_URL ? "_blank" : undefined}
-                    rel={RIB_WHATSAPP_URL ? "noopener noreferrer" : undefined}
-                    className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold text-ccr-blue hover:underline"
-                  >
-                    <Icon name="whatsapp" className="h-4 w-4" />
-                    Demander le RIB
-                  </a>
-                </>
-              )}
-            </div>
-
-            <Link
-              href="/engagement"
-              className="group flex flex-col rounded-3xl bg-gradient-to-br from-ccr-gold to-ccr-magenta p-5 text-white shadow-[0_18px_40px_-20px_rgba(218,41,121,0.7)] transition-transform hover:-translate-y-0.5"
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-ccr-ink via-ccr-ink/85 to-ccr-ink/30 md:bg-gradient-to-r md:from-ccr-ink md:from-40% md:via-ccr-ink/60 md:via-60% md:to-ccr-ink/10" />
+            <div aria-hidden="true" className="absolute -bottom-24 -left-16 -z-10 h-72 w-72 rounded-full bg-ccr-magenta/30 blur-3xl" />
+            <p
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-[0.18em] right-[-0.04em] -z-10 select-none font-display text-[26vw] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(250,249,246,0.18)] md:bottom-auto md:right-8 md:top-[-0.2em] md:text-[10rem] md:[-webkit-text-stroke:1.5px_rgba(250,249,246,0.35)]"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20">
-                <Icon name="heart" className="h-5 w-5" />
-              </span>
-              <p className="mt-3 font-display text-lg font-bold">S&rsquo;engager</p>
-              <p className="mt-1 text-sm text-white/85">
-                {CAMPAGNES.length
-                  ? CAMPAGNES.slice(0, 2).map((c) => `${c.nom} (${c.mensuel ? "chaque mois" : periode(c)})`).join(", ")
-                  : "Un soutien mensuel ou un don ponctuel, à tout moment."}
-              </p>
-              <span className="mt-auto pt-4 text-sm font-semibold group-hover:underline">Je m&rsquo;engage &rarr;</span>
-            </Link>
+              Donner
+            </p>
+
+            <div className="grid gap-8 px-6 pb-8 pt-40 sm:px-10 sm:pt-48 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-12 md:px-12 md:pb-12 md:pt-36">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-ccr-gold-light">Soutenir l&rsquo;œuvre</p>
+                <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] sm:text-5xl md:text-6xl">
+                  Chaque don fait <span className="italic text-ccr-gold-light">grandir</span> la famille.
+                </h2>
+                <blockquote className="mt-5 max-w-md border-l-2 border-ccr-gold/70 pl-4 text-sm leading-relaxed text-ccr-cream/75">
+                  « Que chacun donne comme il l&rsquo;a résolu en son cœur, sans tristesse ni contrainte ; car Dieu aime celui qui donne avec joie. »
+                  <cite className="mt-1 block text-xs not-italic font-semibold uppercase tracking-[0.2em] text-ccr-cream/50">2 Corinthiens 9:7</cite>
+                </blockquote>
+              </div>
+
+              <div>
+                <ul className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_30px_60px_-30px_rgba(0,0,0,0.7)] backdrop-blur-2xl backdrop-saturate-150">
+                  <li className="flex items-center gap-4 px-5 py-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ccr-gold text-ccr-ink">
+                      <Icon name="home" className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">Pendant le culte</span>
+                      <span className="block text-xs text-ccr-cream/60">Dîmes et offrandes, chaque dimanche</span>
+                    </span>
+                  </li>
+                  <li className="border-t border-white/10">
+                    <a
+                      href={RIB_DISPONIBLE ? "/faire-un-don" : RIB_WHATSAPP_URL ?? "/contact"}
+                      target={!RIB_DISPONIBLE && RIB_WHATSAPP_URL ? "_blank" : undefined}
+                      rel={!RIB_DISPONIBLE && RIB_WHATSAPP_URL ? "noopener noreferrer" : undefined}
+                      className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-white/10"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ccr-blue text-white">
+                        <Icon name="whatsapp" className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">Par virement</span>
+                        <span className="block truncate text-xs text-ccr-cream/60">
+                          {RIB_DISPONIBLE ? `${RIB.titulaire}, RIB disponible` : "Recevez le RIB en un message"}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="text-ccr-cream/40 transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
+                    </a>
+                  </li>
+                  <li className="border-t border-white/10">
+                    <Link href="/engagement" className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-white/10">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ccr-magenta text-white">
+                        <Icon name="heart" className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">Engagement</span>
+                        <span className="block truncate text-xs text-ccr-cream/60">
+                          {CAMPAGNES.length
+                            ? CAMPAGNES.slice(0, 2).map((c) => `${c.nom} (${c.mensuel ? "chaque mois" : periode(c)})`).join(", ")
+                            : "Mensuel ou ponctuel, à tout moment"}
+                        </span>
+                      </span>
+                      <span aria-hidden="true" className="text-ccr-cream/40 transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
+                    </Link>
+                  </li>
+                </ul>
+                <Link
+                  href="/faire-un-don"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-ccr-gold px-6 py-3.5 text-sm font-bold text-ccr-ink shadow-lg shadow-ccr-gold/25 transition-colors hover:bg-ccr-gold-light"
+                >
+                  Je donne &rarr;
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </Reveal>
