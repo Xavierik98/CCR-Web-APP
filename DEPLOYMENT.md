@@ -22,9 +22,9 @@ Les valeurs exactes sont dans:
 
 ### 2. Migrations Prisma
 
-Une fois les env vars configurées:
-1. Redéployer sur Vercel
-2. Les migrations s'appliquent automatiquement pendant le build
+Le build Vercel ne lance que `prisma generate` : les migrations ne sont pas
+appliquées au déploiement. Les changements de base sont fournis en scripts SQL
+dans `packages/database/scripts/`, à exécuter une fois dans Supabase > SQL Editor.
 
 ### 3. Node Version
 
