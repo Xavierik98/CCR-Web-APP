@@ -48,7 +48,7 @@ export default async function FaireUnDonPage() {
         </div>
       </section>
 
-      <section className="mx-auto -mt-10 grid max-w-6xl grid-cols-2 gap-2.5 px-3 pb-10 sm:gap-6 sm:px-6 lg:grid-cols-4">
+      <section className="relative mx-auto -mt-10 grid max-w-6xl grid-cols-2 gap-3 px-3 pb-12 sm:gap-5 sm:px-6 lg:grid-cols-4">
         {[
           {
             icon: "clock" as const,
@@ -56,17 +56,18 @@ export default async function FaireUnDonPage() {
             titre: "Aux cultes",
             texte: (
               <>
-                Dîmes et offrandes pendant les cultes :
+                Dîmes et offrandes pendant les cultes.
                 {CULTES.map((c) => (
-                  <span key={c.titre} className="block">
-                    <b className="text-ccr-ink">{c.jour}</b> {c.horaire.replace(" - ", "-")}
+                  <span key={c.titre} className="mt-1 block">
+                    <b className="font-semibold text-ccr-ink">{c.jour}</b> {c.horaire.replace(" - ", "-")}
                   </span>
                 ))}
               </>
             ),
+            action: null,
           },
           {
-            icon: "home" as const,
+            icon: "bank" as const,
             color: "bg-ccr-blue text-ccr-cream",
             titre: "Par virement",
             texte: RIB_DISPONIBLE ? (
@@ -76,70 +77,73 @@ export default async function FaireUnDonPage() {
                 <span className="mt-1 block break-all font-mono text-ccr-ink">{RIB.numero}</span>
               </>
             ) : (
-              <>
-                Les coordonnées bancaires vous sont envoyées sur demande.
-                <a href={RIB_WHATSAPP ?? "/contact"} target={RIB_WHATSAPP ? "_blank" : undefined} rel="noreferrer" className="mt-1 block font-semibold text-ccr-magenta hover:underline">
-                  Demander le RIB &rarr;
-                </a>
-              </>
+              "Le RIB de l'église vous est envoyé sur demande."
             ),
+            action: RIB_DISPONIBLE ? null : { href: RIB_WHATSAPP ?? "/contact", label: "Demander le RIB", external: !!RIB_WHATSAPP },
           },
           {
             icon: "heart" as const,
             color: "bg-ccr-magenta text-ccr-cream",
             titre: "S'engager",
-            texte: (
-              <>
-                Un montant chaque mois ou une seule fois, à tout moment.
-                <Link href="/engagement" className="mt-1 block font-semibold text-ccr-magenta hover:underline">Prendre un engagement &rarr;</Link>
-              </>
-            ),
+            texte: "Un montant chaque mois ou une seule fois, à tout moment.",
+            action: { href: campagnes.length ? "#campagnes" : "/engagement", label: "Choisir une campagne", external: false },
           },
           {
-            icon: "users" as const,
+            icon: "gift" as const,
             color: "bg-ccr-ink text-ccr-cream",
             titre: "En nature",
-            texte: (
-              <>
-                Denrées et produits de première nécessité pour l&rsquo;accompagnement social.
-                <Link href="/actualites" className="mt-1 block font-semibold text-ccr-magenta hover:underline">Voir l&rsquo;appel aux dons &rarr;</Link>
-              </>
-            ),
+            texte: "Denrées et produits de première nécessité pour l'accompagnement social.",
+            action: { href: "/actualites", label: "Voir l'appel aux dons", external: false },
           },
         ].map((b, i) => (
-          <Reveal key={b.titre} delay={i * 80}>
-            <div className="animate-swell h-full rounded-2xl bg-white p-3 shadow-[0_20px_50px_-25px_rgba(32,28,22,0.35)] sm:rounded-3xl sm:p-6">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full sm:h-11 sm:w-11 ${b.color}`}>
-                <Icon name={b.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
+          <Reveal key={b.titre} delay={i * 80} className="h-full">
+            <div className="flex h-full flex-col rounded-3xl border border-ccr-ink/[0.06] bg-white p-4 shadow-[0_20px_50px_-28px_rgba(32,28,22,0.4)] sm:p-6">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-2xl sm:h-11 sm:w-11 ${b.color}`}>
+                <Icon name={b.icon} className="h-5 w-5" />
               </span>
-              <h2 className="mt-2 font-display text-base font-bold sm:mt-3 sm:text-xl">{b.titre}</h2>
-              <div className="mt-1 text-[11px] leading-snug text-ccr-ink/70 sm:text-sm">{b.texte}</div>
+              <h2 className="mt-3 font-display text-lg font-bold sm:text-xl">{b.titre}</h2>
+              <div className="mt-1 text-xs leading-relaxed text-ccr-ink/65 sm:text-sm">{b.texte}</div>
+              {b.action ? (
+                <a
+                  href={b.action.href}
+                  target={b.action.external ? "_blank" : undefined}
+                  rel={b.action.external ? "noopener noreferrer" : undefined}
+                  className="mt-auto pt-4 text-xs font-semibold text-ccr-magenta hover:underline sm:text-sm"
+                >
+                  {b.action.label} &rarr;
+                </a>
+              ) : null}
             </div>
           </Reveal>
         ))}
       </section>
 
       {campagnes.length ? (
-        <section className="mx-auto max-w-6xl px-3 pb-20 sm:px-6">
-          <h2 className="font-display text-2xl font-bold">S&rsquo;engager maintenant</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-            {campagnes.map((c) => (
-              <Link key={c.id} href={`/engagement/${c.id}`} className="group overflow-hidden rounded-2xl bg-white ring-1 ring-ccr-ink/5 transition-transform hover:-translate-y-0.5">
-                {c.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.image} alt="" className="aspect-[16/9] w-full object-cover" />
-                ) : (
-                  <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-ccr-gold to-ccr-magenta p-3 text-center font-display text-sm font-black text-white sm:text-lg">{c.nom}</div>
-                )}
-                <div className="p-3 sm:p-4">
-                  {c.mensuel ? <span className="rounded-full bg-ccr-gold/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">Chaque mois</span> : null}
-                  <p className="mt-1 line-clamp-2 text-sm font-bold sm:text-base">{c.nom}</p>
-                  <p className="text-[11px] text-ccr-ink/60 sm:text-xs">{periode(c)}</p>
-                  <p className="mt-1 text-xs font-semibold text-ccr-magenta group-hover:underline sm:text-sm">Je m&rsquo;engage &rarr;</p>
-                </div>
-              </Link>
+        <section id="campagnes" className="mx-auto max-w-3xl scroll-mt-28 px-4 pb-20 sm:px-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-magenta">S&rsquo;engager</p>
+          <h2 className="mt-1 font-display text-2xl font-black sm:text-3xl">Campagnes ouvertes</h2>
+          <ul className="mt-5 overflow-hidden rounded-3xl border border-ccr-ink/[0.06] bg-white shadow-[0_20px_50px_-30px_rgba(32,28,22,0.4)]">
+            {campagnes.map((c, i) => (
+              <li key={c.id} className={i ? "border-t border-ccr-ink/[0.06]" : ""}>
+                <Link href={`/engagement/${c.id}`} className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-ccr-cream sm:px-5">
+                  {c.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.image} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover" />
+                  ) : (
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ccr-gold to-ccr-magenta text-white">
+                      <Icon name="heart" className="h-5 w-5" />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">{c.nom}</span>
+                    <span className="block text-xs text-ccr-ink/55">{c.mensuel ? "Chaque mois" : periode(c)}</span>
+                  </span>
+                  <span className="hidden text-sm font-semibold text-ccr-magenta sm:inline group-hover:underline">Je m&rsquo;engage</span>
+                  <span aria-hidden="true" className="text-xl text-ccr-ink/30 transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
     </main>

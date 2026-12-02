@@ -17,6 +17,20 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />,
+  bank: (
+    <>
+      <path d="M3 9.5 12 4l9 5.5" />
+      <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+      <path d="M3 20h18" />
+    </>
+  ),
+  gift: (
+    <>
+      <rect x="3.5" y="8.5" width="17" height="4" rx="1" />
+      <path d="M5 12.5V20h14v-7.5M12 8.5V20" />
+      <path d="M12 8.5c-1.5-3-5-3.5-5-1.5s3.5 1.5 5 1.5Zm0 0c1.5-3 5-3.5 5-1.5s-3.5 1.5-5 1.5Z" />
+    </>
+  ),
   home: (
     <>
       <path d="M4 11 12 4l8 7" />
