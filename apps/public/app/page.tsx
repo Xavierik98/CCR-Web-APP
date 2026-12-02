@@ -269,28 +269,28 @@ export default async function HomePage() {
                 {ACTUALITES.slice(0, 3).map((article, i) => (
                   <article
                     key={article.slug}
-                    className={`overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white shadow-[0_10px_30px_-18px_rgba(32,28,22,0.35)] transition-transform hover:-translate-y-1 hover:shadow-md ${i === 2 ? "hidden lg:block" : ""}`}
+                    className={`flex h-full flex-col overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white shadow-[0_10px_30px_-18px_rgba(32,28,22,0.35)] transition-transform hover:-translate-y-1 hover:shadow-md ${i === 2 ? "hidden lg:flex" : ""}`}
                   >
-                    <div className="relative aspect-[16/9]">
+                    <div className="relative aspect-[16/9] shrink-0">
                       <ActualiteMedia
                         article={article}
                         sizes="(min-width: 1024px) 33vw, 50vw"
                       />
                     </div>
-                    <div className="p-3 sm:p-5">
+                    <div className="flex flex-1 flex-col p-3 sm:p-5">
                       <p className="text-[10px] font-semibold uppercase tracking-wide text-ccr-magenta sm:text-xs">
                         {article.evenement ? "Événement, " : ""}
                         {formatDateActualite(article.date)}
                       </p>
-                      <h3 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug sm:text-lg">
+                      <h3 className="mt-1 line-clamp-2 min-h-[2.5em] font-display text-sm font-bold leading-snug sm:text-lg">
                         {article.titre}
                       </h3>
                       {/* Texte limité à trois lignes : les cartes gardent la même hauteur. */}
-                      <p className="mt-1 line-clamp-3 text-xs text-ccr-ink/70 sm:text-sm">
+                      <p className="mt-1 line-clamp-3 min-h-[4.5em] text-xs leading-normal text-ccr-ink/70 sm:text-sm">
                         {article.texte}
                       </p>
-                      <Link href={`/actualites#${article.slug}`} className="mt-2 inline-block text-xs font-semibold text-ccr-magenta hover:underline sm:text-sm">
-                        Lire la suite
+                      <Link href={`/actualites#${article.slug}`} className="mt-auto pt-3 text-xs font-semibold text-ccr-magenta hover:underline sm:text-sm">
+                        En savoir plus &rarr;
                       </Link>
                     </div>
                   </article>
@@ -300,7 +300,7 @@ export default async function HomePage() {
                 href="/actualites"
                 className="mt-6 inline-block text-sm font-semibold text-ccr-magenta hover:underline"
               >
-                En savoir plus &rarr;
+                Toutes les actualités &rarr;
               </Link>
             </>
           )}
@@ -334,97 +334,70 @@ export default async function HomePage() {
         </section>
       </Reveal>
 
-      {/* Dons et collectes par virement : le RIB n'est affiché que s'il a été
-          fourni (voir _data/dons.ts), sinon on invite à le demander. */}
+      {/* Soutenir l'œuvre : trois façons de donner, une seule action par carte. */}
       <Reveal>
         <section id="soutenir" className="mx-auto max-w-6xl scroll-mt-32 px-4 pb-10 sm:px-6 md:pb-16">
-          <div className="relative overflow-hidden rounded-3xl border border-ccr-gold/30 bg-gradient-to-br from-ccr-gold/15 via-ccr-cream to-ccr-magenta/10 px-5 py-6 sm:px-8 sm:py-10 md:px-12">
-            <div className="grid gap-5 sm:gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold">Soutenir l&rsquo;œuvre</p>
-                <RevealText
-                  as="h2"
-                  text="Participer aux collectes, aussi par virement"
-                  className="mt-2 font-display text-2xl font-black sm:text-3xl"
-                />
-                <p className="mt-2 max-w-lg text-sm text-ccr-ink/70 sm:mt-3 sm:text-base">
-                  Dîmes, offrandes et collectes peuvent se faire sur place
-                  pendant le culte ou par virement bancaire.
-                </p>
-                <Link
-                  href="/faire-un-don"
-                  className="mt-4 mr-2 inline-flex items-center gap-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-magenta"
-                >
-                  Toutes les façons de donner &rarr;
-                </Link>
-                <Link
-                  href="/engagement"
-                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-ccr-ink/20 bg-white/70 px-5 py-2.5 text-sm font-semibold backdrop-blur transition-colors hover:border-ccr-ink"
-                >
-                  Prendre un engagement, à tout moment &rarr;
-                </Link>
-              </div>
-              <div className="rounded-2xl bg-white/80 p-4 shadow-sm backdrop-blur sm:p-6">
-                {RIB_DISPONIBLE ? (
-                  <dl className="space-y-2 text-sm">
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">Titulaire</dt>
-                      <dd className="font-semibold">{RIB.titulaire}</dd>
-                    </div>
-                    {RIB.banque ? (
-                      <div>
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">Banque</dt>
-                        <dd className="font-semibold">{RIB.banque}</dd>
-                      </div>
-                    ) : null}
-                    <div>
-                      <dt className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">RIB</dt>
-                      <dd className="break-all font-mono font-semibold">{RIB.numero}</dd>
-                    </div>
-                  </dl>
-                ) : (
-                  <>
-                    <p className="text-sm text-ccr-ink/70">
-                      Pour recevoir les coordonnées bancaires (RIB) de
-                      l&rsquo;église, écrivez-nous.
-                    </p>
-                    <a
-                      href={RIB_WHATSAPP_URL ?? "/contact"}
-                      target={RIB_WHATSAPP_URL ? "_blank" : undefined}
-                      rel={RIB_WHATSAPP_URL ? "noopener noreferrer" : undefined}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-ccr-gold px-5 py-3 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light sm:mt-4 sm:w-auto sm:rounded-full"
-                    >
-                      <Icon name="whatsapp" className="h-4 w-4" />
-                      Demander le RIB
-                    </a>
-                  </>
-                )}
-              </div>
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold">Soutenir l&rsquo;œuvre</p>
+              <RevealText as="h2" text="Donner, simplement" className="mt-1 font-display text-2xl font-black sm:text-3xl" />
+            </div>
+            <Link href="/faire-un-don" className="text-sm font-semibold text-ccr-magenta hover:underline">
+              En savoir plus &rarr;
+            </Link>
+          </div>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-3 sm:gap-4">
+            <div className="flex flex-col rounded-3xl border border-ccr-ink/10 bg-white p-5 shadow-[0_10px_30px_-20px_rgba(32,28,22,0.4)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ccr-gold/15 text-ccr-gold">
+                <Icon name="home" className="h-5 w-5" />
+              </span>
+              <p className="mt-3 font-display text-lg font-bold">Au culte</p>
+              <p className="mt-1 text-sm text-ccr-ink/65">Dîmes et offrandes, chaque dimanche pendant le culte.</p>
             </div>
 
-            {/* Campagnes ouvertes aux engagements, gérées par la trésorerie dans l'intranet. */}
-            {CAMPAGNES.length ? (
-              <div className="mt-6 border-t border-ccr-ink/10 pt-5 sm:mt-8 sm:pt-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ccr-magenta">Campagnes en cours</p>
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-                  {CAMPAGNES.slice(0, 3).map((c) => (
-                    <Link key={c.id} href={`/engagement/${c.id}`} className="group overflow-hidden rounded-2xl bg-white/85 shadow-sm ring-1 ring-ccr-ink/5 backdrop-blur transition-transform hover:-translate-y-0.5">
-                      {c.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.image} alt="" className="aspect-[16/9] w-full object-cover" />
-                      ) : (
-                        <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-ccr-gold to-ccr-magenta p-3 text-center font-display text-sm font-black text-white sm:text-lg">{c.nom}</div>
-                      )}
-                      <div className="p-3">
-                        <p className="line-clamp-1 text-sm font-bold">{c.nom}</p>
-                        <p className="line-clamp-1 text-[11px] text-ccr-ink/60">{c.mensuel ? "Chaque mois" : periode(c)}</p>
-                        <p className="mt-1 text-xs font-semibold text-ccr-magenta group-hover:underline">Je m&rsquo;engage &rarr;</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ) : null}
+            <div className="flex flex-col rounded-3xl border border-ccr-ink/10 bg-white p-5 shadow-[0_10px_30px_-20px_rgba(32,28,22,0.4)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ccr-blue/10 text-ccr-blue">
+                <Icon name="bolt" className="h-5 w-5" />
+              </span>
+              <p className="mt-3 font-display text-lg font-bold">Par virement</p>
+              {RIB_DISPONIBLE ? (
+                <p className="mt-1 text-sm text-ccr-ink/65">
+                  {RIB.titulaire}
+                  {RIB.banque ? `, ${RIB.banque}` : ""}
+                  <span className="mt-1 block break-all font-mono text-xs font-semibold text-ccr-ink">{RIB.numero}</span>
+                </p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-ccr-ink/65">Recevez le RIB de l&rsquo;église en un message.</p>
+                  <a
+                    href={RIB_WHATSAPP_URL ?? "/contact"}
+                    target={RIB_WHATSAPP_URL ? "_blank" : undefined}
+                    rel={RIB_WHATSAPP_URL ? "noopener noreferrer" : undefined}
+                    className="mt-auto inline-flex items-center gap-2 pt-4 text-sm font-semibold text-ccr-blue hover:underline"
+                  >
+                    <Icon name="whatsapp" className="h-4 w-4" />
+                    Demander le RIB
+                  </a>
+                </>
+              )}
+            </div>
+
+            <Link
+              href="/engagement"
+              className="group flex flex-col rounded-3xl bg-gradient-to-br from-ccr-gold to-ccr-magenta p-5 text-white shadow-[0_18px_40px_-20px_rgba(218,41,121,0.7)] transition-transform hover:-translate-y-0.5"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20">
+                <Icon name="heart" className="h-5 w-5" />
+              </span>
+              <p className="mt-3 font-display text-lg font-bold">S&rsquo;engager</p>
+              <p className="mt-1 text-sm text-white/85">
+                {CAMPAGNES.length
+                  ? CAMPAGNES.slice(0, 2).map((c) => `${c.nom} (${c.mensuel ? "chaque mois" : periode(c)})`).join(", ")
+                  : "Un soutien mensuel ou un don ponctuel, à tout moment."}
+              </p>
+              <span className="mt-auto pt-4 text-sm font-semibold group-hover:underline">Je m&rsquo;engage &rarr;</span>
+            </Link>
           </div>
         </section>
       </Reveal>
