@@ -28,6 +28,9 @@ export async function loginPassword(formData: FormData) {
     await recordAuthEvent("LOGIN_FAILED", email, allowed?.id);
     redirect("/login?erreur=identifiants");
   }
+  // Mot de passe juste mais trop faible pour la politique actuelle : la
+  // session ne sert qu'à le remplacer (l'intranet exige ensuite le code).
+  if (passwordProblem(password, email)) redirect("/login/nouveau-mot-de-passe?raison=politique");
   // Interrupteur de secours (variable LOGIN_EMAIL_STEP=off sur Vercel) : tant
   // qu'aucun service d'envoi d'e-mails n'est branché, Supabase limite les
   // envois à 2 par heure ; le mot de passe suffit alors, temporairement.
@@ -93,14 +96,23 @@ export async function forgotPassword(formData: FormData) {
 export async function setNewPassword(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  const problem = passwordProblem(password);
+  const supabase = await createSupabaseServerClient();
+  const { data: current } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+  const problem = passwordProblem(password, current.user?.email);
   if (problem) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent(problem)}`);
   if (password !== confirm) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent("Les deux mots de passe ne sont pas identiques.")}`);
-  const supabase = await createSupabaseServerClient();
   const { error } = (await supabase?.auth.updateUser({ password })) ?? { error: true };
   if (error) redirect("/login/mot-de-passe-oublie?erreur=lien");
   await supabase?.auth.signOut({ scope: "local" });
   redirect("/login?change=1");
+}
+
+export async function signOutInactive() {
+  const user = await getCurrentUser();
+  if (user) await recordAuthEvent("LOGOUT", user.email, user.id);
+  const supabase = await createSupabaseServerClient();
+  await supabase?.auth.signOut();
+  redirect("/login?erreur=inactif");
 }
 
 export async function signOut() {

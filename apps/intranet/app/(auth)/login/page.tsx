@@ -13,7 +13,7 @@ const MESSAGES: Record<string, string> = {
   delai: "Le délai pour saisir le code est dépassé. Reconnectez-vous.",
   envoi: "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
   trop: "Trop d'e-mails envoyés en peu de temps. Patientez quelques minutes avant de réessayer.",
-  inactif: "Vous avez été déconnecté après 30 minutes sans activité.",
+  inactif: "Vous avez été déconnecté après 15 minutes sans activité.",
   session: "Votre session n'a pas été ouverte avec la procédure complète. Reconnectez-vous.",
   lien: "Ce lien a expiré ou a déjà servi. Reconnectez-vous.",
   navigateur: "Ouvrez le lien de connexion dans le navigateur où vous avez saisi votre mot de passe, juste après l'avoir saisi.",

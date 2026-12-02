@@ -36,9 +36,10 @@ export function MobileHeader({
   }, [open]);
 
   return (
-    <div className="md:hidden print:hidden">
-      {/* Top bar iOS-style : sticky, blur backdrop, elevated */}
-      <header className="sticky top-0 z-40 backdrop-blur-xl backdrop-saturate-150 bg-ccr-ink/80 border-b border-ccr-cream/5">
+    // Le conteneur lui-même reste collé en haut : un « sticky » placé sur un
+    // enfant ne colle que dans la hauteur de son parent.
+    <div className="sticky top-0 z-40 md:hidden print:hidden">
+      <header className="border-b border-ccr-cream/5 bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between px-4">
           {/* Logo + section */}
           <div className="flex min-w-0 items-center gap-3">

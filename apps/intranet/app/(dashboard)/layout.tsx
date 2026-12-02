@@ -1,6 +1,7 @@
 import { prisma } from "@ccr/database";
 import Image from "next/image";
 import { Icon } from "@/components/icons";
+import { IdleLogout } from "@/components/idle-logout";
 import { MobileHeader } from "@/components/mobile-header";
 import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { TopBar } from "@/components/top-bar";
@@ -67,6 +68,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen bg-ccr-cream md:flex print:bg-white">
+      <IdleLogout />
       <MobileHeader items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} siteUrl={SITE_URL} />
       <aside className="hidden bg-ccr-ink text-ccr-cream print:hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] md:shrink-0 md:flex-col">
         <div className="flex items-center gap-3 px-6 pb-6 pt-6">

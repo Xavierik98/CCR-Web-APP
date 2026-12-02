@@ -96,7 +96,7 @@ export async function setTemporaryPassword(formData: FormData) {
   await requireAccess("utilisateurs", "edit");
   const email = String(formData.get("email") ?? "").toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const problem = passwordProblem(password);
+  const problem = passwordProblem(password, email);
   if (problem) redirect(`/utilisateurs?erreur=mdp&detail=${encodeURIComponent(problem)}`);
   const admin = adminClient();
   if (!admin || !email) redirect("/utilisateurs?erreur=service");

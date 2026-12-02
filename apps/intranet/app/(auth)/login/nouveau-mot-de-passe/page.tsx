@@ -1,28 +1,32 @@
 import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
+import { PASSWORD_RULES } from "@/lib/login-step";
 import { createSupabaseServerClient } from "@/lib/supabase";
 import { setNewPassword } from "../actions";
 
 export const dynamic = "force-dynamic";
 
 // Ouverte par le lien de réinitialisation reçu par e-mail.
-export default async function NouveauMotDePassePage({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
+export default async function NouveauMotDePassePage({ searchParams }: { searchParams: Promise<{ erreur?: string; raison?: string }> }) {
   const supabase = await createSupabaseServerClient();
   const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
   if (!data.user) redirect("/login/mot-de-passe-oublie?erreur=lien");
-  const { erreur } = await searchParams;
+  const { erreur, raison } = await searchParams;
   return (
     <AuthCard title="Nouveau mot de passe" subtitle={`Pour ${data.user!.email}`}>
+      {raison === "politique" && !erreur ? (
+        <AuthNotice tone="magenta">Votre mot de passe ne respecte plus les règles de sécurité de l&rsquo;intranet. Choisissez-en un nouveau pour continuer.</AuthNotice>
+      ) : null}
       {erreur ? <AuthNotice tone="magenta">{erreur}</AuthNotice> : null}
       <form action={setNewPassword} className="flex flex-col gap-4">
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Nouveau mot de passe</span>
-          <input name="password" type="password" required minLength={10} autoComplete="new-password" className={authInput} />
-          <span className="mt-1 block text-xs text-ccr-ink/50">10 caractères au moins, avec des lettres et des chiffres.</span>
+          <input name="password" type="password" required minLength={12} maxLength={128} autoComplete="new-password" className={authInput} />
+          <span className="mt-1 block text-xs text-ccr-ink/50">{PASSWORD_RULES}</span>
         </label>
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Confirmer</span>
-          <input name="confirm" type="password" required minLength={10} autoComplete="new-password" className={authInput} />
+          <input name="confirm" type="password" required minLength={12} maxLength={128} autoComplete="new-password" className={authInput} />
         </label>
         <button type="submit" className={authButton}>Enregistrer</button>
       </form>

@@ -156,7 +156,7 @@ export default async function UtilisateursPage({
                     </form>
                     <form action={setTemporaryPassword} className="space-y-1.5">
                       <input type="hidden" name="email" value={u.email} />
-                      <input name="password" type="text" minLength={10} required placeholder="Mot de passe provisoire" autoComplete="off" className="w-full rounded-lg border border-ccr-ink/15 px-2 py-1.5 text-xs" />
+                      <input name="password" type="text" minLength={12} maxLength={128} required placeholder="12 car., Maj, min, chiffre, spécial" autoComplete="off" className="w-full rounded-lg border border-ccr-ink/15 px-2 py-1.5 text-xs" />
                       <button type="submit" className="text-xs font-semibold text-ccr-ink hover:underline">Définir ce mot de passe</button>
                     </form>
                   </div>
