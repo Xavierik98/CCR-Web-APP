@@ -141,7 +141,8 @@ BEGIN
 END $$;
 
 -- 6. Rôles de département rangés à tort dans les fonctions.
-CREATE TEMP TABLE ccr_fn_map(fn text, dept text, role text) ON COMMIT DROP;
+DROP TABLE IF EXISTS pg_temp.ccr_fn_map;
+CREATE TEMP TABLE ccr_fn_map(fn text, dept text, role text);
 INSERT INTO ccr_fn_map VALUES
   ('Chantre (Glad)', 'Louange (Glad)', 'Chantre'),
   ('Responsable des chantres (Glad)', 'Louange (Glad)', 'Responsable'),
@@ -163,7 +164,8 @@ UPDATE "Member" SET functions = ARRAY(SELECT x FROM unnest(functions) x WHERE x 
 WHERE functions && ARRAY(SELECT fn FROM ccr_fn_map);
 
 -- 7. Responsables et équipes connus.
-CREATE TEMP TABLE ccr_team(person text, dept text, role text) ON COMMIT DROP;
+DROP TABLE IF EXISTS pg_temp.ccr_team;
+CREATE TEMP TABLE ccr_team(person text, dept text, role text);
 INSERT INTO ccr_team VALUES
   ('Eliel KOUASSI', 'Louange (Glad)', 'Responsable'),
   ('Hervéline', 'Louange (Glad)', 'Chantre'),
@@ -216,6 +218,9 @@ WHERE NOT EXISTS (
 );
 
 -- Contrôle : départements et effectifs après la mise à jour.
+DROP TABLE IF EXISTS pg_temp.ccr_fn_map;
+DROP TABLE IF EXISTS pg_temp.ccr_team;
+
 SELECT d.name AS departement,
        count(dm.id) AS membres,
        string_agg(CASE WHEN dm.role = 'Responsable' THEN m."firstName" || ' ' || m."lastName" END, ', ') AS responsables

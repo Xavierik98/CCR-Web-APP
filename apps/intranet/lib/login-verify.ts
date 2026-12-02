@@ -1,5 +1,7 @@
 // Module serveur ordinaire (pas une action) : jamais appelable depuis le navigateur.
 import { prisma } from "@ccr/database";
+import { cookies } from "next/headers";
+import { ACTIVITY_COOKIE, ACTIVITY_COOKIE_OPTIONS } from "./activity";
 import { recordAuthEvent, requestInfo, sessionIdFromToken } from "./audit";
 
 // Session ouverte par l'étape 2 (code saisi ou lien de l'e-mail) : elle est
@@ -23,6 +25,9 @@ export async function markVerified(email: string, accessToken: string) {
     },
   });
   await recordAuthEvent("LOGIN", email, user.id);
+  // Nouvelle session : l'heure d'activité d'une session précédente ne doit
+  // pas la faire fermer aussitôt pour inactivité.
+  (await cookies()).set(ACTIVITY_COOKIE, String(Date.now()), ACTIVITY_COOKIE_OPTIONS);
   return true;
 }
 

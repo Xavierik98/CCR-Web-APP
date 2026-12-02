@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { ACTIVITY_COOKIE, ACTIVITY_COOKIE_OPTIONS } from "./lib/activity";
 
-const ACTIVITY_COOKIE = "ccr_activite";
 const INACTIVITY_MS = 15 * 60 * 1000;
 
 const PUBLIC_PATHS = ["/login", "/auth", "/ma-fiche", "/agenda/", "/api/cron/", "/api/soutien", "/api/message", "/api/actualites", "/api/engagement"];
@@ -51,7 +51,7 @@ export async function middleware(request: NextRequest) {
       out.cookies.delete(ACTIVITY_COOKIE);
       return out;
     }
-    response.cookies.set(ACTIVITY_COOKIE, String(Date.now()), { httpOnly: true, secure: true, sameSite: "lax", path: "/" });
+    response.cookies.set(ACTIVITY_COOKIE, String(Date.now()), ACTIVITY_COOKIE_OPTIONS);
   }
   return response;
 }

@@ -4,6 +4,7 @@ import { prisma } from "@ccr/database";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { ACTIVITY_COOKIE } from "@/lib/activity";
 import { recordAuthEvent } from "@/lib/audit";
 import { markVerified } from "@/lib/login-verify";
 import { STEP_COOKIE, passwordProblem, readStep, signStep } from "@/lib/login-step";
@@ -114,6 +115,7 @@ export async function setNewPassword(formData: FormData) {
 }
 
 export async function signOutInactive() {
+  (await cookies()).delete(ACTIVITY_COOKIE);
   const user = await getCurrentUser();
   if (user) await recordAuthEvent("LOGOUT", user.email, user.id);
   const supabase = await createSupabaseServerClient();
@@ -122,6 +124,7 @@ export async function signOutInactive() {
 }
 
 export async function signOut() {
+  (await cookies()).delete(ACTIVITY_COOKIE);
   const user = await getCurrentUser();
   if (user) await recordAuthEvent("LOGOUT", user.email, user.id);
   const supabase = await createSupabaseServerClient();
