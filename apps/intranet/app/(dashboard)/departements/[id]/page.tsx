@@ -4,10 +4,14 @@ import { notFound } from "next/navigation";
 import { Button, Card, Field, Input, Notice, PageHeader, Select, Textarea } from "@/components/ui";
 import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
+import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents } from "@/lib/department-programme";
+import { DEPARTMENT_ROLES } from "@/lib/members";
 import { NEED_STATUS } from "@/lib/needs";
 import {
+  addDepartmentEvent,
   addDepartmentMember,
   deleteDepartment,
+  deleteDepartmentEvent,
   removeDepartmentMember,
   saveDepartment,
   updateMembershipRole,
@@ -18,12 +22,12 @@ export default async function DepartementPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ enregistre?: string }>;
+  searchParams: Promise<{ enregistre?: string; erreur?: string }>;
 }) {
   const user = await requireAccess("departements");
   const editable = canEdit(user.role, "departements");
   const { id } = await params;
-  const { enregistre } = await searchParams;
+  const { enregistre, erreur } = await searchParams;
 
   const [dept, members] = await Promise.all([
     prisma.department.findUnique({
@@ -40,6 +44,10 @@ export default async function DepartementPage({
     }),
   ]);
   if (!dept) notFound();
+  const manage = await canManageDepartment(user, dept.id);
+  const { events, available } = await loadDepartmentEvents(dept.id);
+  const roleOptions = (current: string | null) =>
+    [...new Set([...DEPARTMENT_ROLES, ...(current ? [current] : [])])].map((r) => [r, r] as [string, string]);
   // Les enfants (Écodim) sont listés à part de l'équipe qui les encadre.
   const enfants = dept.memberships.filter((m) => m.member.category === "CHILD" || m.role === "Enfant");
   const equipe = dept.memberships.filter((m) => !enfants.includes(m));
@@ -53,8 +61,9 @@ export default async function DepartementPage({
         back={{ href: "/departements", label: "Départements et groupes" }}
       />
       {enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
+      {erreur === "programme" ? <Notice tone="magenta">Événement incomplet : intitulé, jour et heure de début sont obligatoires.</Notice> : null}
 
-      <div className={`grid gap-6 ${editable ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card>
           <h2 className="font-display text-lg font-bold">Équipe et fonctions</h2>
           <ul className="mt-4 divide-y divide-ccr-ink/5">
@@ -63,14 +72,14 @@ export default async function DepartementPage({
                 <Link href={`/membres/${ms.memberId}`} className="w-48 font-semibold hover:text-ccr-magenta">
                   {fullName(ms.member)}
                 </Link>
-                {editable ? (
+                {manage ? (
                   <form action={updateMembershipRole} className="flex flex-1 gap-2">
                     <input type="hidden" name="id" value={ms.id} />
-                    <Input name="role" defaultValue={ms.role ?? ""} placeholder="Fonction" className="mt-0" />
+                    <Select name="role" defaultValue={ms.role ?? ""} empty="Rôle…" options={roleOptions(ms.role)} className="mt-0" />
                     <Button type="submit" variant="secondary">OK</Button>
                   </form>
                 ) : <span className="flex-1 text-sm text-ccr-ink/60">{ms.role ?? ""}</span>}
-                {editable ? (
+                {manage ? (
                   <form action={removeDepartmentMember}>
                     <input type="hidden" name="id" value={ms.id} />
                     <button type="submit" className="text-xs font-semibold text-ccr-magenta hover:underline">
@@ -113,18 +122,77 @@ export default async function DepartementPage({
               <p className="mt-1 text-sm text-ccr-ink/50">Aucun pour l&rsquo;instant.</p>
             )}
           </div>
-          {editable ? (
+          {manage ? (
             <form action={addDepartmentMember} className="mt-6 grid gap-3 border-t border-ccr-ink/10 pt-4 sm:grid-cols-[1fr_1fr_auto]">
               <input type="hidden" name="departmentId" value={dept.id} />
               <Select name="memberId" empty="Ajouter un membre…" options={members.map((m) => [m.id, fullName(m)])} className="mt-0" />
-              <Input name="role" placeholder="Fonction (facultatif)" className="mt-0" />
+              <Select name="role" empty="Rôle…" options={roleOptions(null)} className="mt-0" />
               <Button type="submit">Ajouter</Button>
             </form>
           ) : null}
         </Card>
 
+        <div className="space-y-6">
+          <Card>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-lg font-bold">Programme</h2>
+              {events.length ? (
+                <a href={`/departements/${dept.id}/agenda`} className="text-xs font-semibold text-ccr-magenta hover:underline">
+                  Ajouter à mon agenda
+                </a>
+              ) : null}
+            </div>
+            {!available ? (
+              <p className="mt-2 text-sm text-ccr-ink/55">Le programme sera disponible une fois la base mise à jour.</p>
+            ) : events.length ? (
+              <ul className="mt-3 divide-y divide-ccr-ink/5">
+                {events.map((e) => (
+                  <li key={e.id} className="py-3">
+                    <p className="font-semibold">{e.title}</p>
+                    <p className="text-sm text-ccr-ink/60 first-letter:uppercase">{eventWhen(e)}</p>
+                    {e.description ? <p className="mt-1 text-xs text-ccr-ink/55">{e.description}</p> : null}
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(announcement(dept.name, e))}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full bg-ccr-ink px-3 py-1.5 text-xs font-semibold text-ccr-cream hover:bg-ccr-magenta"
+                      >
+                        Prévenir l&rsquo;équipe
+                      </a>
+                      {manage ? (
+                        <form action={deleteDepartmentEvent}>
+                          <input type="hidden" name="id" value={e.id} />
+                          <button type="submit" className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-magenta">Retirer</button>
+                        </form>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ccr-ink/55">Aucun rendez-vous régulier pour l&rsquo;instant.</p>
+            )}
+            {manage && available ? (
+              <details className="mt-4 border-t border-ccr-ink/10 pt-3">
+                <summary className="cursor-pointer text-sm font-semibold text-ccr-magenta">+ Ajouter un rendez-vous</summary>
+                <form action={addDepartmentEvent} className="mt-3 space-y-3">
+                  <input type="hidden" name="departmentId" value={dept.id} />
+                  <Field label="Intitulé"><Input name="title" placeholder="Ex. Répétition" required /></Field>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field label="Type"><Select name="type" defaultValue="REHEARSAL" options={Object.entries(EVENT_TYPES)} /></Field>
+                    <Field label="Jour"><Select name="dayOfWeek" defaultValue="SATURDAY" options={DAYS.map((d) => [d.key, d.label])} /></Field>
+                    <Field label="Début"><Input name="startTime" type="time" required /></Field>
+                    <Field label="Fin"><Input name="endTime" type="time" /></Field>
+                  </div>
+                  <Field label="Précision (facultatif)"><Textarea name="description" rows={2} placeholder="Ex. En ligne, lien envoyé sur le groupe." /></Field>
+                  <Button type="submit">Ajouter</Button>
+                </form>
+              </details>
+            ) : null}
+          </Card>
         {editable ? (
-          <div className="space-y-6">
+          <>
             <Card>
               <form action={saveDepartment} className="space-y-4">
                 <input type="hidden" name="id" value={dept.id} />
@@ -145,8 +213,9 @@ export default async function DepartementPage({
               </label>
               <Button type="submit" variant="danger">Supprimer le département</Button>
             </form>
-          </div>
+          </>
         ) : null}
+        </div>
       </div>
     </>
   );

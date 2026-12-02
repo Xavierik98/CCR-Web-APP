@@ -8,20 +8,12 @@ export const CHURCH_FUNCTIONS = [
   "Ancien",
   "Diacre",
   "Diaconesse",
-  "Responsable de département",
-  "Responsable de la jeunesse",
-  "Responsable de la trésorerie",
   "Responsable d'église de maison",
-  "Responsable des chantres (Glad)",
-  "Chantre (Glad)",
-  "Musicien",
-  "Intercesseur",
-  "Protocole",
-  "Accueil",
-  "Responsable de groupe de maison",
-  "Moniteur Ecodim",
   "Membre",
 ];
+
+// Rôle tenu dans un département (distinct de la fonction dans l'église).
+export const DEPARTMENT_ROLES = ["Responsable", "Adjoint", "Lead", "Chantre", "Musicien", "Moniteur", "Membre"];
 
 export function normalizePhone(raw: string | null | undefined) {
   const digits = (raw ?? "").replace(/\D/g, "");

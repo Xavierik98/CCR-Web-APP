@@ -3,7 +3,7 @@ import { QuartierField } from "@ccr/ui/src/quartier-field";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PROFESSIONAL_LABELS } from "@/lib/labels";
-import { CHURCH_FUNCTIONS } from "@/lib/members";
+import { CHURCH_FUNCTIONS, DEPARTMENT_ROLES } from "@/lib/members";
 import { NATIONALITIES } from "@/lib/nationalities";
 import { submitFiche } from "./actions";
 import { FicheSteps } from "./fiche-steps";
@@ -119,7 +119,7 @@ export default async function MaFichePage({
                 },
                 {
                   title: "Votre place dans l'église",
-                  hint: "Facultatif : laissez vide si vous ne servez pas encore.",
+                  hint: "Le département est le lieu où vous servez ; la fonction est votre titre dans l'église. Laissez vide si vous ne servez pas encore.",
                   content: (
                     <>
                       <Champ label="Département où je sers">
@@ -131,7 +131,15 @@ export default async function MaFichePage({
                           ))}
                         </select>
                       </Champ>
-                      <Champ label="Fonction">
+                      <Champ label="Mon rôle dans ce département">
+                        <select name="departmentRole" className={field} defaultValue="">
+                          <option value="">Choisir…</option>
+                          {DEPARTMENT_ROLES.map((r) => (
+                            <option key={r} value={r}>{r}</option>
+                          ))}
+                        </select>
+                      </Champ>
+                      <Champ label="Fonction dans l'église">
                         <select name="function" className={field} defaultValue="">
                           <option value="">Aucune fonction particulière</option>
                           {CHURCH_FUNCTIONS.map((f) => (

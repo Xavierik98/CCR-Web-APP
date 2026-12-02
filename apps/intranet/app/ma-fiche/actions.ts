@@ -3,7 +3,7 @@
 import { prisma, type MemberCategory, type ProfessionalStatus, type ResidencyStatus } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { checkField } from "@ccr/ui/src/validation";
-import { normalizePhone } from "@/lib/members";
+import { CHURCH_FUNCTIONS, DEPARTMENT_ROLES, normalizePhone } from "@/lib/members";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 
 function text(formData: FormData, key: string, max = 200) {
@@ -58,13 +58,13 @@ export async function submitFiche(formData: FormData) {
   const docs = new Set<string>(RESIDENCY_DOCUMENTS);
   // Une seule fonction et un seul département, choisis dans des listes.
   const fn = text(formData, "function", 60);
-  const functions = fn ? [fn] : [];
+  const functions = fn && CHURCH_FUNCTIONS.includes(fn) ? [fn] : [];
 
   const knownDepartments = new Set((await prisma.department.findMany({ select: { id: true } })).map((d) => d.id));
   const departmentId = text(formData, "departmentId");
   const departments =
     departmentId && knownDepartments.has(departmentId)
-      ? [{ departmentId, role: text(formData, "departmentRole", 80) }]
+      ? [{ departmentId, role: DEPARTMENT_ROLES.includes(text(formData, "departmentRole") ?? "") ? text(formData, "departmentRole") : null }]
       : [];
 
   await prisma.memberSubmission.create({
