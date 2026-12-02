@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getCampagnes, periode } from "../_data/engagements";
+import { CampaignList } from "../_components/campaign-list";
+import { getCampagnes } from "../_data/engagements";
 
 export const metadata: Metadata = {
   title: "Prendre un engagement",
@@ -22,26 +22,7 @@ export default async function EngagementsPage() {
         {campagnes.length === 0 ? (
           <p className="rounded-3xl bg-white p-6 text-center text-sm text-ccr-ink/60">Aucune campagne ouverte pour le moment.</p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {campagnes.map((c) => (
-              <Link key={c.id} href={`/engagement/${c.id}`} className="group overflow-hidden rounded-3xl border border-ccr-ink/10 bg-white transition-transform hover:-translate-y-0.5">
-                {c.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.image} alt="" className="aspect-[16/9] w-full object-cover" />
-                ) : (
-                  <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-ccr-gold to-ccr-magenta p-4 text-center font-display text-xl font-black text-white">
-                    {c.nom}
-                  </div>
-                )}
-                <div className="p-4">
-                  {c.mensuel ? <span className="rounded-full bg-ccr-gold/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">Mensuel</span> : null}
-                  <p className="mt-1 font-display text-lg font-bold">{c.nom}</p>
-                  <p className="text-xs text-ccr-ink/60">{periode(c)}</p>
-                  <p className="mt-2 text-sm font-semibold text-ccr-magenta group-hover:underline">Je m&rsquo;engage &rarr;</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <CampaignList campagnes={campagnes} />
         )}
       </div>
     </main>

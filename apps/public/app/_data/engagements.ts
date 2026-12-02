@@ -33,5 +33,6 @@ export async function getCampagne(id: string): Promise<Campagne | null> {
 const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
 export function periode(c: Campagne) {
+  if (c.mensuel) return "Chaque mois";
   return c.fin ? `Du ${fmt(c.debut)} au ${fmt(c.fin)}` : "Ouvert à tout moment";
 }

@@ -12,7 +12,7 @@ import { TypewriterWords } from "./_components/typewriter-words";
 import { VisionIcon } from "./_components/vision-icons";
 import { YoutubeBackground } from "./_components/youtube-background";
 import { formatDateActualite, getActualites } from "./_data/actualites";
-import { getCampagnes, periode } from "./_data/engagements";
+import { getCampagnes } from "./_data/engagements";
 import { ADRESSE } from "./_data/contact";
 import { RIB, RIB_DISPONIBLE } from "./_data/dons";
 import { PHOTOS } from "./_data/galerie";
@@ -352,15 +352,15 @@ export default async function HomePage() {
             <div aria-hidden="true" className="absolute -bottom-24 -left-16 -z-10 h-72 w-72 rounded-full bg-ccr-magenta/30 blur-3xl" />
             <p
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[0.18em] right-[-0.04em] -z-10 select-none font-display text-[26vw] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(250,249,246,0.18)] md:bottom-auto md:right-8 md:top-[-0.2em] md:text-[10rem] md:[-webkit-text-stroke:1.5px_rgba(250,249,246,0.35)]"
+              className="pointer-events-none absolute -bottom-[0.18em] right-[-0.04em] -z-10 select-none font-display text-[26vw] font-black leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(250,249,246,0.18)] md:bottom-auto md:left-10 md:right-auto md:top-[-0.2em] md:text-[10rem] md:[-webkit-text-stroke:1.5px_rgba(250,249,246,0.35)]"
             >
               Donner
             </p>
 
-            <div className="grid gap-8 px-6 pb-8 pt-40 sm:px-10 sm:pt-48 md:grid-cols-[1.1fr_1fr] md:items-end md:gap-12 md:px-12 md:pb-12 md:pt-36">
+            <div className="grid grid-cols-1 gap-8 px-6 pb-8 pt-40 sm:px-10 sm:pt-48 md:grid-cols-[1.3fr_1fr] md:items-end [&>*]:min-w-0 md:gap-12 md:px-12 md:pb-12 md:pt-36">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.35em] text-ccr-gold-light">Soutenir l&rsquo;œuvre</p>
-                <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] sm:text-5xl md:text-6xl">
+                <h2 className="mt-3 font-display text-4xl font-black leading-[1.02] sm:text-5xl">
                   Chaque don fait <span className="italic text-ccr-gold-light">grandir</span> la famille.
                 </h2>
                 <blockquote className="mt-5 max-w-md border-l-2 border-ccr-gold/70 pl-4 text-sm leading-relaxed text-ccr-cream/75">
@@ -407,9 +407,7 @@ export default async function HomePage() {
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">Engagement</span>
                         <span className="block truncate text-xs text-ccr-cream/60">
-                          {CAMPAGNES.length
-                            ? CAMPAGNES.slice(0, 2).map((c) => `${c.nom} (${c.mensuel ? "chaque mois" : periode(c)})`).join(", ")
-                            : "Mensuel ou ponctuel, à tout moment"}
+                          {CAMPAGNES.length > 1 ? `${CAMPAGNES.length} campagnes ouvertes` : "Mensuel ou ponctuel, à tout moment"}
                         </span>
                       </span>
                       <span aria-hidden="true" className="text-ccr-cream/40 transition-transform group-hover:translate-x-0.5">&rsaquo;</span>

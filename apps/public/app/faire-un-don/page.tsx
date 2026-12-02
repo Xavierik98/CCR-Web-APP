@@ -5,7 +5,8 @@ import { Icon } from "../_components/icon";
 import { Reveal } from "../_components/reveal";
 import { RevealText } from "../_components/reveal-text";
 import { RIB, RIB_DISPONIBLE } from "../_data/dons";
-import { getCampagnes, periode } from "../_data/engagements";
+import { CampaignList } from "../_components/campaign-list";
+import { getCampagnes } from "../_data/engagements";
 import { PROGRAMME } from "../_data/programme";
 import { buildWhatsAppLink } from "../_data/whatsapp";
 
@@ -122,28 +123,9 @@ export default async function FaireUnDonPage() {
         <section id="campagnes" className="mx-auto max-w-3xl scroll-mt-28 px-4 pb-20 sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-magenta">S&rsquo;engager</p>
           <h2 className="mt-1 font-display text-2xl font-black sm:text-3xl">Campagnes ouvertes</h2>
-          <ul className="mt-5 overflow-hidden rounded-3xl border border-ccr-ink/[0.06] bg-white shadow-[0_20px_50px_-30px_rgba(32,28,22,0.4)]">
-            {campagnes.map((c, i) => (
-              <li key={c.id} className={i ? "border-t border-ccr-ink/[0.06]" : ""}>
-                <Link href={`/engagement/${c.id}`} className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-ccr-cream sm:px-5">
-                  {c.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.image} alt="" className="h-12 w-12 shrink-0 rounded-2xl object-cover" />
-                  ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ccr-gold to-ccr-magenta text-white">
-                      <Icon name="heart" className="h-5 w-5" />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{c.nom}</span>
-                    <span className="block text-xs text-ccr-ink/55">{c.mensuel ? "Chaque mois" : periode(c)}</span>
-                  </span>
-                  <span className="hidden text-sm font-semibold text-ccr-magenta sm:inline group-hover:underline">Je m&rsquo;engage</span>
-                  <span aria-hidden="true" className="text-xl text-ccr-ink/30 transition-transform group-hover:translate-x-0.5">&rsaquo;</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-5">
+            <CampaignList campagnes={campagnes} />
+          </div>
         </section>
       ) : null}
     </main>

@@ -25,6 +25,11 @@ const nextConfig = {
         destination: "/a-propos",
         permanent: true,
       },
+      {
+        source: "/mise-a-jour",
+        destination: `${process.env.NEXT_PUBLIC_INTRANET_URL ?? "https://ccr-famille-intranet.vercel.app"}/ma-fiche`,
+        permanent: false,
+      },
     ];
   },
 };
