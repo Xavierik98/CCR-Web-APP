@@ -1,0 +1,281 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "./icons";
+
+type LiveItem = { id: string; title: string; body: string; href: string; at: string };
+
+// --- Petit magasin partagé entre le moteur (une seule instance dans la mise
+// en page) et les cloches (en-tête mobile et barre du haut).
+type State = { items: LiveItem[]; unread: number; sound: boolean; permission: NotificationPermission | "unsupported"; panel: boolean };
+let state: State = { items: [], unread: 0, sound: true, permission: "default", panel: false };
+const listeners = new Set<() => void>();
+const set = (patch: Partial<State>) => {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+};
+const subscribe = (l: () => void) => (listeners.add(l), () => listeners.delete(l));
+const useLive = () => useSyncExternalStore(subscribe, () => state, () => state);
+
+const SEEN_KEY = "ccr-notif-vus";
+const SOUND_KEY = "ccr-notif-son";
+const READ_KEY = "ccr-notif-lu";
+const store = {
+  get(key: string) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key: string, value: string) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  },
+};
+
+// --- Sonnerie : deux notes douces, générées sans fichier audio. Le
+// navigateur n'autorise le son qu'après un premier toucher ou clic.
+let audio: AudioContext | null = null;
+function unlockAudio() {
+  try {
+    audio ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    if (audio.state === "suspended") void audio.resume();
+  } catch {}
+}
+function ring() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  for (const [freq, start] of [[880, 0], [1318.5, 0.16], [1760, 0.32]] as const) {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t + start);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + start + 0.5);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t + start);
+    osc.stop(t + start + 0.55);
+  }
+  navigator.vibrate?.([120, 60, 120]);
+}
+
+async function systemNotify(item: LiveItem) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const options = { body: item.body, icon: "/icon.png", badge: "/icon.png", tag: item.id, data: { href: item.href } };
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) return void (await reg.showNotification(item.title, options));
+    new Notification(item.title, options);
+  } catch {}
+}
+
+export async function enableSystemNotifications() {
+  if (!("Notification" in window)) return set({ permission: "unsupported" });
+  unlockAudio();
+  try {
+    await navigator.serviceWorker?.register("/sw.js");
+  } catch {}
+  set({ permission: await Notification.requestPermission() });
+}
+
+const POLL_MS = 15000;
+
+// Moteur : interroge l'intranet toutes les 15 secondes, sonne et affiche
+// chaque nouveauté (messages du site, fiches, demandes de soutien, états de
+// besoin, tâches), puis rafraîchit les compteurs du menu.
+export function LiveNotifications() {
+  const router = useRouter();
+  const live = useLive();
+  const [toasts, setToasts] = useState<LiveItem[]>([]);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    set({
+      sound: store.get(SOUND_KEY) !== "off",
+      permission: "Notification" in window ? Notification.permission : "unsupported",
+    });
+    if ("Notification" in window && Notification.permission === "granted") navigator.serviceWorker?.register("/sw.js").catch(() => {});
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    window.addEventListener("keydown", unlock, { once: true });
+
+    let stopped = false;
+    const check = async () => {
+      try {
+        const res = await fetch("/api/notifications", { cache: "no-store" });
+        if (res.status === 401) return void (stopped = true);
+        if (!res.ok) return;
+        const { items } = (await res.json()) as { items: LiveItem[] };
+        const raw = store.get(SEEN_KEY);
+        const seen = new Set<string>(raw ? JSON.parse(raw) : []);
+        // Première ouverture sur cet appareil : ce qui existe déjà ne sonne pas.
+        const fresh = raw === null ? [] : items.filter((i) => !seen.has(i.id));
+        store.set(SEEN_KEY, JSON.stringify([...new Set([...items.map((i) => i.id), ...seen])].slice(0, 300)));
+        const lastRead = store.get(READ_KEY) ?? "";
+        set({ items, unread: items.filter((i) => i.at > lastRead).length });
+        if (fresh.length) {
+          if (state.sound) ring();
+          setToasts((t) => [...fresh.slice(0, 3), ...t].slice(0, 3));
+          if (document.visibilityState === "hidden") fresh.slice(0, 3).forEach((i) => void systemNotify(i));
+          router.refresh();
+        }
+      } catch {}
+    };
+    const loop = async () => {
+      await check();
+      if (!stopped) timer.current = setTimeout(loop, POLL_MS);
+    };
+    void loop();
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && !stopped) {
+        clearTimeout(timer.current);
+        void loop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stopped = true;
+      clearTimeout(timer.current);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [router]);
+
+  // Les bandeaux disparaissent seuls après 8 secondes.
+  useEffect(() => {
+    if (!toasts.length) return;
+    const t = setTimeout(() => setToasts((l) => l.slice(0, -1)), 8000);
+    return () => clearTimeout(t);
+  }, [toasts]);
+
+  // Le panneau de la cloche ouvert remplace les bandeaux.
+  useEffect(() => {
+    if (live.panel) setToasts([]);
+  }, [live.panel]);
+
+  if (!toasts.length || live.panel) return null;
+  return (
+    <div className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[60] flex flex-col items-end gap-2 md:inset-x-auto md:right-6 md:top-6 print:hidden" aria-live="polite">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          className="pointer-events-auto flex w-full max-w-sm animate-[ccr-toast_.35s_ease-out] items-start gap-3 rounded-2xl border border-ccr-ink/5 bg-white/95 p-3.5 shadow-xl shadow-ccr-ink/10 backdrop-blur-xl"
+        >
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold-light text-ccr-ink">
+            <Icon name="bell" className="h-4 w-4" />
+          </span>
+          <Link href={t.href} onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))} className="min-w-0 flex-1">
+            <span className="block text-sm font-bold">{t.title}</span>
+            <span className="block truncate text-sm text-ccr-ink/65">{t.body}</span>
+          </Link>
+          <button type="button" aria-label="Fermer" onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))} className="-mr-1 -mt-1 rounded-full p-1.5 text-ccr-ink/40 hover:bg-ccr-ink/5 hover:text-ccr-ink">
+            ×
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ago(iso: string) {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 1) return "à l'instant";
+  if (m < 60) return `il y a ${m} min`;
+  const h = Math.round(m / 60);
+  return h < 24 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
+}
+
+// Cloche : nombre de nouveautés, liste, et réglages (son, notifications du
+// téléphone ou de l'ordinateur).
+export function NotificationBell({ dark = false }: { dark?: boolean }) {
+  const live = useLive();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  useEffect(() => set({ panel: open }), [open]);
+
+  const toggle = () => {
+    unlockAudio();
+    if (!open) {
+      store.set(READ_KEY, new Date().toISOString());
+      set({ unread: 0 });
+    }
+    setOpen(!open);
+  };
+  const toggleSound = () => {
+    unlockAudio();
+    store.set(SOUND_KEY, live.sound ? "off" : "on");
+    set({ sound: !live.sound });
+    if (!live.sound) ring();
+  };
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={`Notifications${live.unread ? ` (${live.unread} nouvelles)` : ""}`}
+        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${dark ? "text-ccr-cream hover:bg-ccr-cream/10" : "border border-ccr-ink/15 bg-white text-ccr-ink hover:border-ccr-ink/40"}`}
+      >
+        <Icon name="bell" className="h-5 w-5" />
+        {live.unread ? (
+          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ccr-magenta px-1 text-[11px] font-black text-white">
+            {live.unread > 9 ? "9+" : live.unread}
+          </span>
+        ) : null}
+      </button>
+
+      {open ? (
+        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[60] overflow-hidden rounded-3xl border border-ccr-ink/5 bg-white text-ccr-ink shadow-2xl shadow-ccr-ink/20 md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-96">
+          <div className="flex items-center justify-between border-b border-ccr-ink/5 px-4 py-3">
+            <p className="font-display text-base font-bold">Notifications</p>
+            <button type="button" onClick={toggleSound} className="flex items-center gap-2 text-xs font-semibold text-ccr-ink/65">
+              Sonnerie
+              <span className={`relative h-5 w-9 rounded-full transition-colors ${live.sound ? "bg-ccr-gold" : "bg-ccr-ink/20"}`}>
+                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${live.sound ? "left-[1.125rem]" : "left-0.5"}`} />
+              </span>
+            </button>
+          </div>
+          {live.permission === "default" ? (
+            <button type="button" onClick={() => void enableSystemNotifications()} className="flex w-full items-center gap-3 bg-ccr-gold/10 px-4 py-3 text-left text-sm hover:bg-ccr-gold/15">
+              <Icon name="bell" className="h-4 w-4 shrink-0 text-ccr-gold" />
+              <span>
+                <span className="block font-semibold">Recevoir aussi les alertes du téléphone</span>
+                <span className="block text-xs text-ccr-ink/55">Même quand l&rsquo;intranet est en arrière-plan.</span>
+              </span>
+            </button>
+          ) : live.permission === "denied" ? (
+            <p className="bg-ccr-cream px-4 py-2.5 text-xs text-ccr-ink/60">Alertes du téléphone bloquées : autorisez les notifications de ce site dans les réglages du navigateur.</p>
+          ) : null}
+          <ul className="max-h-[60vh] divide-y divide-ccr-ink/5 overflow-y-auto">
+            {live.items.length ? (
+              live.items.slice(0, 15).map((i) => (
+                <li key={i.id}>
+                  <Link href={i.href} onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-ccr-gold/5">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-semibold">{i.title}</span>
+                      <span className="shrink-0 text-[11px] text-ccr-ink/45">{ago(i.at)}</span>
+                    </span>
+                    <span className="block truncate text-sm text-ccr-ink/60">{i.body}</span>
+                  </Link>
+                </li>
+              ))
+            ) : (
+              <li className="px-4 py-6 text-center text-sm text-ccr-ink/50">Rien de nouveau pour le moment.</li>
+            )}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}

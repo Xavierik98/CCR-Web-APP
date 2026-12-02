@@ -42,8 +42,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   // Déconnexion automatique après 15 minutes sans activité sur cet appareil.
+  // La vérification des notifications tourne seule en arrière-plan : elle ne
+  // compte pas comme activité.
   if (data.user && !isPublic) {
     const last = Number(request.cookies.get(ACTIVITY_COOKIE)?.value ?? 0);
+    if (request.nextUrl.pathname === "/api/notifications") {
+      return last && Date.now() - last > INACTIVITY_MS ? NextResponse.json({ items: [] }, { status: 401 }) : response;
+    }
     if (last && Date.now() - last > INACTIVITY_MS) {
       await supabase.auth.signOut();
       const out = NextResponse.redirect(new URL("/login", request.url));
@@ -57,5 +62,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|logo-ccr-famille.png).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.png|logo-ccr-famille.png|sw.js).*)"],
 };

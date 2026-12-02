@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "./icons";
+import { NotificationBell } from "./live-notifications";
 
 // Barre en haut de chaque page : retour à la page précédente (sauf sur le
 // tableau de bord) et accès direct au site public.
@@ -24,15 +25,18 @@ export function TopBar({ siteUrl }: { siteUrl: string }) {
           Retour
         </button>
       )}
+      <div className="hidden items-center gap-3 md:flex">
+      <NotificationBell />
       <a
         href={siteUrl}
         target="_blank"
         rel="noreferrer"
-        className="hidden items-center gap-1.5 rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-ink/85 md:inline-flex"
+        className="inline-flex items-center gap-1.5 rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-ink/85"
       >
         Voir le site web
         <Icon name="arrow" className="h-4 w-4 -rotate-45" />
       </a>
+      </div>
     </div>
   );
 }

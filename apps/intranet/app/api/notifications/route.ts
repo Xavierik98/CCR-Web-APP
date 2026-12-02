@@ -1,0 +1,50 @@
+import { prisma } from "@ccr/database";
+import { canEdit, canView, getCurrentUser } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
+
+export type LiveItem = { id: string; title: string; body: string; href: string; at: string };
+
+const DAYS = 7;
+
+// Ce qui attend la personne connectée, selon son rôle : appelé toutes les
+// quelques secondes par l'intranet ouvert pour sonner à chaque nouveauté.
+// N'entretient pas la session (voir middleware) : seule une vraie action
+// de la personne compte comme activité.
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return Response.json({ items: [] }, { status: 401 });
+  const since = new Date(Date.now() - DAYS * 86400000);
+  const take = 20;
+  const [messages, fiches, soutiens, besoins, taches] = await Promise.all([
+    canView(user.role, "messages")
+      ? prisma.contactMessage.findMany({ where: { status: "NEW", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, kind: true, firstName: true, lastName: true, subject: true, createdAt: true } })
+      : [],
+    canView(user.role, "fiches")
+      ? prisma.memberSubmission.findMany({ where: { status: "PENDING", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, firstName: true, lastName: true, createdAt: true } })
+      : [],
+    canView(user.role, "social")
+      ? prisma.supportRequest.findMany({ where: { status: "NEW", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, firstName: true, lastName: true, createdAt: true } })
+      : [],
+    canEdit(user.role, "besoins")
+      ? prisma.needsStatement.findMany({ where: { status: "SUBMITTED", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, title: true, createdAt: true, department: { select: { name: true } } } })
+      : [],
+    prisma.task.findMany({ where: { assigneeId: user.id, doneAt: null, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, title: true, createdAt: true } }),
+  ]);
+
+  const items: LiveItem[] = [
+    ...messages.map((m) => ({
+      id: `message:${m.id}`,
+      title: m.kind === "BESOIN" ? "Nouvelle demande sur le site" : "Nouveau message du site",
+      body: `${m.firstName} ${m.lastName}${m.subject ? ` : ${m.subject}` : ""}`,
+      href: "/messages",
+      at: m.createdAt.toISOString(),
+    })),
+    ...fiches.map((f) => ({ id: `fiche:${f.id}`, title: "Nouvelle fiche à valider", body: `${f.firstName} ${f.lastName}`, href: `/fiches/${f.id}`, at: f.createdAt.toISOString() })),
+    ...soutiens.map((s) => ({ id: `soutien:${s.id}`, title: "Nouvelle demande de soutien", body: `${s.firstName} ${s.lastName}`, href: `/accompagnement-social/demandes/${s.id}`, at: s.createdAt.toISOString() })),
+    ...besoins.map((b) => ({ id: `besoin:${b.id}`, title: "État de besoin à valider", body: `${b.department.name} : ${b.title}`, href: `/besoins/${b.id}`, at: b.createdAt.toISOString() })),
+    ...taches.map((t) => ({ id: `tache:${t.id}`, title: "Nouvelle tâche pour vous", body: t.title, href: "/mes-taches", at: t.createdAt.toISOString() })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+
+  return Response.json({ items }, { headers: { "Cache-Control": "no-store" } });
+}

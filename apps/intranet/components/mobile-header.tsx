@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/login/actions";
 import { Icon } from "./icons";
+import { NotificationBell } from "./live-notifications";
 import { SidebarNav, type NavItem } from "./sidebar-nav";
 
 export function MobileHeader({
@@ -51,6 +52,8 @@ export function MobileHeader({
             </div>
           </Link>
 
+          <div className="flex items-center gap-1">
+          <NotificationBell dark />
           {/* Menu button avec notifications */}
           <button
             type="button"
@@ -67,6 +70,7 @@ export function MobileHeader({
               </span>
             )}
           </button>
+          </div>
         </div>
       </header>
 
