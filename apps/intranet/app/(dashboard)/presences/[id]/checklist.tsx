@@ -10,7 +10,7 @@ type Row = { id: string; lastName: string; firstName: string; present: boolean; 
 const GROUPS: { key: Category; label: string; present: string; text: string; bar: string; ring: string; tint: string; edge: string; chip: string }[] = [
   { key: "WOMAN", label: "Femmes", present: "Femmes présentes", text: "text-ccr-magenta", bar: "bg-ccr-magenta", ring: "border-ccr-magenta/25", tint: "bg-ccr-magenta/10", edge: "border-l-ccr-magenta", chip: "bg-ccr-magenta text-white" },
   { key: "MAN", label: "Hommes", present: "Hommes présents", text: "text-ccr-blue", bar: "bg-ccr-blue", ring: "border-ccr-blue/25", tint: "bg-ccr-blue/10", edge: "border-l-ccr-blue", chip: "bg-ccr-blue text-white" },
-  { key: "CHILD", label: "Enfants", present: "Enfants présents", text: "text-[#b07a12]", bar: "bg-ccr-gold", ring: "border-ccr-gold/40", tint: "bg-ccr-gold/15", edge: "border-l-ccr-gold", chip: "bg-ccr-gold text-ccr-ink" },
+  { key: "CHILD", label: "Enfants", present: "Enfants présents", text: "text-ccr-gold-deep", bar: "bg-ccr-gold", ring: "border-ccr-gold/40", tint: "bg-ccr-gold/15", edge: "border-l-ccr-gold", chip: "bg-ccr-gold text-ccr-ink" },
   { key: "UNKNOWN", label: "À classer", present: "À classer", text: "text-ccr-ink/70", bar: "bg-ccr-ink/40", ring: "border-ccr-ink/15", tint: "bg-ccr-ink/5", edge: "border-l-ccr-ink/30", chip: "bg-ccr-ink text-ccr-cream" },
 ];
 
@@ -131,7 +131,7 @@ export function Checklist({
         <span className="text-sm font-semibold">
           {counts.onSite + counts.online - onlineWithoutName} présent(s)
         </span>
-        <span className={`text-xs ${status === "error" ? "text-red-600" : "text-ccr-ink/50"}`} aria-live="polite">
+        <span className={`text-xs ${status === "error" ? "text-ccr-magenta" : "text-ccr-ink/50"}`} aria-live="polite">
           {!editable
             ? "Consultation seule"
             : pending

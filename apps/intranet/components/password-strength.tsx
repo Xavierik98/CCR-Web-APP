@@ -4,11 +4,11 @@ import { useState } from "react";
 import { PASSWORD_CHECKS, passwordProblem } from "@/lib/password-policy";
 
 const LEVELS = [
-  { label: "Trop faible", bar: "bg-red-500", text: "text-red-600" },
-  { label: "Faible", bar: "bg-orange-500", text: "text-orange-600" },
-  { label: "Moyen", bar: "bg-amber-400", text: "text-amber-600" },
-  { label: "Presque", bar: "bg-lime-500", text: "text-lime-700" },
-  { label: "Solide", bar: "bg-emerald-500", text: "text-emerald-700" },
+  { label: "Trop faible", bar: "bg-ccr-magenta", text: "text-ccr-magenta" },
+  { label: "Faible", bar: "bg-ccr-orange", text: "text-ccr-orange" },
+  { label: "Moyen", bar: "bg-ccr-gold", text: "text-ccr-gold-deep" },
+  { label: "Presque", bar: "bg-ccr-sky", text: "text-ccr-blue" },
+  { label: "Solide", bar: "bg-ccr-blue", text: "text-ccr-blue" },
 ];
 
 // Champ de mot de passe avec jauge de couleur (rouge à vert) et critères
@@ -46,8 +46,8 @@ export function PasswordStrength({ name = "password", className, email }: { name
         {PASSWORD_CHECKS.map((c) => {
           const ok = c.test(value);
           return (
-            <li key={c.label} className={ok ? "text-emerald-700" : "text-ccr-ink/45"}>
-              <span aria-hidden="true" className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${ok ? "bg-emerald-500" : "bg-ccr-ink/20"}`} />
+            <li key={c.label} className={ok ? "text-ccr-blue" : "text-ccr-ink/45"}>
+              <span aria-hidden="true" className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${ok ? "bg-ccr-sky" : "bg-ccr-ink/20"}`} />
               {c.label}
             </li>
           );

@@ -13,7 +13,7 @@ export function WhatsAppPreview({ text, className = "" }: { text: string; classN
       ),
     );
   return (
-    <div className={`rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 text-sm leading-relaxed text-[#111b21] shadow-sm ${className}`}>
+    <div className={`rounded-2xl rounded-tl-sm border border-ccr-gold/25 bg-gradient-to-br from-ccr-gold-light/15 to-ccr-cream p-4 text-sm leading-relaxed text-ccr-ink shadow-sm ${className}`}>
       {text.split("\n").map((line, i) => (
         <p key={i} className={line === "" ? "h-2" : ""}>
           {render(line)}

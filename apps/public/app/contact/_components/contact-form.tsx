@@ -37,7 +37,7 @@ export function ContactForm({ sujets }: { sujets: string[] }) {
       </label>
       <label className="block col-span-full">
         <span className="text-xs font-semibold sm:text-sm">
-          Votre message<span className="ml-0.5 text-red-600">*</span>
+          Votre message<span className="ml-0.5 text-ccr-magenta">*</span>
         </span>
         <textarea name="message" rows={3} required placeholder="Dites-nous comment nous pouvons vous aider ou vous accueillir" className={fieldClass} />
       </label>

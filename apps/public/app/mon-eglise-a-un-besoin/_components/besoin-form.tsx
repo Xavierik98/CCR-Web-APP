@@ -43,7 +43,7 @@ export function BesoinForm({ departements }: { departements: Departement[] }) {
       </label>
       <label className="block col-span-full">
         <span className="text-sm font-semibold">
-          Votre proposition<span className="ml-0.5 text-red-600">*</span>
+          Votre proposition<span className="ml-0.5 text-ccr-magenta">*</span>
         </span>
         <textarea
           name="message"

@@ -6,8 +6,8 @@ export const FOLLOW_UP: Record<FollowUpStatus, { label: string; chip: string; ba
   TO_CONTACT: { label: "À contacter", chip: "bg-ccr-ink/10 text-ccr-ink/70", bar: "bg-ccr-ink/30" },
   CONTACTED: { label: "Contacté", chip: "bg-ccr-blue/15 text-ccr-blue", bar: "bg-ccr-blue/60" },
   MET: { label: "Rencontré", chip: "bg-ccr-blue/25 text-ccr-blue", bar: "bg-ccr-blue" },
-  REGULAR: { label: "Suivi régulier", chip: "bg-ccr-gold/25 text-[#8a5e0b]", bar: "bg-ccr-gold" },
-  INTEGRATED: { label: "Intégré", chip: "bg-emerald-100 text-emerald-800", bar: "bg-emerald-500" },
+  REGULAR: { label: "Suivi régulier", chip: "bg-ccr-gold/25 text-ccr-gold-deep", bar: "bg-ccr-gold" },
+  INTEGRATED: { label: "Intégré", chip: "bg-ccr-sky/15 text-ccr-blue", bar: "bg-ccr-sky" },
   TO_FOLLOW_UP: { label: "À relancer", chip: "bg-ccr-magenta/15 text-ccr-magenta", bar: "bg-ccr-magenta" },
 };
 export const FOLLOW_UP_ORDER = Object.keys(FOLLOW_UP) as FollowUpStatus[];

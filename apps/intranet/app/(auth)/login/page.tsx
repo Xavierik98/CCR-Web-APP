@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { erreur, change } = await searchParams;
   const configured = supabaseEnv() !== null;
   return (
-    <AuthCard title="Espace membres" subtitle="Connexion avec votre mot de passe, puis un code reçu par e-mail.">
+    <AuthCard title="Espace membres" subtitle={process.env.LOGIN_EMAIL_STEP === "off" ? "Connexion avec votre adresse e-mail et votre mot de passe." : "Connexion avec votre mot de passe, puis un code reçu par e-mail."}>
       {!configured ? (
         <AuthNotice tone="magenta">La base de données n&rsquo;est pas encore reliée à ce site.</AuthNotice>
       ) : (

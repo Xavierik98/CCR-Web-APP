@@ -7,11 +7,11 @@ import { RESIDENCY_LABELS } from "@/lib/labels";
 const field = "mt-1.5 w-full rounded-2xl border border-ccr-ink/10 bg-white px-4 py-3 text-base outline-none transition focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30 sm:text-sm";
 
 const statusColors: Record<string, { bg: string; border: string; mainBg: string }> = {
-  VALID: { bg: "bg-emerald-50", border: "border-emerald-200", mainBg: "bg-emerald-50 border-emerald-300" },
-  IN_PROGRESS: { bg: "bg-amber-50", border: "border-amber-200", mainBg: "bg-amber-50 border-amber-300" },
-  EXPIRED: { bg: "bg-red-50", border: "border-red-200", mainBg: "bg-red-50 border-red-300" },
-  DEROGATION: { bg: "bg-orange-50", border: "border-orange-200", mainBg: "bg-orange-50 border-orange-300" },
-  NEVER_HAD: { bg: "bg-slate-50", border: "border-slate-200", mainBg: "bg-slate-50 border-slate-300" },
+  VALID: { bg: "bg-ccr-sky/10", border: "border-ccr-sky/30", mainBg: "bg-ccr-sky/10 border-ccr-sky/45" },
+  IN_PROGRESS: { bg: "bg-ccr-gold/10", border: "border-ccr-gold/30", mainBg: "bg-ccr-gold/10 border-ccr-gold/45" },
+  EXPIRED: { bg: "bg-ccr-magenta/10", border: "border-ccr-magenta/30", mainBg: "bg-ccr-magenta/10 border-ccr-magenta/45" },
+  DEROGATION: { bg: "bg-ccr-orange/10", border: "border-ccr-orange/30", mainBg: "bg-ccr-orange/10 border-ccr-orange/45" },
+  NEVER_HAD: { bg: "bg-ccr-cream", border: "border-ccr-ink/10", mainBg: "bg-ccr-cream border-ccr-ink/20" },
 };
 
 export function ResidencySection() {

@@ -137,7 +137,7 @@ export default async function UtilisateursPage({
                       <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      {l.user ? <span className="font-semibold text-emerald-700">Compte ouvert</span> : <span className="text-ccr-magenta">Pas encore de compte</span>}
+                      {l.user ? <span className="font-semibold text-ccr-blue">Compte ouvert</span> : <span className="text-ccr-magenta">Pas encore de compte</span>}
                     </td>
                     <td className="px-4 py-3">
                       <Button form={formId} type="submit" variant="secondary">{l.user ? "Mettre à jour" : "Ouvrir l'accès"}</Button>

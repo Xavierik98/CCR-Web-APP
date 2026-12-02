@@ -25,6 +25,7 @@ export function PageHeader({
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-black md:text-3xl">{title}</h1>
+          <span aria-hidden="true" className="mt-2 block h-1 w-12 rounded-full bg-ccr-spectrum" />
           {subtitle ? (
             <p className="mt-1 text-sm text-ccr-ink/60">{subtitle}</p>
           ) : null}
@@ -124,12 +125,14 @@ export function ButtonLink({ href, children, variant = "primary" }: { href: stri
   );
 }
 
-export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "gold" | "magenta" | "blue" }) {
+export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "gold" | "magenta" | "blue" | "sky" | "orange" }) {
   const styles = {
     neutral: "bg-ccr-ink/5 text-ccr-ink/70",
-    gold: "bg-ccr-gold/15 text-ccr-ink",
+    gold: "bg-ccr-gold/15 text-ccr-gold-deep",
     magenta: "bg-ccr-magenta/10 text-ccr-magenta",
     blue: "bg-ccr-blue/10 text-ccr-blue",
+    sky: "bg-ccr-sky/15 text-ccr-blue",
+    orange: "bg-ccr-orange/15 text-ccr-orange",
   }[tone];
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles}`}>
@@ -141,8 +144,8 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 export function Notice({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "magenta" }) {
   return (
     <p
-      className={`mb-6 rounded-lg p-3 text-sm ${
-        tone === "gold" ? "bg-ccr-gold/15" : "bg-ccr-magenta/10 text-ccr-magenta"
+      className={`mb-6 rounded-2xl border-l-4 px-4 py-3 text-sm ${
+        tone === "gold" ? "border-ccr-gold bg-ccr-gold/10 text-ccr-ink" : "border-ccr-magenta bg-ccr-magenta/10 text-ccr-magenta"
       }`}
     >
       {children}

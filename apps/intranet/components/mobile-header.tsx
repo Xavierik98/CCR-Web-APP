@@ -27,7 +27,9 @@ export function MobileHeader({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const pending = items.reduce((s, i) => s + (i.count ?? 0), 0);
-  const current = items.find((i) => pathname === i.href || pathname.split("/")[1] === i.href.split("/")[1]);
+  const current =
+    [...items].sort((a, b) => b.href.length - a.href.length).find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)) ??
+    items.find((i) => pathname.split("/")[1] === i.href.split("/")[1]);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -41,7 +43,7 @@ export function MobileHeader({
     // Le conteneur lui-même reste collé en haut : un « sticky » placé sur un
     // enfant ne colle que dans la hauteur de son parent.
     <div className="sticky top-0 z-40 md:hidden print:hidden">
-      <header className="border-b border-ccr-cream/5 bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
+      <header className="relative bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between px-4">
           {/* Logo + section */}
           <Link href="/tableau-de-bord" aria-label="CCR Casablanca, retour au tableau de bord" className="flex min-w-0 items-center gap-3">
@@ -61,17 +63,18 @@ export function MobileHeader({
             aria-label="Menu"
             className="group relative flex items-center gap-2 px-3 py-2 rounded-full active:scale-95 transition-all duration-150 hover:bg-ccr-cream/10"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold/80 text-xs font-bold text-ccr-ink shadow-lg shadow-ccr-gold/20">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-xs font-bold text-ccr-ink shadow-lg shadow-ccr-orange/25">
               {initials}
             </span>
             {pending > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-ccr-magenta to-ccr-magenta/80 text-xs font-black text-white shadow-lg shadow-ccr-magenta/40">
+              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-ccr-pink to-ccr-magenta text-xs font-black text-white shadow-lg shadow-ccr-magenta/40">
                 {pending}
               </span>
             )}
           </button>
           </div>
         </div>
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-ccr-spectrum opacity-90" />
       </header>
 
       {/* Menu fullscreen drawer avec animations fluides */}
@@ -83,7 +86,7 @@ export function MobileHeader({
       >
         {/* Backdrop */}
         <div
-          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-all duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 bg-ccr-ink/70 backdrop-blur-sm transition-all duration-300 ${open ? "opacity-100" : "opacity-0"}`}
           onClick={() => setOpen(false)}
         />
 

@@ -59,7 +59,7 @@ export default async function MembresPage({
   const SYNTHESE: { key: MemberCategory; label: string; text: string; ring: string }[] = [
     { key: "WOMAN", label: "Femmes", text: "text-ccr-magenta", ring: "border-ccr-magenta/25" },
     { key: "MAN", label: "Hommes", text: "text-ccr-blue", ring: "border-ccr-blue/25" },
-    { key: "CHILD", label: "Enfants", text: "text-[#b07a12]", ring: "border-ccr-gold/40" },
+    { key: "CHILD", label: "Enfants", text: "text-ccr-gold-deep", ring: "border-ccr-gold/40" },
   ];
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (p: number) =>

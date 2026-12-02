@@ -35,6 +35,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/accompagnement-social/demandes", label: "Accompagnement social", icon: "heart", module: "social" },
   { href: "/dossiers-sejour", label: "Dossiers de séjour", icon: "inbox", module: "sejour" },
   { href: "/utilisateurs", label: "Accès et rôles", icon: "key", module: "utilisateurs" },
+  { href: "/utilisateurs/connexions", label: "Connexions", icon: "activity", module: "utilisateurs" },
 ];
 
 // Coquille du tableau de bord : le menu ne montre que les rubriques que le
@@ -54,7 +55,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
     seesFollowUp(user),
   ]);
 
-  const items: NavItem[] = NAV.filter((n) => (n.module === "suivi" ? suivi : !n.module || canView(user.role, n.module))).map(
+  const items: NavItem[] = NAV.filter((n) =>
+    n.module === "suivi"
+      ? suivi
+      : n.href === "/utilisateurs/connexions"
+        ? canEdit(user.role, "utilisateurs")
+        : !n.module || canView(user.role, n.module),
+  ).map(
     ({ module, ...n }) => ({
       ...n,
       count:
@@ -90,10 +97,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ccr-gold-light/80">Espace gestion</p>
           </div>
         </Link>
+        {/* Signature : le dégradé des quatre personnages du logo. */}
+        <span aria-hidden="true" className="mx-6 mb-4 block h-[3px] rounded-full bg-ccr-spectrum opacity-90" />
         <SidebarNav items={items} />
         <div className="mt-auto border-t border-ccr-cream/10 p-4">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ccr-cream/10 text-xs font-bold text-ccr-gold-light">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-xs font-bold text-ccr-ink">
               {initials}
             </span>
             <div className="min-w-0 flex-1">

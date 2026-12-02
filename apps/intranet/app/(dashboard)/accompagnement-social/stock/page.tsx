@@ -119,7 +119,7 @@ export default async function StockPage({
                     <Link href={`/cms/${a.id}`} className="text-sm font-semibold text-ccr-blue hover:underline">Modifier</Link>
                     <form action={toggleAppeal}>
                       <input type="hidden" name="id" value={a.id} />
-                      <button type="submit" className={`text-sm font-semibold hover:underline ${a.status === "PUBLISHED" ? "text-ccr-magenta" : "text-emerald-700"}`}>
+                      <button type="submit" className={`text-sm font-semibold hover:underline ${a.status === "PUBLISHED" ? "text-ccr-magenta" : "text-ccr-blue"}`}>
                         {a.status === "PUBLISHED" ? "Retirer du site" : "Republier"}
                       </button>
                     </form>

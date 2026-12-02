@@ -21,6 +21,8 @@ const TONES = {
   blue: "bg-gradient-to-br from-ccr-blue/20 to-ccr-blue/10 text-ccr-blue",
   magenta: "bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 text-ccr-magenta",
   ink: "bg-gradient-to-br from-ccr-ink/5 to-ccr-ink/10 text-ccr-ink/60",
+  sky: "bg-gradient-to-br from-ccr-sky/25 to-ccr-sky/10 text-ccr-blue",
+  orange: "bg-gradient-to-br from-ccr-orange/25 to-ccr-orange/10 text-ccr-orange",
 };
 
 function StatCard({
@@ -207,6 +209,7 @@ export default async function TableauDeBordPage({
         <div>
           <p className="text-sm capitalize text-ccr-ink/50">{today}</p>
           <h1 className="mt-1 font-display text-2xl font-black md:text-4xl">Bonjour {(await getDisplayName(user)).first} !</h1>
+          <span aria-hidden="true" className="mt-2 block h-1 w-14 rounded-full bg-ccr-spectrum" />
           <p className="mt-1 text-sm text-ccr-ink/60">Votre tableau de bord : la vie de l&rsquo;église en un coup d&rsquo;œil, calculée en direct.</p>
         </div>
         {canEdit(user.role, "actualites") ? (
@@ -438,14 +441,14 @@ export default async function TableauDeBordPage({
         {promesses ? (
           <StatCard
             icon="coins"
-            tone="ink"
+            tone="orange"
             label="Collecte : reçu"
             value={money(Number(promesses._sum.amountPaid ?? 0))}
             hint={`sur ${money(Number(promesses._sum.amountPromised ?? 0))} promis, ${promesses._count} engagements`}
             href="/collecte"
           />
         ) : (
-          <StatCard icon="layers" tone="ink" label="Départements" value={departements.length} href={see.departements ? "/departements" : undefined} />
+          <StatCard icon="layers" tone="sky" label="Départements" value={departements.length} href={see.departements ? "/departements" : undefined} />
         )}
       </div>
       ) : null}

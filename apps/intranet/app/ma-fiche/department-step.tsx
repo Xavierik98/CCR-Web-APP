@@ -36,17 +36,18 @@ export function DepartmentStep({ departments, field }: { departments: { id: stri
             ))}
           </div>
         </fieldset>
-      ) : (
+      ) : dept ? (
+        // Le rôle n'existe que dans un département : sans département, pas de rôle.
         <label className="block">
-          <span className={`text-sm font-semibold ${dept ? "text-ccr-ink" : "text-ccr-ink/40"}`}>Mon rôle dans ce département</span>
-          <select key={choice} name="departmentRole" disabled={!dept} className={`${field} disabled:cursor-not-allowed disabled:opacity-50`} defaultValue="">
-            <option value="">{dept ? "Choisir…" : "Choisissez d'abord un département"}</option>
+          <span className="text-sm font-semibold text-ccr-ink">Mon rôle dans ce département</span>
+          <select key={choice} name="departmentRole" className={field} defaultValue="">
+            <option value="">Choisir…</option>
             {roles.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
           </select>
         </label>
-      )}
+      ) : null}
     </>
   );
 }

@@ -18,9 +18,11 @@ function joinLink(nom: string) {
 const COULEURS: Record<Departement["couleur"], { panel: string; blob: string; icon: string; chip: string; link: string; bar: string }> = {
   gold: { panel: "bg-gradient-to-br from-[#fff4dc] to-[#fde7b8]", blob: "bg-ccr-gold/35", icon: "text-[#9a6a0c]", chip: "bg-ccr-gold/15 text-[#9a6a0c]", link: "text-[#9a6a0c]", bar: "bg-ccr-gold" },
   blue: { panel: "bg-gradient-to-br from-[#e6effb] to-[#cfe0f6]", blob: "bg-ccr-blue/25", icon: "text-ccr-blue", chip: "bg-ccr-blue/10 text-ccr-blue", link: "text-ccr-blue", bar: "bg-ccr-blue" },
-  green: { panel: "bg-gradient-to-br from-[#e5f5ec] to-[#c9ead6]", blob: "bg-emerald-500/25", icon: "text-emerald-700", chip: "bg-emerald-500/10 text-emerald-700", link: "text-emerald-700", bar: "bg-emerald-500" },
+  // Ciel (le personnage bleu clair du logo).
+  green: { panel: "bg-gradient-to-br from-[#e4f4fc] to-[#c6e7f8]", blob: "bg-ccr-sky/30", icon: "text-ccr-blue", chip: "bg-ccr-sky/15 text-ccr-blue", link: "text-ccr-blue", bar: "bg-ccr-sky" },
   magenta: { panel: "bg-gradient-to-br from-[#fce7f0] to-[#f8cfe0]", blob: "bg-ccr-magenta/25", icon: "text-ccr-magenta", chip: "bg-ccr-magenta/10 text-ccr-magenta", link: "text-ccr-magenta", bar: "bg-ccr-magenta" },
-  violet: { panel: "bg-gradient-to-br from-[#efe9fb] to-[#ddd1f5]", blob: "bg-violet-500/25", icon: "text-violet-700", chip: "bg-violet-500/10 text-violet-700", link: "text-violet-700", bar: "bg-violet-500" },
+  // Orange (le bras du personnage jaune du logo).
+  violet: { panel: "bg-gradient-to-br from-[#fdeedd] to-[#fbd9b4]", blob: "bg-ccr-orange/30", icon: "text-[#b85f12]", chip: "bg-ccr-orange/15 text-[#b85f12]", link: "text-[#b85f12]", bar: "bg-ccr-orange" },
 };
 
 export function DepartementsBrowser({

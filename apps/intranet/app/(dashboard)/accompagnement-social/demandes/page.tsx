@@ -124,7 +124,7 @@ export default async function DemandesPage({
                       <Link href={`/accompagnement-social/demandes/${r.id}`} className="rounded-full bg-ccr-gold px-5 py-2 text-sm font-semibold text-ccr-ink hover:bg-ccr-gold-light">
                         Effectuer le soutien
                       </Link>
-                      <a href={waLink(r.phone, `Bonjour ${r.firstName}, nous avons bien reçu votre demande de soutien. L'équipe sociale de CCR Famille.`)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-emerald-700 hover:underline">
+                      <a href={waLink(r.phone, `Bonjour ${r.firstName}, nous avons bien reçu votre demande de soutien. L'équipe sociale de CCR Famille.`)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-ccr-blue hover:underline">
                         Écrire sur WhatsApp
                       </a>
                     </div>

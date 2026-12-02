@@ -52,7 +52,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                 {m.phone} <span className="text-ccr-ink/40">/</span> {m.email}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-ccr-ink/10 pt-3 text-sm font-semibold">
-                <a href={waLink(m.phone, `Bonjour ${m.firstName}, merci pour votre message sur le site de CCR Famille.`)} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline">
+                <a href={waLink(m.phone, `Bonjour ${m.firstName}, merci pour votre message sur le site de CCR Famille.`)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
                   Répondre sur WhatsApp
                 </a>
                 {m.email ? (

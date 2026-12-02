@@ -11,11 +11,16 @@ export const authButton =
 // Cadre commun des pages de connexion.
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-ccr-ink px-6 py-12">
+    <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-ccr-ink px-6 py-12">
+      {/* Halo aux couleurs des quatre personnages du logo. */}
+      <span aria-hidden="true" className="absolute -left-24 top-1/4 -z-10 h-72 w-72 rounded-full bg-ccr-sky/25 blur-3xl" />
+      <span aria-hidden="true" className="absolute -right-20 top-10 -z-10 h-80 w-80 rounded-full bg-ccr-magenta/20 blur-3xl" />
+      <span aria-hidden="true" className="absolute bottom-0 left-1/3 -z-10 h-72 w-96 rounded-full bg-ccr-gold/20 blur-3xl" />
       <a href={PUBLIC_SITE_URL} className="absolute left-6 top-6 inline-flex items-center gap-2 text-sm font-semibold text-ccr-cream/70 transition-colors hover:text-ccr-cream">
         <span aria-hidden="true">&larr;</span> Retour au site
       </a>
-      <div className="w-full max-w-sm rounded-2xl bg-ccr-cream p-8 shadow-2xl">
+      <div className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-ccr-cream p-8 shadow-2xl">
+        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-ccr-spectrum" />
         <div className="flex flex-col items-center text-center">
           <Image src="/logo-ccr-famille.png" alt="CCR Famille" width={72} height={128} className="h-16 w-auto object-contain" priority />
           <h1 className="mt-4 font-display text-2xl font-black text-ccr-ink">{title}</h1>

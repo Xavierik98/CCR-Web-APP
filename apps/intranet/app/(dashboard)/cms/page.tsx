@@ -68,7 +68,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
                   </Link>
                   <form action={toggleNews}>
                     <input type="hidden" name="id" value={n.id} />
-                    <button type="submit" className={`text-xs font-semibold hover:underline ${n.status === "PUBLISHED" ? "text-ccr-ink/70" : "text-emerald-700"}`}>
+                    <button type="submit" className={`text-xs font-semibold hover:underline ${n.status === "PUBLISHED" ? "text-ccr-ink/70" : "text-ccr-blue"}`}>
                       {n.status === "PUBLISHED" ? "Retirer du site" : "Publier"}
                     </button>
                   </form>
