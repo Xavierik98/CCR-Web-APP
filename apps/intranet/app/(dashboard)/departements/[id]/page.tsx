@@ -6,6 +6,8 @@ import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
 import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents } from "@/lib/department-programme";
 import { DEPARTMENT_ROLES } from "@/lib/members";
+import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceDays } from "@/lib/service-leads";
+import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
 import {
   addDepartmentEvent,
@@ -14,6 +16,8 @@ import {
   deleteDepartmentEvent,
   removeDepartmentMember,
   saveDepartment,
+  saveGroupUrl,
+  setServiceLead,
   updateMembershipRole,
 } from "../actions";
 
@@ -46,6 +50,13 @@ export default async function DepartementPage({
   if (!dept) notFound();
   const manage = await canManageDepartment(user, dept.id);
   const { events, available } = await loadDepartmentEvents(dept.id);
+  // Leads des cultes : départements dont l'équipe compte des chantres ou leads.
+  const hasLeads = /louange|glad/i.test(dept.name) || dept.memberships.some((m) => m.role === "Chantre" || m.role === "Lead");
+  const serviceDays = hasLeads ? upcomingServiceDays(6) : [];
+  const [{ byDay: leads, available: leadsAvailable }, groupUrl] = await Promise.all([
+    loadLeads(dept.id, serviceDays.map((s) => s.day)),
+    loadGroupUrl(dept.id),
+  ]);
   const roleOptions = (current: string | null) =>
     [...new Set([...DEPARTMENT_ROLES, ...(current ? [current] : [])])].map((r) => [r, r] as [string, string]);
   // Les enfants (Écodim) sont listés à part de l'équipe qui les encadre.
@@ -61,11 +72,81 @@ export default async function DepartementPage({
         back={{ href: "/departements", label: "Départements et groupes" }}
       />
       {enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
+      {erreur === "groupe" ? <Notice tone="magenta">Le lien doit être un lien d&rsquo;invitation WhatsApp (https://chat.whatsapp.com/…).</Notice> : null}
       {erreur === "programme" ? <Notice tone="magenta">Événement incomplet : intitulé, jour et heure de début sont obligatoires.</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+        <div className="min-w-0 space-y-6">
+        {hasLeads ? (
+          <Card>
+            <div id="leads" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
+              <h2 className="font-display text-lg font-bold">Leads des prochains cultes</h2>
+              <p className="text-xs text-ccr-ink/55">{manage ? "Choisissez qui dirige les chants." : "Désignés par le responsable."}</p>
+            </div>
+            {!leadsAvailable ? (
+              <p className="mt-2 text-sm text-ccr-ink/55">Disponible une fois la base mise à jour (script des leads).</p>
+            ) : (
+              <>
+                <ul className="mt-3 divide-y divide-ccr-ink/5">
+                  {serviceDays.map((sd) => {
+                    const lead = leads.get(sd.day);
+                    return (
+                      <li key={sd.day} className="flex flex-wrap items-center gap-3 py-2.5">
+                        <span className="w-44 shrink-0">
+                          <span className="block text-sm font-semibold first-letter:uppercase">{sd.date}</span>
+                          <span className="block text-xs text-ccr-ink/55">{sd.culte}, {sd.time.replace(":", "h")}</span>
+                        </span>
+                        {manage ? (
+                          <form action={setServiceLead} className="flex min-w-0 flex-1 gap-2">
+                            <input type="hidden" name="departmentId" value={dept.id} />
+                            <input type="hidden" name="day" value={sd.day} />
+                            <Select
+                              name="memberId"
+                              defaultValue={lead?.id ?? ""}
+                              empty="À désigner"
+                              options={equipe.map((ms) => [ms.memberId, `${fullName(ms.member)}${ms.role ? ` (${ms.role})` : ""}`])}
+                              className="mt-0 min-w-0"
+                            />
+                            <Button type="submit" variant="secondary">OK</Button>
+                          </form>
+                        ) : (
+                          <span className={`flex-1 text-sm ${lead ? "font-semibold" : "text-ccr-ink/45"}`}>{lead ? fullName(lead) : "À désigner"}</span>
+                        )}
+                        {lead?.phone ? (
+                          <a
+                            href={waLink(lead.phone, leadMessage(lead.firstName, sd))}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-semibold text-ccr-magenta hover:underline"
+                          >
+                            Prévenir
+                          </a>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-4 flex flex-wrap gap-3 border-t border-ccr-ink/10 pt-4">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(planningMessage(dept.name, serviceDays.map((sd) => ({ s: sd, name: leads.get(sd.day) ? fullName(leads.get(sd.day)!) : null }))))}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream hover:bg-ccr-magenta"
+                  >
+                    Partager le planning sur WhatsApp
+                  </a>
+                  {groupUrl ? (
+                    <a href={groupUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-ccr-ink/15 px-4 py-2 text-sm font-semibold hover:border-ccr-ink">
+                      Ouvrir le groupe
+                    </a>
+                  ) : null}
+                </div>
+              </>
+            )}
+          </Card>
+        ) : null}
         <Card>
-          <h2 className="font-display text-lg font-bold">Équipe et fonctions</h2>
+          <h2 className="font-display text-lg font-bold">Équipe et rôles</h2>
           <ul className="mt-4 divide-y divide-ccr-ink/5">
             {[...equipe].sort((a, b) => Number(!!b.role?.toLowerCase().startsWith("responsable")) - Number(!!a.role?.toLowerCase().startsWith("responsable"))).map((ms) => (
               <li key={ms.id} className="flex flex-wrap items-center gap-3 py-2">
@@ -131,8 +212,23 @@ export default async function DepartementPage({
             </form>
           ) : null}
         </Card>
+        </div>
 
         <div className="space-y-6">
+          {leadsAvailable && (manage || groupUrl) ? (
+            <Card>
+              <h2 className="font-display text-lg font-bold">Groupe WhatsApp</h2>
+              {manage ? (
+                <form action={saveGroupUrl} className="mt-3 space-y-2">
+                  <input type="hidden" name="departmentId" value={dept.id} />
+                  <Input name="whatsappGroupUrl" type="url" defaultValue={groupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0" />
+                  <Button type="submit" variant="secondary">Enregistrer le lien</Button>
+                </form>
+              ) : (
+                <a href={groupUrl!} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm font-semibold text-ccr-magenta hover:underline">Rejoindre le groupe</a>
+              )}
+            </Card>
+          ) : null}
           <Card>
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-display text-lg font-bold">Programme</h2>

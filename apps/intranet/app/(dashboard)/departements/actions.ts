@@ -143,3 +143,39 @@ export async function deleteDepartmentEvent(formData: FormData) {
   revalidatePath(`/departements/${event.departmentId}`);
   redirect(`/departements/${event.departmentId}?enregistre=1`);
 }
+
+// Lead d'un culte : choisi par le responsable parmi l'équipe du département.
+export async function setServiceLead(formData: FormData) {
+  const departmentId = String(formData.get("departmentId"));
+  await requireManager(departmentId);
+  const day = String(formData.get("day") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) redirect(`/departements/${departmentId}`);
+  const memberId = text(formData, "memberId");
+  if (!memberId) {
+    await prisma.serviceLead.deleteMany({ where: { departmentId, day } });
+  } else {
+    const inTeam = await prisma.departmentMembership.findUnique({ where: { memberId_departmentId: { memberId, departmentId } } });
+    if (!inTeam) redirect(`/departements/${departmentId}`);
+    await prisma.serviceLead.upsert({
+      where: { departmentId_day: { departmentId, day } },
+      create: { departmentId, day, memberId },
+      update: { memberId },
+    });
+  }
+  revalidatePath(`/departements/${departmentId}`);
+  redirect(`/departements/${departmentId}?enregistre=1#leads`);
+}
+
+export async function saveGroupUrl(formData: FormData) {
+  const departmentId = String(formData.get("departmentId"));
+  await requireManager(departmentId);
+  const url = text(formData, "whatsappGroupUrl")?.replace(/%0A$/i, "").trim() ?? null;
+  if (url && !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+$/.test(url)) redirect(`/departements/${departmentId}?erreur=groupe`);
+  await prisma.departmentSetting.upsert({
+    where: { departmentId },
+    create: { departmentId, whatsappGroupUrl: url },
+    update: { whatsappGroupUrl: url },
+  });
+  revalidatePath(`/departements/${departmentId}`);
+  redirect(`/departements/${departmentId}?enregistre=1`);
+}
