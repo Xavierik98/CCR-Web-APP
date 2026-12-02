@@ -95,37 +95,40 @@ export default async function DepartementPage({
                   {serviceDays.map((sd) => {
                     const lead = leads.get(sd.day);
                     return (
-                      <li key={sd.day} className="flex flex-wrap items-center gap-3 py-2.5">
-                        <span className="w-44 shrink-0">
+                      <li key={sd.day} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]">
+                        <span className="min-w-0">
                           <span className="block text-sm font-semibold first-letter:uppercase">{sd.date}</span>
                           <span className="block text-xs text-ccr-ink/55">{sd.culte}, {sd.time.replace(":", "h")}</span>
                         </span>
+                        {lead?.phone ? (
+                          <a
+                            href={waLink(lead.phone, leadMessage(lead.firstName, sd))}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="justify-self-end rounded-full bg-ccr-magenta/10 px-3 py-1.5 text-xs font-semibold text-ccr-magenta hover:bg-ccr-magenta/15 sm:order-last"
+                          >
+                            Prévenir
+                          </a>
+                        ) : (
+                          <span className="sm:order-last" />
+                        )}
                         {manage ? (
-                          <form action={setServiceLead} className="flex min-w-0 flex-1 gap-2">
+                          <form action={setServiceLead} className="col-span-2 flex min-w-0 gap-2 sm:col-span-1">
                             <input type="hidden" name="departmentId" value={dept.id} />
                             <input type="hidden" name="day" value={sd.day} />
                             <Select
                               name="memberId"
                               defaultValue={lead?.id ?? ""}
                               empty="À désigner"
+                              aria-label={`Lead du ${sd.date}`}
                               options={equipe.map((ms) => [ms.memberId, `${fullName(ms.member)}${ms.role ? ` (${ms.role})` : ""}`])}
-                              className="mt-0 min-w-0"
+                              className="mt-0 min-w-0 flex-1 truncate"
                             />
-                            <Button type="submit" variant="secondary">OK</Button>
+                            <Button type="submit" variant="secondary" className="shrink-0 px-4">OK</Button>
                           </form>
                         ) : (
-                          <span className={`flex-1 text-sm ${lead ? "font-semibold" : "text-ccr-ink/45"}`}>{lead ? fullName(lead) : "À désigner"}</span>
+                          <span className={`col-span-2 text-sm sm:col-span-1 ${lead ? "font-semibold" : "text-ccr-ink/45"}`}>{lead ? fullName(lead) : "À désigner"}</span>
                         )}
-                        {lead?.phone ? (
-                          <a
-                            href={waLink(lead.phone, leadMessage(lead.firstName, sd))}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs font-semibold text-ccr-magenta hover:underline"
-                          >
-                            Prévenir
-                          </a>
-                        ) : null}
                       </li>
                     );
                   })}

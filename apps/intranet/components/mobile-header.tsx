@@ -72,8 +72,8 @@ export function MobileHeader({
 
       {/* Menu fullscreen drawer avec animations fluides */}
       <div
-        className={`fixed inset-0 z-50 flex flex-col transition-all duration-300 ease-out ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`fixed inset-0 z-50 flex flex-col overflow-hidden transition-all duration-300 ease-out ${
+          open ? "visible opacity-100" : "pointer-events-none invisible opacity-0"
         }`}
         aria-hidden={!open}
       >
