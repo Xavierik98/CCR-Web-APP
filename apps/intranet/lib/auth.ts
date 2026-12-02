@@ -38,10 +38,11 @@ export type Module =
   | "taches"
   | "messages"
   | "besoins"
+  | "suivi"
   | "utilisateurs";
 
 type Level = "view" | "edit";
-const ALL: Module[] = ["membres", "presences", "departements", "collecte", "social", "sejour", "actualites", "fiches", "taches", "messages", "besoins", "utilisateurs"];
+const ALL: Module[] = ["membres", "presences", "departements", "collecte", "social", "sejour", "actualites", "fiches", "taches", "messages", "besoins", "suivi", "utilisateurs"];
 
 function grant(edit: Module[], view: Module[] = []): Partial<Record<Module, Level>> {
   const out: Partial<Record<Module, Level>> = {};
@@ -61,8 +62,11 @@ const MATRIX: Record<Role, Partial<Record<Module, Level>>> = {
   PASTOR: grant(ALL.filter((m) => m !== "utilisateurs")),
   // États de besoin : « edit » = valider ou refuser (pasteur, trésorerie,
   // super administrateur) ; « view » = voir et rédiger ceux de ses départements.
-  ADMIN: grant(["membres", "presences", "departements", "actualites", "fiches", "taches", "messages"], ["besoins"]),
-  SECRETARY: grant(["membres", "presences", "departements", "actualites", "fiches", "taches", "messages"], ["besoins"]),
+  // Suivi pastoral : le pasteur (et l'assistant pasteur, même rôle) le
+  // supervise ; l'administration le consulte ; chaque responsable de groupe
+  // de suivi le voit et met à jour son groupe (calculé, voir lib/follow-up).
+  ADMIN: grant(["membres", "presences", "departements", "actualites", "fiches", "taches", "messages"], ["besoins", "suivi"]),
+  SECRETARY: grant(["membres", "presences", "departements", "actualites", "fiches", "taches", "messages"], ["besoins", "suivi"]),
   TREASURER: grant(["collecte", "besoins"], ["membres"]),
   COMMUNICATION: grant(["presences"], ["besoins"]),
   ATTENDANCE_MANAGER: grant(["presences"], ["besoins"]),
@@ -107,29 +111,33 @@ export const ROLE_LABELS: Record<Role, string> = {
   SUPER_ADMIN: "Super administrateur",
   PASTOR: "Pasteur",
   TREASURER: "Trésorier",
-  COMMUNICATION: "Communication (présences)",
+  COMMUNICATION: "Présences (communication)",
   ADMIN: "Administrateur",
   SECRETARY: "Secrétariat",
-  DEPARTMENT_LEADER: "Responsable de département",
-  GROUP_LEADER: "Responsable de groupe",
+  DEPARTMENT_LEADER: "Responsable",
+  GROUP_LEADER: "Responsable",
   SOCIAL_SUPPORT: "Accompagnement social",
   YOUTH_LEADER: "Responsable de la jeunesse",
-  ATTENDANCE_MANAGER: "Gestion des présences",
+  ATTENDANCE_MANAGER: "Présences (communication)",
   READ_ONLY: "Lecture seule",
 };
 
+// Rôles proposés à l'attribution (les anciens rôles fusionnés n'y sont plus).
+export const ASSIGNABLE_ROLES = (Object.keys(ROLE_LABELS) as Role[]).filter((r) => r !== "GROUP_LEADER" && r !== "ATTENDANCE_MANAGER");
+export const ASSIGNABLE_ROLE_LABELS = Object.fromEntries(ASSIGNABLE_ROLES.map((r) => [r, ROLE_LABELS[r]])) as Record<string, string>;
+
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   SUPER_ADMIN: "Tout, y compris l'attribution des rôles.",
-  PASTOR: "Voit et modifie tout, sauf les accès.",
+  PASTOR: "Voit et modifie tout, sauf les accès ; supervise le suivi (à donner aussi à l'assistant pasteur).",
   TREASURER: "Collecte et engagements ; consulte les membres.",
   COMMUNICATION: "Valide les présences et absences, rien d'autre.",
-  ADMIN: "Membres, présences, départements, actualités, fiches, tâches, messages du site.",
-  SECRETARY: "Membres, présences, départements, actualités, fiches, tâches, messages du site.",
-  DEPARTMENT_LEADER: "Son département uniquement (équipe, programme, états de besoin).",
-  GROUP_LEADER: "Son département uniquement (équipe, programme, états de besoin).",
+  ADMIN: "Membres, présences, départements, actualités, fiches, tâches, messages du site ; consulte le suivi.",
+  SECRETARY: "Membres, présences, départements, actualités, fiches, tâches, messages du site ; consulte le suivi.",
+  DEPARTMENT_LEADER: "Ce qu'il dirige : son département (équipe, programme, états de besoin) et, s'il en a un, son groupe de suivi.",
+  GROUP_LEADER: "Ancien rôle, remplacé par « Responsable ».",
   SOCIAL_SUPPORT: "Stock de dons, demandes de soutien, appels aux dons et actualités, dossiers de séjour ; consulte les membres.",
   YOUTH_LEADER: "Dossiers de séjour (procédures, documents manquants, expirations) ; consulte membres, présences et départements.",
-  ATTENDANCE_MANAGER: "Valide les présences et absences, rien d'autre.",
+  ATTENDANCE_MANAGER: "Ancien rôle, remplacé par « Présences (communication) ».",
   READ_ONLY: "Consultation seule.",
 };
 

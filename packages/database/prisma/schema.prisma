@@ -49,6 +49,15 @@ enum ResidencyStatus {
   NEVER_HAD
 }
 
+enum FollowUpStatus {
+  TO_CONTACT
+  CONTACTED
+  MET
+  REGULAR
+  INTEGRATED
+  TO_FOLLOW_UP
+}
+
 enum Role {
   SUPER_ADMIN
   PASTOR
@@ -142,6 +151,12 @@ model Member {
   stockMovements     StockMovement[]
   supportRequests    SupportRequest[]
   serviceLeads       ServiceLead[]
+  // Suivi pastoral : niveau d'avancement mis à jour par le responsable du
+  // groupe de suivi.
+  followUpStatus     FollowUpStatus?
+  followUpNote       String?
+  followUpAt         DateTime?
+  followUpBy         String?
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
 }

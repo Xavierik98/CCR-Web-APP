@@ -1,0 +1,28 @@
+"use server";
+
+import { prisma, type FollowUpStatus } from "@ccr/database";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { FOLLOW_UP, ledGroupId, supervisesFollowUp } from "@/lib/follow-up";
+
+// Niveau d'avancement d'une personne suivie : par le responsable de son
+// groupe, ou par la supervision (pasteur, super administrateur).
+export async function setFollowUp(formData: FormData) {
+  const user = await requireUser();
+  const memberId = String(formData.get("memberId") ?? "");
+  const status = String(formData.get("status") ?? "") as FollowUpStatus;
+  const note = String(formData.get("note") ?? "").trim().slice(0, 500) || null;
+  if (!(status in FOLLOW_UP)) redirect("/suivi?erreur=niveau");
+  const member = await prisma.member.findUnique({ where: { id: memberId }, select: { groupId: true } });
+  if (!member?.groupId) redirect("/suivi");
+  const mine = await ledGroupId(user);
+  if (!supervisesFollowUp(user) && mine !== member!.groupId) redirect("/suivi?erreur=droit");
+  await prisma.member.update({
+    where: { id: memberId },
+    data: { followUpStatus: status, followUpNote: note, followUpAt: new Date(), followUpBy: user.email },
+  });
+  revalidatePath("/suivi");
+  revalidatePath("/tableau-de-bord");
+  redirect(`/suivi?enregistre=1#groupe-${member!.groupId}`);
+}

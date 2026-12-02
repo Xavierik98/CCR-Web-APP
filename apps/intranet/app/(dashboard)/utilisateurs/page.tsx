@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { ShareLink } from "@/components/share-link";
 import { PASSWORD_LINK_COOKIE } from "@/lib/login-step";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
-import { ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
+import { ASSIGNABLE_ROLES, ASSIGNABLE_ROLE_LABELS, ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
 import { deleteUser, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryPassword } from "./actions";
 
@@ -12,7 +12,7 @@ import { deleteUser, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryP
 function suggestedRole(functions: string[], deptRoles: string[], title: string | null): Role {
   const all = [...functions, ...deptRoles].join(" ").toLowerCase();
   if (all.includes("pasteur") || title === "Pasteur" || title === "Apôtre") return "PASTOR";
-  if (all.includes("trésorerie") || all.includes("tresorerie")) return "TREASURER";
+  if (all.includes("trésorerie") || all.includes("tresorerie") || all.includes("finance")) return "TREASURER";
   if (all.includes("jeunesse")) return "YOUTH_LEADER";
   if (all.includes("social")) return "SOCIAL_SUPPORT";
   return "DEPARTMENT_LEADER";
@@ -134,7 +134,7 @@ export default async function UtilisateursPage({
                       <Input form={formId} name="phone" type="tel" defaultValue={l.phone ?? ""} placeholder="+212 6XX XX XX XX" className="mt-0 min-w-[150px]" required />
                     </td>
                     <td className="px-4 py-3">
-                      <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ROLE_LABELS} className="mt-0" />
+                      <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                     </td>
                     <td className="px-4 py-3 text-xs">
                       {l.user ? <span className="font-semibold text-emerald-700">Compte ouvert</span> : <span className="text-ccr-magenta">Pas encore de compte</span>}
@@ -161,7 +161,7 @@ export default async function UtilisateursPage({
               <td className="px-4 py-3">
                 <form action={saveUser} className="flex gap-2">
                   <input type="hidden" name="email" value={u.email} />
-                  <Select name="role" defaultValue={u.role} options={ROLE_LABELS} className="mt-0" />
+                  <Select name="role" defaultValue={u.role} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                   <Button type="submit" variant="secondary">OK</Button>
                 </form>
               </td>
@@ -206,7 +206,7 @@ export default async function UtilisateursPage({
             </p>
             <form action={saveUser} className="mt-4 space-y-4">
               <Select name="memberId" empty="Choisir un membre…" options={candidates.map((m) => [m.id, fullName(m)])} required />
-              <Select name="role" defaultValue="READ_ONLY" options={ROLE_LABELS} />
+              <Select name="role" defaultValue="READ_ONLY" options={ASSIGNABLE_ROLE_LABELS} />
               <Button type="submit">Attribuer</Button>
             </form>
           </Card>
@@ -218,7 +218,7 @@ export default async function UtilisateursPage({
                 <Input name="email" type="email" required />
               </Field>
               <Field label="Rôle">
-                <Select name="role" defaultValue="READ_ONLY" options={ROLE_LABELS} />
+                <Select name="role" defaultValue="READ_ONLY" options={ASSIGNABLE_ROLE_LABELS} />
               </Field>
               <Button type="submit">Ajouter</Button>
             </form>
@@ -227,7 +227,7 @@ export default async function UtilisateursPage({
           <Card>
             <h2 className="font-display text-lg font-bold">Ce que permet chaque rôle</h2>
             <dl className="mt-3 space-y-2 text-sm">
-              {(Object.keys(ROLE_LABELS) as Role[]).map((r) => (
+              {ASSIGNABLE_ROLES.map((r) => (
                 <div key={r}>
                   <dt className="font-semibold">{ROLE_LABELS[r]}</dt>
                   <dd className="text-ccr-ink/60">{ROLE_DESCRIPTIONS[r]}</dd>

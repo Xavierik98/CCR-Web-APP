@@ -137,7 +137,10 @@ export default async function DepartementsPage() {
 
         {all ? (
         <section>
-          <h2 className="mb-3 font-display text-xl font-bold">Groupes de suivi</h2>
+          <div className="mb-3 flex items-baseline justify-between gap-2">
+            <h2 className="font-display text-xl font-bold">Groupes de suivi</h2>
+            <Link href="/suivi" className="text-sm font-semibold text-ccr-magenta hover:underline">Avancement du suivi</Link>
+          </div>
           <ul className="overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white">
             {groups.map((g, i) => (
               <li key={g.id} className={i ? "border-t border-ccr-ink/5" : ""}>

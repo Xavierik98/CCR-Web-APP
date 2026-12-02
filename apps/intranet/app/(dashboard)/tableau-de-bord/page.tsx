@@ -14,6 +14,7 @@ import { pledgesToRemind } from "@/lib/pledges";
 import { lowStockItems } from "@/lib/appeal";
 import { NEED_STATUS, departmentsFor, mad as madNeed } from "@/lib/needs";
 import { qty } from "@/lib/stock";
+import { FOLLOW_UP, FOLLOW_UP_ORDER, seesFollowUp } from "@/lib/follow-up";
 
 const TONES = {
   gold: "bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 text-ccr-gold",
@@ -90,7 +91,8 @@ export default async function TableauDeBordPage({
     fiches: canView(user.role, "fiches"),
   };
 
-  const [actifs, parCategorie, cultes, departements, fichesEnAttente, promesses, contenus] = await Promise.all([
+  const suiviVisible = await seesFollowUp(user);
+  const [actifs, parCategorie, cultes, departements, fichesEnAttente, promesses, contenus, suivi] = await Promise.all([
     prisma.member.count({ where: { membershipStatus: "ACTIVE" } }),
     prisma.member.groupBy({ by: ["category"], where: { membershipStatus: "ACTIVE" }, _count: true }),
     prisma.serviceEvent.findMany({ where: { startAt: { lte: new Date() } }, orderBy: { startAt: "desc" }, take: 8 }),
@@ -109,7 +111,12 @@ export default async function TableauDeBordPage({
     see.actualites
       ? prisma.content.findMany({ orderBy: { updatedAt: "desc" }, take: 3, select: { id: true, title: true, status: true, updatedAt: true } })
       : [],
+    suiviVisible
+      ? prisma.member.groupBy({ by: ["followUpStatus"], where: { membershipStatus: "ACTIVE", groupId: { not: null } }, _count: true })
+      : [],
   ]);
+  const suiviTotal = suivi.reduce((n, r) => n + r._count, 0);
+  const suiviDe = (s: string | null) => suivi.find((r) => r.followUpStatus === s)?._count ?? 0;
   // Pasteur (et super administrateur) : le rapport du dernier culte.
   const dernierCulte =
     user.role === "PASTOR" || user.role === "SUPER_ADMIN"
@@ -366,6 +373,28 @@ export default async function TableauDeBordPage({
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {suiviVisible && suiviTotal ? (
+        <Link href="/suivi" className="mb-6 block rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 transition-colors hover:border-ccr-gold/40">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-display text-lg font-bold">Suivi des personnes</h2>
+            <span className="text-sm text-ccr-ink/55">{suiviTotal} personne(s) suivie(s)</span>
+          </div>
+          <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-ccr-ink/5" aria-hidden="true">
+            {FOLLOW_UP_ORDER.map((s) =>
+              suiviDe(s) ? <span key={s} className={FOLLOW_UP[s].bar} style={{ width: `${(100 * suiviDe(s)) / suiviTotal}%` }} /> : null,
+            )}
+          </div>
+          <ul className="mt-3 flex flex-wrap gap-2 text-xs">
+            {FOLLOW_UP_ORDER.map((s) => (
+              <li key={s} className={`rounded-full px-2.5 py-1 font-semibold ${FOLLOW_UP[s].chip}`}>
+                {FOLLOW_UP[s].label} : {suiviDe(s)}
+              </li>
+            ))}
+            <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/50">Sans niveau : {suiviDe(null)}</li>
+          </ul>
+        </Link>
       ) : null}
 
       {chiffresEglise ? (
