@@ -10,7 +10,7 @@ export default async function OubliePage({ searchParams }: { searchParams: Promi
         <AuthNotice>Si cette adresse a accès à l&rsquo;intranet, un lien vient de lui être envoyé. Ouvrez-le dans ce même navigateur.</AuthNotice>
       ) : (
         <>
-          {sp.erreur === "trop" ? <AuthNotice tone="magenta">Trop d&rsquo;e-mails envoyés en peu de temps. Patientez quelques minutes.</AuthNotice> : null}
+          {sp.erreur === "trop" ? <AuthNotice tone="magenta">L&rsquo;envoi d&rsquo;e-mails est momentanément limité. Patientez une heure, ou demandez au super administrateur de vous envoyer directement un lien par WhatsApp (sans e-mail).</AuthNotice> : null}
           {sp.erreur === "lien" ? <AuthNotice tone="magenta">Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.</AuthNotice> : null}
           {sp.erreur === "email" ? <AuthNotice tone="magenta">Indiquez votre adresse e-mail.</AuthNotice> : null}
           <form action={forgotPassword} className="flex flex-col gap-4">
