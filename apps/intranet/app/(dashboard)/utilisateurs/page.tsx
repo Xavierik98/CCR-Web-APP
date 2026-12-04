@@ -7,8 +7,29 @@ import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Tab
 import { ASSIGNABLE_ROLES, ASSIGNABLE_ROLE_LABELS, ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
 import { deleteUser, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryPassword } from "./actions";
+import { authAccounts, type AuthInfo } from "@/lib/auth-accounts";
 
 // Rôle proposé selon la fonction du responsable (modifiable avant d'enregistrer).
+// État réel de l'accès : droit donné, mot de passe choisi, dernière connexion.
+function AccessStatus({ email, accounts }: { email: string | null; accounts: Map<string, AuthInfo> | null }) {
+  if (!email) return <span className="text-ccr-magenta">Pas encore de compte</span>;
+  if (!accounts) return <span className="font-semibold text-ccr-blue">Compte ouvert</span>;
+  const a = accounts.get(email.toLowerCase());
+  if (a?.lastSignIn) {
+    const d = new Date(a.lastSignIn).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" });
+    return <span className="font-semibold text-ccr-blue">Connecté le {d}</span>;
+  }
+  return (
+    <span className="block">
+      <span className="font-semibold text-ccr-orange">Mot de passe pas encore choisi</span>
+      <form action={sendPasswordLink} className="mt-1">
+        <input type="hidden" name="email" value={email} />
+        <button type="submit" className="font-semibold text-ccr-blue hover:underline">Préparer son lien</button>
+      </form>
+    </span>
+  );
+}
+
 function suggestedRole(functions: string[], deptRoles: string[], title: string | null): Role {
   const all = [...functions, ...deptRoles].join(" ").toLowerCase();
   if (all.includes("pasteur") || title === "Pasteur" || title === "Apôtre") return "PASTOR";
@@ -24,10 +45,10 @@ function suggestedRole(functions: string[], deptRoles: string[], title: string |
 export default async function UtilisateursPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mdp?: string; lien?: string; detail?: string }>;
+  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mdp?: string; lien?: string; detail?: string; ouvert?: string }>;
 }) {
   const me = await requireAccess("utilisateurs");
-  const { enregistre, revoque, erreur, mdp, lien, detail } = await searchParams;
+  const { enregistre, revoque, erreur, mdp, lien, detail, ouvert } = await searchParams;
   // Lien de réinitialisation préparé à l'instant (cookie de 5 minutes).
   let prepared: { email: string; link: string } | null = null;
   if (lien) {
@@ -37,7 +58,7 @@ export default async function UtilisateursPage({
       prepared = null;
     }
   }
-  const [users, membersWithEmail, leaders] = await Promise.all([
+  const [users, membersWithEmail, leaders, accounts] = await Promise.all([
     prisma.user.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }], include: { member: true } }),
     prisma.member.findMany({
       where: { email: { not: null }, membershipStatus: "ACTIVE" },
@@ -58,6 +79,8 @@ export default async function UtilisateursPage({
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
       include: { user: true, memberships: { include: { department: { select: { name: true } } } } },
     }),
+    // Comptes de connexion : a-t-il choisi son mot de passe, s'est-il connecté ?
+    authAccounts().catch(() => null),
   ]);
   const sansEmail = leaders.filter((l) => !l.email && !l.user).length;
   const sansTel = leaders.filter((l) => !l.phone).length;
@@ -76,7 +99,9 @@ export default async function UtilisateursPage({
       {mdp ? <Notice>Mot de passe provisoire enregistré : transmettez-le à la personne, elle pourra le changer avec « Mot de passe oublié ».</Notice> : null}
       {prepared ? (
         <Card className="mb-6 border-ccr-gold/40">
-          <h2 className="font-display text-lg font-bold">Lien de réinitialisation pour {prepared.email}</h2>
+          <h2 className="font-display text-lg font-bold">
+            {ouvert ? `Accès ouvert : envoyez ce lien à ${prepared.email}` : `Lien pour choisir le mot de passe de ${prepared.email}`}
+          </h2>
           <p className="mt-1 text-sm text-ccr-ink/65">
             Envoyez-le à la personne (WhatsApp ou autre). Il ouvre la page de choix du mot de passe, sur n&rsquo;importe quel appareil, et ne sert qu&rsquo;une fois. Il n&rsquo;est plus affiché ici dans quelques minutes.
           </p>
@@ -137,7 +162,10 @@ export default async function UtilisateursPage({
                       <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      {l.user ? <span className="font-semibold text-ccr-blue">Compte ouvert</span> : <span className="text-ccr-magenta">Pas encore de compte</span>}
+                      <AccessStatus email={l.user?.email ?? null} accounts={accounts} />
+                      {l.user && l.email && l.email.toLowerCase() !== l.user.email ? (
+                        <span className="mt-1 block text-ccr-magenta">Attention : sa fiche indique {l.email}</span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3">
                       <Button form={formId} type="submit" variant="secondary">{l.user ? "Mettre à jour" : "Ouvrir l'accès"}</Button>
@@ -157,6 +185,9 @@ export default async function UtilisateursPage({
               <td className="px-4 py-3">
                 <p className="font-semibold">{u.member ? fullName(u.member) : u.email}</p>
                 {u.member ? <p className="text-xs text-ccr-ink/50">{u.email}</p> : null}
+                <div className="mt-1 text-xs">
+                  <AccessStatus email={u.email} accounts={accounts} />
+                </div>
               </td>
               <td className="px-4 py-3">
                 <form action={saveUser} className="flex gap-2">

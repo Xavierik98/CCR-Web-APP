@@ -10,6 +10,7 @@ import { loginPassword } from "./actions";
 const MESSAGES: Record<string, string> = {
   acces: "Votre adresse n'a pas accès à l'intranet. Demandez au super administrateur de l'ajouter.",
   identifiants: "E-mail ou mot de passe incorrect. Première connexion ? Créez votre mot de passe avec le lien ci-dessous.",
+  premiere: "Votre accès est bien ouvert, mais votre mot de passe n'est pas encore créé. Cliquez sur « Mot de passe oublié » ci-dessous : vous recevrez un lien pour le choisir.",
   champs: "Indiquez votre e-mail et votre mot de passe.",
   delai: "Le délai pour saisir le code est dépassé. Reconnectez-vous.",
   envoi: "Le code n'a pas pu être envoyé. Réessayez dans un instant.",

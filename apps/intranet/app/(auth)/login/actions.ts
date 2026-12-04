@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ACTIVITY_COOKIE } from "@/lib/activity";
 import { recordAuthEvent } from "@/lib/audit";
+import { ensureAuthAccount, findAuthAccount } from "@/lib/auth-accounts";
 import { markVerified } from "@/lib/login-verify";
 import { STEP_COOKIE, passwordProblem, readStep, signStep } from "@/lib/login-step";
 import { createSupabaseServerClient } from "@/lib/supabase";
@@ -27,6 +28,8 @@ export async function loginPassword(formData: FormData) {
   const { error } = allowed ? await supabase!.auth.signInWithPassword({ email, password }) : { error: true };
   if (error) {
     await recordAuthEvent("LOGIN_FAILED", email, allowed?.id);
+    // Accès donné mais mot de passe jamais créé : on le dit clairement.
+    if (allowed && !(await findAuthAccount(email).catch(() => true))) redirect(`/login?erreur=premiere&email=${encodeURIComponent(email)}`);
     redirect("/login?erreur=identifiants");
   }
   // Mot de passe juste mais trop faible pour la politique actuelle : la
@@ -82,6 +85,9 @@ export async function forgotPassword(formData: FormData) {
   if (!email) redirect("/login/mot-de-passe-oublie?erreur=email");
   const allowed = await prisma.user.findUnique({ where: { email } });
   if (allowed) {
+    // Première fois : le compte de connexion est créé pour que le lien
+    // « choisir mon mot de passe » puisse partir.
+    await ensureAuthAccount(email).catch(() => false);
     const supabase = await createSupabaseServerClient();
     const res = await supabase?.auth.resetPasswordForEmail(email, { redirectTo: `${await origin()}/auth/callback?type=recovery` });
     if (res?.error?.status === 429) redirect("/login/mot-de-passe-oublie?erreur=trop");
