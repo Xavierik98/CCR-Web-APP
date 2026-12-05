@@ -155,7 +155,7 @@ export async function monthlyGrowth(months = 12): Promise<MonthGrowth[]> {
     prisma.attendance.findMany({ where: { present: true, eventId: { in: ids } }, select: { memberId: true, eventId: true } }),
     prisma.memberSubmission.findMany({ where: { status: "CREATED" }, select: { reviewedAt: true, createdAt: true } }),
     // Ajoutés pendant le pointage (« Un nouveau venu ? »).
-    prisma.member.findMany({ where: { notes: { startsWith: "Nouveau venu" } }, select: { createdAt: true } }),
+    prisma.member.findMany({ where: { notes: { startsWith: "Nouveau venu le" } }, select: { createdAt: true } }),
   ]);
   const byEvent = new Map<string, Set<string>>();
   for (const r of rows) byEvent.set(r.eventId, (byEvent.get(r.eventId) ?? new Set()).add(r.memberId));

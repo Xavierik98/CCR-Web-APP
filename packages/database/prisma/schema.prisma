@@ -513,6 +513,9 @@ model MemberSubmission {
   residencyNote      String?
   // [{ departmentId, role }]
   departments        Json                @default("[]")
+  // Première venue : la personne a choisi « Je suis nouveau / nouvelle ».
+  isNewcomer         Boolean             @default(false)
+  howHeard           String?
   message            String?
   status             SubmissionStatus    @default(PENDING)
   memberId           String?

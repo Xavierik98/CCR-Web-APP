@@ -114,7 +114,13 @@ export async function createFromSubmission(formData: FormData) {
       category: sub.category ?? categoryFromTitle(sub.title),
       professionalStatus: sub.professionalStatus,
       functions: sub.functions,
-      notes: sub.message ? `Fiche envoyée le ${sub.createdAt.toLocaleDateString("fr-FR")} : ${sub.message}` : null,
+      notes:
+        [
+          sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu l'église : ${sub.howHeard})` : ""}.` : null,
+          sub.message ? `Fiche envoyée le ${sub.createdAt.toLocaleDateString("fr-FR")} : ${sub.message}` : null,
+        ]
+          .filter(Boolean)
+          .join("\n\n") || null,
     },
   });
   await applyDepartments(member.id, departmentsOf(sub.departments));

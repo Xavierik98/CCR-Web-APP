@@ -6,6 +6,7 @@ import { formatDate, fullName } from "@/lib/labels";
 import { findDuplicates } from "@/lib/members";
 import { siteOrigin } from "@/lib/tasks";
 import QRCode from "qrcode";
+import { SharePoster } from "@/components/share-poster";
 
 const STATUS: Record<SubmissionStatus, { label: string; tone: "gold" | "blue" | "magenta" | "neutral" }> = {
   PENDING: { label: "À valider", tone: "gold" },
@@ -40,10 +41,13 @@ export default async function FichesPage({
     : await Promise.all(fiches.map(async (f) => (await findDuplicates(f, undefined, 1))[0] ?? null));
 
   const formUrl = `${await siteOrigin()}/ma-fiche`;
+  const newcomerUrl = `${formUrl}?nouveau=1`;
   const qrOptions = { margin: 1, color: { dark: "#201C16", light: "#FFFFFF" } };
-  const [qrSvg, qrPng] = await Promise.all([
+  const [qrSvg, qrPng, qrSvgNew, qrPngNew] = await Promise.all([
     QRCode.toString(formUrl, { ...qrOptions, type: "svg" }),
     QRCode.toDataURL(formUrl, { ...qrOptions, width: 1024 }),
+    QRCode.toString(newcomerUrl, { ...qrOptions, type: "svg" }),
+    QRCode.toDataURL(newcomerUrl, { ...qrOptions, width: 1024 }),
   ]);
   const tab = (active: boolean) =>
     `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/60 hover:text-ccr-ink"}`;
@@ -62,32 +66,31 @@ export default async function FichesPage({
       ) : null}
 
       <Card className="mb-6">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          <div
-            className="w-40 shrink-0 rounded-xl border border-ccr-ink/10 bg-white p-2"
-            // SVG généré côté serveur par la bibliothèque qrcode (aucun contenu saisi par un tiers).
-            dangerouslySetInnerHTML={{ __html: qrSvg }}
-          />
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold">Formulaire à partager aux membres</h2>
-            <p className="mt-1 text-sm text-ccr-ink/70">
-              À scanner avec l&rsquo;appareil photo du téléphone, ou à envoyer par WhatsApp. Aucune connexion n&rsquo;est demandée.
-            </p>
-            <p className="mt-3 break-all rounded-lg bg-ccr-cream px-3 py-2 font-mono text-sm">{formUrl}</p>
-            <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
-              <a href={formUrl} target="_blank" rel="noreferrer" className="text-ccr-magenta hover:underline">Ouvrir le formulaire</a>
-              <a href={qrPng} download="qr-ma-fiche-ccr.png" className="text-ccr-magenta hover:underline">Télécharger le QR code (affiche, annonce)</a>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(`Bonjour, merci de remplir ta fiche membre CCR Famille : ${formUrl}`)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-ccr-magenta hover:underline"
-              >
-                Partager sur WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
+        <SharePoster
+          title="Formulaire à partager"
+          variants={[
+            {
+              key: "membres",
+              label: "Membres",
+              url: formUrl,
+              svg: qrSvg,
+              png: qrPng,
+              file: "qr-ma-fiche-membres-ccr.png",
+              message: "Bonjour, merci de remplir ou mettre à jour ta fiche membre CCR Casablanca :",
+              help: "Pour les membres qui mettent à jour leur fiche. À scanner avec l'appareil photo du téléphone ou à envoyer par WhatsApp, sans connexion.",
+            },
+            {
+              key: "nouveaux",
+              label: "Nouveaux venus",
+              url: newcomerUrl,
+              svg: qrSvgNew,
+              png: qrPngNew,
+              file: "qr-bienvenue-nouveaux-ccr.png",
+              message: "Bienvenue à CCR Casablanca ! Pour faire connaissance et rester en lien, remplis ta fiche (2 minutes) :",
+              help: "Pour l'affiche d'accueil et les premières visites : le formulaire s'ouvre directement sur « Je suis nouveau / nouvelle ». La fiche arrive ici marquée « Nouveau venu », et son suivi est attribué dès la validation.",
+            },
+          ]}
+        />
       </Card>
 
       <div className="mb-4 flex gap-2">
@@ -106,8 +109,12 @@ export default async function FichesPage({
           {fiches.map((f, i) => (
             <tr key={f.id}>
               <td className="px-4 py-3">
-                <p className="font-semibold">{fullName(f)}</p>
+                <p className="flex flex-wrap items-center gap-2 font-semibold">
+                  {fullName(f)}
+                  {f.isNewcomer ? <Badge tone="orange">Nouveau venu</Badge> : null}
+                </p>
                 <p className="text-xs text-ccr-ink/50">{[f.phone, f.email].filter(Boolean).join(" · ")}</p>
+                {f.howHeard ? <p className="text-xs text-ccr-ink/50">A connu l&rsquo;église : {f.howHeard}</p> : null}
               </td>
               <td className="px-4 py-3 text-ccr-ink/70">{formatDate(f.createdAt)}</td>
               {historique ? (

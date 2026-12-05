@@ -9,6 +9,7 @@ import { submitFiche } from "./actions";
 import { DepartmentStep } from "./department-step";
 import { FicheSteps } from "./fiche-steps";
 import { ResidencySection } from "./residency-section";
+import { ProfileChoice } from "./profile-choice";
 
 export const metadata: Metadata = {
   title: "Ma fiche membre | CCR Famille",
@@ -38,9 +39,11 @@ function Champ({ label, children }: { label: string; children: React.ReactNode }
 export default async function MaFichePage({
   searchParams,
 }: {
-  searchParams: Promise<{ merci?: string; erreur?: string }>;
+  searchParams: Promise<{ merci?: string; erreur?: string; nouveau?: string; profil?: string }>;
 }) {
-  const { merci, erreur } = await searchParams;
+  const { merci, erreur, nouveau, profil } = await searchParams;
+  // Lien ou affiche « nouveaux venus » : ?nouveau=1 présélectionne le choix.
+  const initial = nouveau ? "nouveau" : profil === "membre" ? "membre" : null;
   const departments = merci ? [] : await prisma.department.findMany({ orderBy: { name: "asc" } });
 
   return (
@@ -50,7 +53,7 @@ export default async function MaFichePage({
           <Image src="/logo-ccr-famille.png" alt="CCR Famille" width={40} height={70} className="h-14 w-auto" />
           <div>
             <h1 className="font-display text-3xl font-black">Ma fiche</h1>
-            <p className="text-sm text-ccr-cream/70">Quatre étapes pour mettre à jour votre dossier</p>
+            <p className="text-sm text-ccr-cream/70">{nouveau ? "Bienvenue ! Quelques étapes pour faire connaissance" : "Quelques étapes pour créer ou mettre à jour votre dossier"}</p>
           </div>
         </div>
       </div>
@@ -59,7 +62,11 @@ export default async function MaFichePage({
         {merci ? (
           <div className="rounded-3xl bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 backdrop-blur-xl border border-ccr-gold/30 p-6 text-center">
             <p className="font-display text-xl font-bold text-ccr-ink">Merci !</p>
-            <p className="mt-2 text-sm text-ccr-ink/70">Votre fiche a bien été envoyée. L&rsquo;équipe de l&rsquo;église la vérifie avant de mettre votre dossier à jour.</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">
+              {merci === "nouveau"
+                ? "Votre fiche a bien été envoyée. Bienvenue dans la famille CCR : une personne de l'église vous contactera très vite."
+                : "Votre fiche a bien été envoyée. L'équipe de l'église la vérifie avant de mettre votre dossier à jour."}
+            </p>
           </div>
         ) : (
           <form action={submitFiche}>
@@ -71,6 +78,11 @@ export default async function MaFichePage({
 
             <FicheSteps
               steps={[
+                {
+                  title: "Bienvenue",
+                  hint: "Dites-nous qui vous êtes : nous adaptons la suite.",
+                  content: <ProfileChoice initial={initial} field={field} />,
+                },
                 {
                   title: "Vos coordonnées",
                   hint: "Pour que l'église puisse vous joindre.",

@@ -21,15 +21,20 @@ const PRO = ["EMPLOYEE", "ENTREPRENEUR", "STUDENT", "UNEMPLOYED", "OTHER"];
 export async function submitFiche(formData: FormData) {
   // Champ piège invisible : rempli seulement par les robots.
   if (text(formData, "site_web")) redirect("/ma-fiche?merci=1");
-  if (formData.get("consentement") !== "on") redirect("/ma-fiche?erreur=consentement");
+  const isNewcomer = formData.get("profil") === "nouveau";
+  const keep = isNewcomer ? "&nouveau=1" : "";
+  const HEARD = ["Un ami ou la famille", "Les réseaux sociaux", "En passant devant l'église", "Une recherche sur internet", "Un événement de l'église", "Autre"];
+  const heard = text(formData, "howHeard", 80);
+  const howHeard = isNewcomer && heard && HEARD.includes(heard) ? heard : null;
+  if (formData.get("consentement") !== "on") redirect(`/ma-fiche?erreur=consentement${keep}`);
 
   const firstName = text(formData, "firstName", 80);
   const lastName = text(formData, "lastName", 80);
   const rawPhone = text(formData, "phone", 30);
   const email = text(formData, "email", 120)?.toLowerCase() ?? null;
-  if (!firstName || !lastName || checkField("name", lastName) || checkField("name", firstName)) redirect("/ma-fiche?erreur=nom");
-  if (!rawPhone || checkField("phone", rawPhone)) redirect("/ma-fiche?erreur=telephone");
-  if (!email || checkField("email", email)) redirect("/ma-fiche?erreur=email");
+  if (!firstName || !lastName || checkField("name", lastName) || checkField("name", firstName)) redirect(`/ma-fiche?erreur=nom${keep}`);
+  if (!rawPhone || checkField("phone", rawPhone)) redirect(`/ma-fiche?erreur=telephone${keep}`);
+  if (!email || checkField("email", email)) redirect(`/ma-fiche?erreur=email${keep}`);
 
   const category = text(formData, "category");
   const pro = text(formData, "professionalStatus");
@@ -37,7 +42,7 @@ export async function submitFiche(formData: FormData) {
   const neighborhood = text(formData, "neighborhood", 80);
   // Fiche complète exigée pour mettre la base à jour.
   if (!category || !CATEGORIES.includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
-    redirect("/ma-fiche?erreur=incomplet");
+    redirect(`/ma-fiche?erreur=incomplet${keep}`);
   }
   // « En attente de dérogation » n'est pas un statut en base : il est gardé
   // dans la note du titre de séjour, comme le numéro de carte.
@@ -92,8 +97,10 @@ export async function submitFiche(formData: FormData) {
       functions: [...new Set(functions)],
       departments,
       message,
+      isNewcomer,
+      howHeard,
     },
   });
-  await pushToModule("fiches", { title: "Nouvelle fiche à valider", body: `${firstName} ${lastName}`, href: `/fiches/${fiche.id}`, tag: `fiche:${fiche.id}` });
-  redirect("/ma-fiche?merci=1");
+  await pushToModule("fiches", { title: isNewcomer ? "Nouveau venu : fiche à valider" : "Nouvelle fiche à valider", body: `${firstName} ${lastName}`, href: `/fiches/${fiche.id}`, tag: `fiche:${fiche.id}` });
+  redirect(`/ma-fiche?merci=${isNewcomer ? "nouveau" : "1"}`);
 }
