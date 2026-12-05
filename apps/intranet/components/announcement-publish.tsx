@@ -8,7 +8,7 @@ import { WA_BUTTON, WhatsAppGlyph } from "./whatsapp-glyph";
 // Publication en deux touches : le téléphone ouvre le partage avec le texte
 // et les photos déjà joints, on choisit le canal d'annonces de la communauté
 // dans WhatsApp, puis on confirme ici que c'est publié.
-export function AnnouncementPublish({ id, body, images }: { id: string; body: string; images: string[] }) {
+export function AnnouncementPublish({ id, body, images, audioUrl }: { id: string; body: string; images: string[]; audioUrl?: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<"idle" | "sharing" | "confirm" | "error">("idle");
   const [copied, setCopied] = useState(false);
@@ -18,10 +18,11 @@ export function AnnouncementPublish({ id, body, images }: { id: string; body: st
     setStep("sharing");
     try {
       const files = await Promise.all(
-        images.map(async (url, i) => {
+        [...images, ...(audioUrl ? [audioUrl] : [])].map(async (url, i) => {
           const blob = await (await fetch(url)).blob();
-          const ext = (blob.type.split("/")[1] ?? "jpg").replace("jpeg", "jpg");
-          return new File([blob], `annonce-${i + 1}.${ext}`, { type: blob.type || "image/jpeg" });
+          const audio = blob.type.startsWith("audio/");
+          const ext = audio ? (url.split("?")[0].split(".").pop() ?? "mp3") : (blob.type.split("/")[1] ?? "jpg").replace("jpeg", "jpg");
+          return new File([blob], audio ? `predication-ccr.${ext}` : `annonce-${i + 1}.${ext}`, { type: blob.type || (audio ? "audio/mpeg" : "image/jpeg") });
         }),
       );
       if (files.length && navigator.canShare?.({ files })) {
@@ -43,7 +44,7 @@ export function AnnouncementPublish({ id, body, images }: { id: string; body: st
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={share} disabled={step === "sharing"} className={`inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold disabled:opacity-60 ${WA_BUTTON}`}>
           <WhatsAppGlyph />
-          {step === "sharing" ? "Préparation des photos…" : "Publier sur WhatsApp"}
+          {step === "sharing" ? "Préparation des fichiers…" : "Publier sur WhatsApp"}
         </button>
         <button
           type="button"
@@ -61,7 +62,7 @@ export function AnnouncementPublish({ id, body, images }: { id: string; body: st
       </div>
       <p className="text-xs text-ccr-ink/55">
         Sur le téléphone : touchez « Publier sur WhatsApp », choisissez WhatsApp puis le groupe <strong>Annonces</strong> de la communauté, et envoyez.
-        {images.length ? " Si le texte n'apparaît pas sous les photos, collez-le (« Copier le texte »)." : ""}
+        {images.length || audioUrl ? " Si le texte n'apparaît pas avec les fichiers, collez-le ensuite (« Copier le texte »)." : ""}
       </p>
       {step === "error" ? <p className="text-sm text-ccr-magenta">Le partage n&rsquo;a pas pu s&rsquo;ouvrir : copiez le texte et téléchargez les photos ci-dessous.</p> : null}
       {step === "confirm" || step === "error" ? (

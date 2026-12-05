@@ -760,6 +760,8 @@ model Announcement {
   title        String
   body         String
   images       String[]           @default([])
+  // Fichier audio joint (prédication en MP3…).
+  audioUrl     String?
   scheduledAt  DateTime
   repeatWeekly Boolean            @default(false)
   status       AnnouncementStatus @default(SCHEDULED)

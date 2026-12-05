@@ -57,7 +57,7 @@ export async function sendDueReminders(now = new Date()) {
     }
     if (a.repeatWeekly) {
       await prisma.announcement.create({
-        data: { title: a.title, body: a.body, images: a.images, repeatWeekly: true, createdBy: a.createdBy, scheduledAt: new Date(a.scheduledAt.getTime() + 7 * 86400000) },
+        data: { title: a.title, body: a.body, images: a.images, audioUrl: a.audioUrl, repeatWeekly: true, createdBy: a.createdBy, scheduledAt: new Date(a.scheduledAt.getTime() + 7 * 86400000) },
       });
     }
   }

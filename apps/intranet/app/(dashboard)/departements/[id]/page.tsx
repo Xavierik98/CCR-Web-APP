@@ -10,6 +10,7 @@ import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceD
 import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
+import { canManageAnnouncements } from "@/lib/announcements";
 import {
   addDepartmentEvent,
   addDepartmentMember,
@@ -67,6 +68,7 @@ export default async function DepartementPage({
   // Les enfants (Écodim) sont listés à part de l'équipe qui les encadre.
   const enfants = dept.memberships.filter((m) => m.member.category === "CHILD" || m.role === "Enfant");
   const equipe = dept.memberships.filter((m) => !enfants.includes(m));
+  const isCom = /communication|media/i.test(dept.name) && (await canManageAnnouncements(user));
 
   return (
     <>
@@ -82,6 +84,27 @@ export default async function DepartementPage({
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-6">
+        {isCom ? (
+          <Card className="border-ccr-blue/20">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-lg font-bold">Diffuser sur WhatsApp</h2>
+              <Link href="/annonces" className="text-xs font-semibold text-ccr-magenta hover:underline">Toutes les annonces</Link>
+            </div>
+            <p className="mt-1 text-sm text-ccr-ink/60">Texte, lien, photos ou audio MP3, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté.</p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-3">
+              {[
+                { href: "/annonces?modele=zoom", t: "Lien du culte en ligne", d: "Message avec le lien Zoom" },
+                { href: "/annonces?modele=audio", t: "Audio de la prédication", d: "MP3 et message du dimanche" },
+                { href: "/annonces?modele=photos", t: "Photos du culte", d: "Jusqu'à 4 photos" },
+              ].map((x) => (
+                <Link key={x.href} href={x.href} className="rounded-2xl border border-ccr-ink/10 bg-white p-3 transition-colors hover:border-ccr-blue/40 hover:bg-ccr-sky/5">
+                  <span className="block text-sm font-semibold">{x.t}</span>
+                  <span className="block text-xs text-ccr-ink/55">{x.d}</span>
+                </Link>
+              ))}
+            </div>
+          </Card>
+        ) : null}
         {hasLeads ? (
           <Card>
             <div id="leads" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">

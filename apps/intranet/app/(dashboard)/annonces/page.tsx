@@ -12,10 +12,10 @@ const when = (d: Date) =>
   d.toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" });
 
 // Annonces du canal WhatsApp de la communauté, programmées à l'avance.
-export default async function AnnoncesPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; annule?: string; erreur?: string }> }) {
+export default async function AnnoncesPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; annule?: string; erreur?: string; modele?: string }> }) {
   const user = await requireUser();
   if (!(await canManageAnnouncements(user))) redirect("/tableau-de-bord?erreur=role");
-  const { enregistre, annule, erreur } = await searchParams;
+  const { enregistre, annule, erreur, modele } = await searchParams;
   const [aPublier, aVenir, publiees] = await Promise.all([
     prisma.announcement.findMany({ where: { status: "REMINDED" }, orderBy: { scheduledAt: "asc" } }),
     prisma.announcement.findMany({ where: { status: "SCHEDULED" }, orderBy: { scheduledAt: "asc" } }),
@@ -37,6 +37,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
         </span>
         {a.repeatWeekly ? <Badge tone="sky">Chaque semaine</Badge> : null}
         {a.images.length ? <span className="text-xs text-ccr-ink/45">{a.images.length} photo(s)</span> : null}
+        {a.audioUrl ? <Badge tone="gold">Audio</Badge> : null}
       </Link>
     </li>
   );
@@ -61,7 +62,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
       <div className="grid gap-8 xl:grid-cols-[1.1fr_1fr]">
         <section>
           <h2 className="mb-3 font-display text-xl font-bold">Programmer une annonce</h2>
-          <AnnouncementForm initial={null} />
+          <AnnouncementForm initial={null} modele={modele} />
         </section>
         <section className="space-y-8">
           <div>

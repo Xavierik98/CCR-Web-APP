@@ -14,7 +14,7 @@ export function MediaField({
   supabaseKey,
 }: {
   name: string;
-  kind: "image" | "video";
+  kind: "image" | "video" | "audio";
   defaultValue: string | null;
   supabaseUrl: string | null;
   supabaseKey: string | null;
@@ -24,6 +24,7 @@ export function MediaField({
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const isVideo = kind === "video";
+  const isAudio = kind === "audio";
   const isFile = /\.(mp4|mov|webm)(\?|$)/i.test(value) || value.includes("/storage/v1/object/public/");
 
   async function upload(file: File) {
@@ -39,8 +40,8 @@ export function MediaField({
     }
     setState("upload");
     const supabase = createBrowserClient(supabaseUrl, supabaseKey);
-    const ext = (file.name.split(".").pop() ?? (isVideo ? "mp4" : "jpg")).toLowerCase();
-    const path = `actualites/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
+    const ext = (file.name.split(".").pop() ?? (isVideo ? "mp4" : isAudio ? "mp3" : "jpg")).toLowerCase();
+    const path = `${isAudio ? "audio" : "actualites"}/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}.${ext}`;
     const { error: err } = await supabase.storage.from("medias").upload(path, file, { contentType: file.type, upsert: false });
     if (err) {
       setState("error");
@@ -61,7 +62,7 @@ export function MediaField({
           disabled={state === "upload"}
           className="rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85 disabled:opacity-60"
         >
-          {state === "upload" ? "Envoi en cours…" : isVideo ? "Déposer une vidéo" : "Déposer une photo"}
+          {state === "upload" ? "Envoi en cours…" : isVideo ? "Déposer une vidéo" : isAudio ? "Déposer un audio (MP3)" : "Déposer une photo"}
         </button>
         {value ? (
           <button type="button" onClick={() => setValue("")} className="text-sm font-semibold text-ccr-magenta hover:underline">
@@ -71,7 +72,7 @@ export function MediaField({
         <input
           ref={input}
           type="file"
-          accept={isVideo ? "video/mp4,video/quicktime,video/webm" : "image/jpeg,image/png,image/webp,image/gif"}
+          accept={isVideo ? "video/mp4,video/quicktime,video/webm" : isAudio ? "audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav" : "image/jpeg,image/png,image/webp,image/gif"}
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0];
@@ -83,11 +84,12 @@ export function MediaField({
       <input
         value={value}
         onChange={(e) => setValue(e.target.value.trim())}
-        placeholder={isVideo ? "ou collez un lien YouTube, Facebook, Instagram, TikTok…" : "ou collez l'adresse d'une image"}
+        placeholder={isVideo ? "ou collez un lien YouTube, Facebook, Instagram, TikTok…" : isAudio ? "ou collez l'adresse d'un fichier audio" : "ou collez l'adresse d'une image"}
         className="w-full rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold"
       />
       {state === "error" ? <p className="text-xs text-ccr-magenta">{error}</p> : null}
-      {value && !isVideo ? (
+      {value && isAudio ? <audio src={value} controls className="w-full" /> : null}
+      {value && !isVideo && !isAudio ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={value} alt="" className="max-h-56 rounded-xl border border-ccr-ink/10" />
       ) : null}

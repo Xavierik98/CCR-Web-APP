@@ -22,11 +22,20 @@ export async function saveAnnouncement(formData: FormData) {
   const body = text(formData, "body", 4000);
   const day = text(formData, "date", 10);
   const time = text(formData, "time", 5);
+  const now = !id && formData.get("maintenant") === "1";
   const back = id ? `/annonces/${id}?modifier=1&` : "/annonces?";
   if (!title || !body) redirect(`${back}erreur=contenu`);
-  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time)) redirect(`${back}erreur=date`);
+  if (!now && (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time))) redirect(`${back}erreur=date`);
   const images = ["image1", "image2", "image3", "image4"].map((k) => text(formData, k, 600)).filter((u): u is string => !!u && /^https:\/\//.test(u));
-  const data = { title: title!, body: body!, images, scheduledAt: casablancaToUtc(day!, time!), repeatWeekly: formData.get("repeatWeekly") === "on" };
+  const audio = text(formData, "audioUrl", 600);
+  const audioUrl = audio && /^https:\/\//.test(audio) ? audio : null;
+  const data = { title: title!, body: body!, images, audioUrl, scheduledAt: now ? new Date() : casablancaToUtc(day!, time!), repeatWeekly: !now && formData.get("repeatWeekly") === "on" };
+  // Publication immédiate : pas de rappel, on ouvre directement la page.
+  if (now) {
+    const created = await prisma.announcement.create({ data: { ...data, status: "REMINDED", remindedAt: new Date(), createdBy: user.email } });
+    revalidatePath("/annonces");
+    redirect(`/annonces/${created.id}`);
+  }
   if (id) {
     await prisma.announcement.updateMany({ where: { id, status: "SCHEDULED" }, data });
   } else {
