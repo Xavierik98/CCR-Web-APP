@@ -7,6 +7,8 @@ import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate } from "@/lib/labels";
 import { casablancaToday, formatDay, recentSundays } from "@/lib/programme";
 import { createEvent, openSunday } from "./actions";
+import QRCode from "qrcode";
+import { siteOrigin } from "@/lib/tasks";
 
 const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
 
@@ -22,6 +24,12 @@ export default async function PresencesPage({
   const editable = canEdit(user.role, "presences");
   const { erreur } = await searchParams;
 
+  const checkinUrl = `${await siteOrigin()}/pointage`;
+  const qrOpts = { margin: 1, color: { dark: "#201C16", light: "#FFFFFF" } };
+  const [qrSvg, qrPng] = await Promise.all([
+    QRCode.toString(checkinUrl, { ...qrOpts, type: "svg" }),
+    QRCode.toDataURL(checkinUrl, { ...qrOpts, width: 1024 }),
+  ]);
   const [events, rows] = await Promise.all([
     prisma.serviceEvent.findMany({ orderBy: { startAt: "desc" } }),
     prisma.attendance.findMany({
@@ -51,6 +59,27 @@ export default async function PresencesPage({
         subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement."
         action={<ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
       />
+
+      <Card className="mb-6">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div
+            className="w-36 shrink-0 self-center rounded-xl border border-ccr-ink/10 bg-white p-2 sm:self-auto"
+            // SVG généré côté serveur par la bibliothèque qrcode (aucun contenu saisi par un tiers).
+            dangerouslySetInnerHTML={{ __html: qrSvg }}
+          />
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-lg font-bold">QR code de présence (accueil, protocole)</h2>
+            <p className="mt-1 text-sm text-ccr-ink/70">
+              Le protocole le présente à l&rsquo;entrée : chaque membre le scanne, retrouve son nom et valide sa présence, sans compte ni mot de passe. Ouvert le dimanche de 8h30 à 14h30 (et pendant les cultes enregistrés ici). Les présences s&rsquo;ajoutent au pointage du jour.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
+              <a href="/ecran-presence" className="rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange px-4 py-2 text-ccr-ink shadow">Afficher en grand (tablette)</a>
+              <a href={qrPng} download="qr-presence-ccr.png" className="rounded-full bg-ccr-ink px-4 py-2 text-ccr-cream hover:bg-ccr-ink/85">Télécharger le QR code (affiche)</a>
+              <a href={checkinUrl} target="_blank" rel="noreferrer" className="rounded-full border border-ccr-ink/15 bg-white px-4 py-2 hover:border-ccr-ink">Ouvrir la page</a>
+            </div>
+          </div>
+        </div>
+      </Card>
       {erreur === "cloture" ? (
         <Notice tone="magenta">Cette date est passée : le pointage est clôturé. Seul le super administrateur peut le modifier.</Notice>
       ) : erreur ? (

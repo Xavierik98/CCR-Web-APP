@@ -87,7 +87,8 @@ export default async function FichesPage({
               png: qrPngNew,
               file: "qr-bienvenue-nouveaux-ccr.png",
               message: "Bienvenue à CCR Casablanca ! Pour faire connaissance et rester en lien, remplis ta fiche (2 minutes) :",
-              help: "Pour l'affiche d'accueil et les premières visites : le formulaire s'ouvre directement sur « Je suis nouveau / nouvelle ». La fiche arrive ici marquée « Nouveau venu », et son suivi est attribué dès la validation.",
+              help: "À proposer en fin de culte, pendant les 5 minutes d'entretien d'accueil : le membre qui reçoit le nouveau lui montre ce QR code (« Afficher en grand » sur son téléphone, ou l'image téléchargée). Le formulaire s'ouvre sur « Je suis nouveau / nouvelle » ; la fiche arrive ici marquée « Nouveau venu » et son suivi est attribué dès la validation.",
+              big: "/ecran-presence?type=nouveau",
             },
           ]}
         />

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { WA_BUTTON, WhatsAppGlyph } from "./whatsapp-glyph";
 
-type Variant = { key: string; label: string; url: string; svg: string; png: string; file: string; message: string; help: string };
+type Variant = { key: string; label: string; url: string; svg: string; png: string; file: string; message: string; help: string; big?: string };
 
 // Lien et QR code à partager (affiche, annonce, WhatsApp), avec un choix
 // entre plusieurs publics : membres ou nouveaux venus.
@@ -52,6 +52,9 @@ export function SharePoster({ title, variants }: { title: string; variants: Vari
           {v.url} <span className="font-body text-xs font-semibold text-ccr-magenta">{copied ? "copié" : "copier"}</span>
         </button>
         <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
+          {v.big ? (
+            <a href={v.big} className="rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange px-4 py-2 text-ccr-ink shadow">Afficher en grand</a>
+          ) : null}
           <a href={v.url} target="_blank" rel="noreferrer" className="rounded-full border border-ccr-ink/15 bg-white px-4 py-2 hover:border-ccr-ink">Ouvrir le formulaire</a>
           <a href={v.png} download={v.file} className="rounded-full bg-ccr-ink px-4 py-2 text-ccr-cream hover:bg-ccr-ink/85">Télécharger le QR code (affiche)</a>
           <a href={`https://wa.me/?text=${encodeURIComponent(`${v.message} ${v.url}`)}`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full px-4 py-2 ${WA_BUTTON}`}>
