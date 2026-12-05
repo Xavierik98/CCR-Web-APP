@@ -22,6 +22,7 @@ const NAV = [
   { href: "/faire-un-don", label: "Faire un don" },
   { href: "/demande-de-soutien", label: "Demander un soutien" },
   { href: "/engagement", label: "Prendre un engagement" },
+  { href: "/certificats", label: "Vérifier un certificat" },
   { href: "/contact", label: "Contact" },
 ];
 

@@ -31,6 +31,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
   { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
   { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
+  { href: "/certificats", label: "Certificats", icon: "check", module: "actualites" },
   { href: "/fiches", label: "Fiches à valider", icon: "inbox", module: "fiches" },
   { href: "/messages", label: "Messages du site", icon: "megaphone", module: "messages" },
   { href: "/taches", label: "Tâches des responsables", icon: "list", module: "taches" },
@@ -67,6 +68,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       ? suivi
       : n.href === "/utilisateurs/connexions"
         ? canEdit(user.role, "utilisateurs")
+        : n.href === "/certificats"
+        ? canEdit(user.role, "actualites")
         : !n.module || canView(user.role, n.module),
   ).map(
     ({ module, ...n }) => ({

@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { verifyCertificate } from "../verify";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Vérification de certificat", robots: { index: false, follow: false } };
+
+const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+// Résultat de la vérification (ouvert par le QR code du certificat).
+export default async function VerificationPage({ params }: { params: Promise<{ code: string }> }) {
+  const code = decodeURIComponent((await params).code).toUpperCase();
+  const r = await verifyCertificate(code);
+  const ok = r && r.found && r.valid;
+  return (
+    <main className="bg-ccr-cream">
+      <section className="bg-ccr-ink px-5 pb-24 pt-16 text-ccr-cream md:pt-24">
+        <div className="mx-auto max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-ccr-gold">Vérification de certificat</p>
+          <h1 className="mt-3 font-mono text-3xl font-black tracking-wider md:text-4xl">{code}</h1>
+        </div>
+      </section>
+      <div className="mx-auto -mt-14 max-w-2xl px-5 pb-20">
+        <div className="overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-30px_rgba(32,28,22,0.45)]">
+          <div className={`flex items-center gap-4 px-6 py-5 text-white md:px-8 ${ok ? "bg-gradient-to-r from-ccr-sky to-ccr-blue" : r === null ? "bg-ccr-ink" : "bg-gradient-to-r from-ccr-pink to-ccr-magenta"}`}>
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl font-black" aria-hidden="true">{ok ? "✓" : "!"}</span>
+            <div>
+              <p className="font-display text-2xl font-black">{ok ? "Certificat authentique" : r === null ? "Vérification impossible pour le moment" : r.found ? "Certificat annulé" : "Certificat introuvable"}</p>
+              <p className="text-sm text-white/85">
+                {ok ? "Délivré par l'église CCR Casablanca." : r === null ? "Réessayez dans quelques instants." : r.found ? "Ce certificat a été annulé par l'église." : "Vérifiez le code : il figure sous le QR code du certificat."}
+              </p>
+            </div>
+          </div>
+          {r && r.found ? (
+            <dl className="grid gap-4 px-6 py-6 sm:grid-cols-2 md:px-8">
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Décerné à</dt>
+                <dd className="font-display text-3xl font-black">{r.recipientName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Événement</dt>
+                <dd className="font-semibold">{r.eventName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Date</dt>
+                <dd className="font-semibold">{day(r.eventDate)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Mention</dt>
+                <dd className="font-semibold">{r.mention ?? "Participation"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Délivré le</dt>
+                <dd className="font-semibold">{day(r.issuedAt)}</dd>
+              </div>
+            </dl>
+          ) : null}
+        </div>
+        <p className="mt-6 text-center text-sm">
+          <Link href="/certificats" className="font-semibold text-ccr-magenta hover:underline">Vérifier un autre certificat</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

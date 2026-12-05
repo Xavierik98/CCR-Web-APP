@@ -77,3 +77,24 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Certificat : A4 paysage (297 × 210 mm). */
+.ccr-certificate {
+  width: 1123px;
+  height: 794px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* À l'écran, réduit pour tenir dans la page (l'impression reste en A4). */
+@media screen {
+  .ccr-certificate {
+    zoom: 0.8;
+  }
+}
+@media print {
+  .ccr-certificate {
+    width: 297mm;
+    height: 209mm;
+    break-after: page;
+  }
+}
