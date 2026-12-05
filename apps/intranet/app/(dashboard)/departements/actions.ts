@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { DAYS, EVENT_TYPES, canManageDepartment } from "@/lib/department-programme";
+import { canManageAnnouncements } from "@/lib/announcements";
 
 function text(formData: FormData, key: string) {
   const v = String(formData.get(key) ?? "").trim();
@@ -128,11 +129,14 @@ export async function addDepartmentEvent(formData: FormData) {
   if (!title || !dayOfWeek || !DAYS.some((d) => d.key === dayOfWeek) || !startTime || !time.test(startTime) || (endTime && !time.test(endTime)) || !(type in EVENT_TYPES)) {
     redirect(`/departements/${departmentId}?erreur=programme`);
   }
+  // Activité d'un sous-groupe (Eden, Bethel…) : vérifié dans ce département.
+  const sg = text(formData, "subgroupId");
+  const subgroupId = sg && (await prisma.departmentSubgroup.findFirst({ where: { id: sg, departmentId } })) ? sg : null;
   await prisma.departmentEvent.create({
-    data: { departmentId, title: title!, description: text(formData, "description"), dayOfWeek: dayOfWeek!, startTime: startTime!, endTime, type },
+    data: { departmentId, title: title!, description: text(formData, "description"), dayOfWeek: dayOfWeek!, startTime: startTime!, endTime, type, subgroupId },
   });
   revalidatePath(`/departements/${departmentId}`);
-  redirect(`/departements/${departmentId}?enregistre=1`);
+  redirect(`/departements/${departmentId}?enregistre=1${subgroupId ? "#groupes" : ""}`);
 }
 
 export async function deleteDepartmentEvent(formData: FormData) {
@@ -178,4 +182,48 @@ export async function saveGroupUrl(formData: FormData) {
   });
   revalidatePath(`/departements/${departmentId}`);
   redirect(`/departements/${departmentId}?enregistre=1`);
+}
+
+// Range un membre dans un sous-groupe (ou le retire de son groupe).
+export async function setMemberSubgroup(formData: FormData) {
+  const membershipId = String(formData.get("membershipId"));
+  const ms = await prisma.departmentMembership.findUniqueOrThrow({ where: { id: membershipId } });
+  await requireManager(ms.departmentId);
+  const sg = text(formData, "subgroupId");
+  const subgroupId = sg && (await prisma.departmentSubgroup.findFirst({ where: { id: sg, departmentId: ms.departmentId } })) ? sg : null;
+  await prisma.departmentMembership.update({ where: { id: membershipId }, data: { subgroupId } });
+  revalidatePath(`/departements/${ms.departmentId}`);
+  redirect(`/departements/${ms.departmentId}?enregistre=1#groupes`);
+}
+
+// Lien de réunion du culte en ligne (Zoom), gardé pour les annonces.
+export async function saveMeetingUrl(formData: FormData) {
+  const departmentId = String(formData.get("departmentId"));
+  await requireManager(departmentId);
+  const url = text(formData, "meetingUrl")?.trim() ?? null;
+  if (url && !/^https:\/\/[^\s]+$/.test(url)) redirect(`/departements/${departmentId}?erreur=lien`);
+  await prisma.departmentSetting.upsert({ where: { departmentId }, create: { departmentId, meetingUrl: url }, update: { meetingUrl: url } });
+  revalidatePath(`/departements/${departmentId}`);
+  revalidatePath("/annonces");
+  redirect(`/departements/${departmentId}?enregistre=1`);
+}
+
+// Envoi immédiat du lien du culte dans le canal d'annonces WhatsApp.
+export async function sendMeetingNow(formData: FormData) {
+  const departmentId = String(formData.get("departmentId"));
+  const user = await requireAccess("departements");
+  if (!(await canManageAnnouncements(user))) redirect(`/departements/${departmentId}`);
+  const setting = await prisma.departmentSetting.findUnique({ where: { departmentId }, select: { meetingUrl: true } });
+  if (!setting?.meetingUrl) redirect(`/departements/${departmentId}?erreur=lien`);
+  const a = await prisma.announcement.create({
+    data: {
+      title: "Culte dominical en ligne",
+      body: `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : ${setting!.meetingUrl}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
+      scheduledAt: new Date(),
+      status: "REMINDED",
+      remindedAt: new Date(),
+      createdBy: user.email,
+    },
+  });
+  redirect(`/annonces/${a.id}`);
 }

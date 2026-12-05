@@ -19,6 +19,9 @@ import {
   removeDepartmentMember,
   saveDepartment,
   saveGroupUrl,
+  saveMeetingUrl,
+  sendMeetingNow,
+  setMemberSubgroup,
   setServiceLead,
   updateMembershipRole,
 } from "../actions";
@@ -55,7 +58,16 @@ export default async function DepartementPage({
   const seeMembers = canView(user.role, "membres");
   const canAskNeeds = canView(user.role, "besoins") && (visible === "all" || visible.includes(dept.id));
   const manage = await canManageDepartment(user, dept.id);
-  const { events, available } = await loadDepartmentEvents(dept.id);
+  const { events: allEvents, available } = await loadDepartmentEvents(dept.id);
+  const events = allEvents.filter((e) => !e.subgroupId);
+  const [subgroups, setting] = await Promise.all([
+    prisma.departmentSubgroup.findMany({ where: { departmentId: dept.id }, orderBy: { name: "asc" } }),
+    prisma.departmentSetting.findUnique({ where: { departmentId: dept.id }, select: { meetingUrl: true } }),
+  ]);
+  const leaderNames = new Map(
+    (await prisma.member.findMany({ where: { id: { in: subgroups.map((g) => g.leaderMemberId).filter((x): x is string => !!x) } }, select: { id: true, firstName: true, lastName: true } })).map((m) => [m.id, fullName(m)]),
+  );
+  const isEcodim = /ecodim|écodim/i.test(dept.name);
   // Leads des cultes : départements dont l'équipe compte des chantres ou leads.
   const hasLeads = /louange|glad/i.test(dept.name) || dept.memberships.some((m) => m.role === "Chantre" || m.role === "Lead");
   const serviceDays = hasLeads ? upcomingServiceDays(6) : [];
@@ -80,6 +92,7 @@ export default async function DepartementPage({
       />
       {enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
       {erreur === "groupe" ? <Notice tone="magenta">Le lien doit être un lien d&rsquo;invitation WhatsApp (https://chat.whatsapp.com/…).</Notice> : null}
+      {erreur === "lien" ? <Notice tone="magenta">Collez un lien complet commençant par https:// (lien Zoom du culte), puis enregistrez-le.</Notice> : null}
       {erreur === "programme" ? <Notice tone="magenta">Événement incomplet : intitulé, jour et heure de début sont obligatoires.</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -91,6 +104,28 @@ export default async function DepartementPage({
               <Link href="/annonces" className="text-xs font-semibold text-ccr-magenta hover:underline">Toutes les annonces</Link>
             </div>
             <p className="mt-1 text-sm text-ccr-ink/60">Texte, lien, photos ou audio MP3, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté.</p>
+            <div className="mt-4 rounded-2xl bg-ccr-sky/10 p-4">
+              <p className="text-sm font-semibold">Lien Zoom du culte</p>
+              {manage ? (
+                <form action={saveMeetingUrl} className="mt-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="departmentId" value={dept.id} />
+                  <Input name="meetingUrl" type="url" defaultValue={setting?.meetingUrl ?? ""} placeholder="https://us02web.zoom.us/j/…" className="mt-0 min-w-0 flex-1" />
+                  <Button type="submit" variant="secondary">Enregistrer</Button>
+                </form>
+              ) : (
+                <p className="mt-1 break-all text-xs text-ccr-ink/60">{setting?.meetingUrl ?? "Pas encore enregistré."}</p>
+              )}
+              {setting?.meetingUrl ? (
+                <form action={sendMeetingNow} className="mt-3">
+                  <input type="hidden" name="departmentId" value={dept.id} />
+                  <button type="submit" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
+                    <WhatsAppGlyph /> Envoyer le lien du culte maintenant
+                  </button>
+                </form>
+              ) : (
+                <p className="mt-2 text-xs text-ccr-ink/55">Enregistrez le lien une fois : il sera repris automatiquement dans les annonces du culte en ligne.</p>
+              )}
+            </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-3">
               {[
                 { href: "/annonces?modele=zoom", t: "Lien du culte en ligne", d: "Message avec le lien Zoom" },
@@ -103,6 +138,108 @@ export default async function DepartementPage({
                 </Link>
               ))}
             </div>
+          </Card>
+        ) : null}
+        {isEcodim ? (
+          <Link href={`/departements/${dept.id}/ecodim`} className="block rounded-3xl border border-ccr-gold/30 bg-gradient-to-br from-ccr-sky/10 via-white to-ccr-gold/10 p-5 transition-colors hover:border-ccr-gold">
+            <span className="block font-display text-lg font-bold">Programme des leçons et suivi des enfants</span>
+            <span className="mt-1 block text-sm text-ccr-ink/60">Les leçons apprises et à venir sur une ligne du temps, et le niveau de chaque enfant aux activités d&rsquo;évaluation.</span>
+          </Link>
+        ) : null}
+        {subgroups.length ? (
+          <Card>
+            <div id="groupes" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
+              <h2 className="font-display text-lg font-bold">Groupes {subgroups.map((g) => g.name).join(" et ")}</h2>
+              <p className="text-xs text-ccr-ink/55">Activités régulières de chaque groupe et jeunes à intégrer.</p>
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {subgroups.map((g, gi) => {
+                const ms = dept.memberships.filter((m) => m.subgroupId === g.id);
+                const acts = allEvents.filter((e) => e.subgroupId === g.id);
+                const tone = gi % 2 === 0 ? "from-ccr-gold-light/25 to-ccr-orange/10" : "from-ccr-sky/20 to-ccr-blue/10";
+                return (
+                  <div key={g.id} className={`rounded-2xl bg-gradient-to-br ${tone} p-4`}>
+                    <p className="font-display text-xl font-black">{g.name}</p>
+                    <p className="text-xs text-ccr-ink/60">Responsable : {g.leaderMemberId ? leaderNames.get(g.leaderMemberId) ?? "à désigner" : "à désigner"} · {ms.length} membre(s)</p>
+                    <p className="mt-3 text-xs font-bold uppercase tracking-wide text-ccr-ink/50">Activités régulières</p>
+                    {acts.length ? (
+                      <ul className="mt-1 space-y-1 text-sm">
+                        {acts.map((e) => (
+                          <li key={e.id} className="flex items-start justify-between gap-2">
+                            <span>
+                              <span className="font-semibold">{DAYS.find((d) => d.key === e.dayOfWeek)?.label} {e.startTime}{e.endTime ? `-${e.endTime}` : ""}</span> · {e.title}
+                              {e.description ? <span className="block text-xs text-ccr-ink/55">{e.description}</span> : null}
+                            </span>
+                            {manage ? (
+                              <form action={deleteDepartmentEvent}>
+                                <input type="hidden" name="id" value={e.id} />
+                                <button type="submit" className="text-xs text-ccr-magenta hover:underline" title="Retirer">Retirer</button>
+                              </form>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-1 text-sm text-ccr-ink/55">Aucune activité enregistrée pour l&rsquo;instant.</p>
+                    )}
+                    {manage ? (
+                      <details className="mt-3">
+                        <summary className="cursor-pointer text-sm font-semibold text-ccr-magenta">+ Ajouter une activité de {g.name}</summary>
+                        <form action={addDepartmentEvent} className="mt-2 space-y-2">
+                          <input type="hidden" name="departmentId" value={dept.id} />
+                          <input type="hidden" name="subgroupId" value={g.id} />
+                          <Input name="title" placeholder="Ex. Étude biblique, sortie, répétition" required />
+                          <div className="grid grid-cols-2 gap-2">
+                            <Select name="type" defaultValue="OTHER" options={Object.entries(EVENT_TYPES)} />
+                            <Select name="dayOfWeek" defaultValue="SATURDAY" options={DAYS.map((d) => [d.key, d.label])} />
+                            <Input name="startTime" type="time" required />
+                            <Input name="endTime" type="time" />
+                          </div>
+                          <Textarea name="description" rows={2} placeholder="Précision : lieu, fréquence (chaque semaine, 1er samedi du mois…)" />
+                          <Button type="submit">Ajouter</Button>
+                        </form>
+                      </details>
+                    ) : null}
+                    {ms.length ? <p className="mt-3 text-xs text-ccr-ink/60">{ms.map((m) => fullName(m.member)).join(", ")}</p> : null}
+                  </div>
+                );
+              })}
+            </div>
+            {(() => {
+              const sans = equipe.filter((m) => !m.subgroupId);
+              return sans.length ? (
+                <div className="mt-5 rounded-2xl border border-ccr-magenta/20 bg-ccr-magenta/5 p-4">
+                  <p className="font-semibold">À intégrer dans un groupe ({sans.length})</p>
+                  <p className="text-xs text-ccr-ink/60">Les responsables de groupe les relancent et les accueillent, comme les nouveaux venus.</p>
+                  <ul className="mt-3 divide-y divide-ccr-ink/5">
+                    {sans.map((m) => (
+                      <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
+                        <span className="min-w-0 flex-1 text-sm font-semibold">{fullName(m.member)}</span>
+                        {m.member.phone ? (
+                          <a
+                            href={waLink(m.member.phone, `Bonjour ${m.member.firstName}, la Jeunesse de CCR Casablanca se retrouve en deux groupes, ${subgroups.map((g) => g.name).join(" et ")}. On aimerait t'accueillir dans l'un d'eux : quand es-tu disponible pour en parler ?`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${WA_BUTTON}`}
+                          >
+                            <WhatsAppGlyph className="h-3.5 w-3.5" /> Relancer
+                          </a>
+                        ) : (
+                          <span className="text-xs text-ccr-ink/45">pas de téléphone</span>
+                        )}
+                        {manage ? (
+                          <form action={setMemberSubgroup} className="flex gap-1.5">
+                            <input type="hidden" name="membershipId" value={m.id} />
+                            <Select name="subgroupId" defaultValue="" empty="Choisir un groupe" options={subgroups.map((g) => [g.id, g.name])} className="mt-0 py-1.5 text-sm" />
+                            <Button type="submit" variant="secondary" className="px-3 py-1.5">OK</Button>
+                          </form>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null;
+            })()}
           </Card>
         ) : null}
         {hasLeads ? (

@@ -5,7 +5,7 @@ import { rolesFor } from "@/lib/department-roles";
 
 // Département et rôle : le rôle dépend du département choisi. Une personne
 // qui cherche où servir coche les départements qui l'intéressent.
-export function DepartmentStep({ departments, field }: { departments: { id: string; name: string }[]; field: string }) {
+export function DepartmentStep({ departments, field, subgroups = {} }: { departments: { id: string; name: string }[]; field: string; subgroups?: Record<string, { id: string; name: string }[]> }) {
   const [choice, setChoice] = useState("");
   const dept = departments.find((d) => d.id === choice);
   const roles = dept ? rolesFor(dept.name) : [];
@@ -37,7 +37,20 @@ export function DepartmentStep({ departments, field }: { departments: { id: stri
           </div>
         </fieldset>
       ) : dept ? (
-        // Le rôle n'existe que dans un département : sans département, pas de rôle.
+        <>
+        {subgroups[dept.id]?.length ? (
+          <label className="block">
+            <span className="text-sm font-semibold text-ccr-ink">Mon groupe dans ce département</span>
+            <select key={`g-${choice}`} name="subgroupId" className={field} defaultValue="">
+              <option value="">Pas encore de groupe</option>
+              {subgroups[dept.id].map((g) => (
+                <option key={g.id} value={g.id}>{g.name}</option>
+              ))}
+            </select>
+            <span className="mt-1 block text-xs text-ccr-ink/55">Sans groupe, un responsable vous contactera pour vous accueillir.</span>
+          </label>
+        ) : null}
+        {/* Le rôle n'existe que dans un département : sans département, pas de rôle. */}
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Mon rôle dans ce département</span>
           <select key={choice} name="departmentRole" className={field} defaultValue="">
@@ -47,6 +60,7 @@ export function DepartmentStep({ departments, field }: { departments: { id: stri
             ))}
           </select>
         </label>
+        </>
       ) : null}
     </>
   );

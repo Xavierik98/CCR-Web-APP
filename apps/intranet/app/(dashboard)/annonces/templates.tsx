@@ -13,7 +13,7 @@ const TEMPLATES = [
     key: "zoom",
     label: "Culte en ligne (lien Zoom)",
     title: "Culte dominical en ligne",
-    body: () => "*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : [collez ici le lien Zoom]\n\nBon moment à tous.\n\n_Communication CCR Casablanca_",
+    body: (link?: string | null) => `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : ${link || "[collez ici le lien Zoom]"}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
   },
   {
     key: "audio",
@@ -29,7 +29,7 @@ const TEMPLATES = [
   },
 ];
 
-export function TemplatePicker({ initial }: { initial?: string }) {
+export function TemplatePicker({ initial, meetingUrl }: { initial?: string; meetingUrl?: string | null }) {
   function apply(key: string) {
     const t = TEMPLATES.find((x) => x.key === key);
     if (!t) return;
@@ -38,7 +38,7 @@ export function TemplatePicker({ initial }: { initial?: string }) {
     const body = form?.elements.namedItem("body") as HTMLTextAreaElement | null;
     if (title) title.value = t.title;
     if (body) {
-      body.value = t.body();
+      body.value = t.body(meetingUrl);
       body.focus();
       const at = body.value.indexOf("[");
       if (at >= 0) body.setSelectionRange(at, body.value.indexOf("]", at) + 1);

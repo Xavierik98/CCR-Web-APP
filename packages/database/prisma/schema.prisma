@@ -177,6 +177,8 @@ model Department {
   events      DepartmentEvent[]
   leads       ServiceLead[]
   setting     DepartmentSetting?
+  subgroups   DepartmentSubgroup[]
+  lessons     EcodimLesson[]
 }
 
 // Événements récurrents d'un département (répétitions, prières, nettoyage, annonces).
@@ -196,6 +198,8 @@ model DepartmentEvent {
   isActive        Boolean               @default(true)
   createdAt       DateTime              @default(now())
   updatedAt       DateTime              @updatedAt
+  // Activité propre à un sous-groupe (Eden, Bethel…), sinon tout le département.
+  subgroupId      String?
 }
 
 // Lead désigné par le responsable du département pour diriger les chants
@@ -219,6 +223,8 @@ model DepartmentSetting {
   department       Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   whatsappGroupUrl String?
   updatedAt        DateTime   @updatedAt
+  // Lien de réunion du culte en ligne (Zoom…), réutilisé dans les annonces.
+  meetingUrl       String?
 }
 
 // Une personne peut servir dans plusieurs départements, avec une fonction
@@ -234,6 +240,8 @@ model DepartmentMembership {
   @@unique([memberId, departmentId])
   // Numéro du badge dans le département (CCR-COM-002), donné à la première impression.
   badgeNumber  Int?
+  // Sous-groupe du département (Jeunesse : Eden ou Bethel).
+  subgroupId   String?
 }
 
 model Group {
@@ -779,4 +787,64 @@ model Announcement {
   updatedAt    DateTime           @updatedAt
 
   @@index([status, scheduledAt])
+}
+
+// Sous-groupes d'un département (Jeunesse : Eden et Bethel), avec leur
+// responsable chargé d'intégrer et de relancer les jeunes.
+model DepartmentSubgroup {
+  id             String     @id @default(cuid())
+  departmentId   String
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  leaderMemberId String?
+  createdAt      DateTime   @default(now())
+
+  @@unique([departmentId, name])
+}
+
+// Écodim : leçons et activités sur une ligne du temps, et niveau de chaque enfant.
+model EcodimLesson {
+  id           String           @id @default(cuid())
+  departmentId String
+  department   Department       @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  title        String
+  summary      String?
+  kind         String           @default("LECON") // LECON ou ACTIVITE (évaluation)
+  plannedFor   DateTime?
+  position     Int              @default(0)
+  done         Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+  progress     EcodimProgress[]
+
+  @@index([departmentId, position])
+}
+
+model EcodimProgress {
+  id        String       @id @default(cuid())
+  lessonId  String
+  lesson    EcodimLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  memberId  String
+  level     String       // ACQUIS, EN_COURS, A_REVOIR
+  updatedAt DateTime     @updatedAt
+  updatedBy String?
+
+  @@unique([lessonId, memberId])
+}
+
+// Certificats vérifiables (Gospel Culture Day…) : créés dans l'intranet,
+// vérifiés publiquement sur le site grâce au code ou au QR code.
+model Certificate {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  recipientName String
+  eventName     String
+  eventDate     DateTime
+  mention       String?
+  memberId      String?
+  issuedAt      DateTime  @default(now())
+  issuedBy      String
+  revokedAt     DateTime?
+
+  @@index([eventName])
 }

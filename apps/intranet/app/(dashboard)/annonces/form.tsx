@@ -8,12 +8,12 @@ type Initial = { id: string; title: string; body: string; images: string[]; audi
 
 // Formulaire d'annonce : texte (mise en forme WhatsApp), jusqu'à 4 photos,
 // jour et heure de publication, répétition hebdomadaire.
-export function AnnouncementForm({ initial, modele }: { initial: Initial; modele?: string }) {
+export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Initial; modele?: string; meetingUrl?: string | null }) {
   const env = supabaseEnv();
   return (
     <Card>
       <form id="annonce-form" action={saveAnnouncement} className="space-y-4">
-        {initial ? <input type="hidden" name="id" value={initial.id} /> : <TemplatePicker initial={modele} />}
+        {initial ? <input type="hidden" name="id" value={initial.id} /> : <TemplatePicker initial={modele} meetingUrl={meetingUrl} />}
         <Field label="Titre (pour vous repérer)">
           <Input name="title" required maxLength={120} defaultValue={initial?.title} placeholder="Ex. Culte de dimanche, Banquet du 31" />
         </Field>

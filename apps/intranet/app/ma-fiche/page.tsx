@@ -10,6 +10,7 @@ import { DepartmentStep } from "./department-step";
 import { FicheSteps } from "./fiche-steps";
 import { ResidencySection } from "./residency-section";
 import { ProfileChoice } from "./profile-choice";
+import { subgroupsByDepartment } from "@/lib/subgroups";
 
 export const metadata: Metadata = {
   title: "Ma fiche membre | CCR Famille",
@@ -44,7 +45,7 @@ export default async function MaFichePage({
   const { merci, erreur, nouveau, profil } = await searchParams;
   // Lien ou affiche « nouveaux venus » : ?nouveau=1 présélectionne le choix.
   const initial = nouveau ? "nouveau" : profil === "membre" ? "membre" : null;
-  const departments = merci ? [] : await prisma.department.findMany({ orderBy: { name: "asc" } });
+  const [departments, subgroups] = merci ? [[], {}] : await Promise.all([prisma.department.findMany({ orderBy: { name: "asc" } }), subgroupsByDepartment()]);
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-ccr-cream via-white to-ccr-cream">
@@ -135,7 +136,7 @@ export default async function MaFichePage({
                   hint: "Le département est le lieu où vous servez ; la fonction est votre titre dans l'église. Laissez vide si vous ne servez pas encore.",
                   content: (
                     <>
-                      <DepartmentStep departments={departments.map((d) => ({ id: d.id, name: d.name }))} field={field} />
+                      <DepartmentStep departments={departments.map((d) => ({ id: d.id, name: d.name }))} field={field} subgroups={subgroups} />
                       <Champ label="Fonction dans l'église">
                         <select name="function" className={field} defaultValue="">
                           <option value="">Aucune fonction particulière</option>

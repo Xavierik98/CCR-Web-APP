@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { categoryFromTitle } from "@/lib/members";
 import { assignFollowUp } from "@/lib/follow-up";
+import { askSubgroupLeadersToIntegrate } from "@/lib/subgroups";
 
 // Champs qu'une fiche peut écrire sur un membre.
 const SUBMISSION_FIELDS = [
@@ -38,7 +39,7 @@ async function applyResidency(memberId: string, sub: { residencyStatus: import("
   else await prisma.socialSupportRecord.create({ data: { memberId, residencyStatus: sub.residencyStatus ?? "IN_PROGRESS", ...data } });
 }
 
-type Dept = { departmentId: string; role: string | null };
+type Dept = { departmentId: string; role: string | null; subgroupId?: string | null };
 
 function departmentsOf(raw: unknown): Dept[] {
   return Array.isArray(raw)
@@ -46,15 +47,22 @@ function departmentsOf(raw: unknown): Dept[] {
     : [];
 }
 
-async function applyDepartments(memberId: string, depts: Dept[]) {
+async function applyDepartments(memberId: string, depts: Dept[], createdById?: string) {
   const known = new Set((await prisma.department.findMany({ select: { id: true } })).map((d) => d.id));
+  const subgroups = await prisma.departmentSubgroup.findMany({ select: { id: true, departmentId: true } });
   for (const d of depts.filter((d) => known.has(d.departmentId))) {
-    await prisma.departmentMembership.upsert({
+    const subgroupId = d.subgroupId && subgroups.some((s) => s.id === d.subgroupId && s.departmentId === d.departmentId) ? d.subgroupId : null;
+    const ms = await prisma.departmentMembership.upsert({
       where: { memberId_departmentId: { memberId, departmentId: d.departmentId } },
-      create: { memberId, departmentId: d.departmentId, role: d.role },
+      create: { memberId, departmentId: d.departmentId, role: d.role, subgroupId },
       // On n'efface pas une fonction existante avec une valeur vide.
-      update: d.role ? { role: d.role } : {},
+      update: { ...(d.role ? { role: d.role } : {}), ...(subgroupId ? { subgroupId } : {}) },
     });
+    // Département à sous-groupes (Jeunesse) sans groupe choisi : les
+    // responsables des groupes sont chargés de l'intégrer.
+    if (!ms.subgroupId && subgroups.some((s) => s.departmentId === d.departmentId)) {
+      await askSubgroupLeadersToIntegrate(memberId, d.departmentId, createdById);
+    }
   }
 }
 
@@ -88,7 +96,7 @@ export async function mergeSubmission(formData: FormData) {
   const fromTitle = categoryFromTitle((data.title as string | undefined) ?? member.title);
   if (fromTitle && member.category !== "CHILD" && !apply.has("category")) data.category = fromTitle;
   await prisma.member.update({ where: { id: memberId }, data });
-  if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments));
+  if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
   await applyResidency(memberId, sub);
   await prisma.memberSubmission.update({
     where: { id },
@@ -123,7 +131,7 @@ export async function createFromSubmission(formData: FormData) {
           .join("\n\n") || null,
     },
   });
-  await applyDepartments(member.id, departmentsOf(sub.departments));
+  await applyDepartments(member.id, departmentsOf(sub.departments), user.id);
   await applyResidency(member.id, sub);
   await prisma.memberSubmission.update({
     where: { id },

@@ -16,10 +16,12 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
   const user = await requireUser();
   if (!(await canManageAnnouncements(user))) redirect("/tableau-de-bord?erreur=role");
   const { enregistre, annule, erreur, modele } = await searchParams;
-  const [aPublier, aVenir, publiees] = await Promise.all([
+  const [aPublier, aVenir, publiees, meeting] = await Promise.all([
     prisma.announcement.findMany({ where: { status: "REMINDED" }, orderBy: { scheduledAt: "asc" } }),
     prisma.announcement.findMany({ where: { status: "SCHEDULED" }, orderBy: { scheduledAt: "asc" } }),
     prisma.announcement.findMany({ where: { status: "PUBLISHED" }, orderBy: { publishedAt: "desc" }, take: 15 }),
+    // Lien Zoom enregistré par la Communication.
+    prisma.departmentSetting.findFirst({ where: { meetingUrl: { not: null }, department: { name: { contains: "communication", mode: "insensitive" } } }, select: { meetingUrl: true } }),
   ]);
 
   const Item = ({ a, meta }: { a: (typeof aVenir)[number]; meta: string }) => (
@@ -62,7 +64,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
       <div className="grid gap-8 xl:grid-cols-[1.1fr_1fr]">
         <section>
           <h2 className="mb-3 font-display text-xl font-bold">Programmer une annonce</h2>
-          <AnnouncementForm initial={null} modele={modele} />
+          <AnnouncementForm initial={null} modele={modele} meetingUrl={meeting?.meetingUrl} />
         </section>
         <section className="space-y-8">
           <div>

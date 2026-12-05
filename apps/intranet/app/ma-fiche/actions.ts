@@ -74,7 +74,8 @@ export async function submitFiche(formData: FormData) {
   const departmentId = text(formData, "departmentId");
   const chosen = allDepartments.find((d) => d.id === departmentId);
   const role = text(formData, "departmentRole");
-  const departments = chosen ? [{ departmentId: chosen.id, role: role && rolesFor(chosen.name).includes(role) ? role : null }] : [];
+  const subgroup = text(formData, "subgroupId", 40);
+  const departments = chosen ? [{ departmentId: chosen.id, role: role && rolesFor(chosen.name).includes(role) ? role : null, subgroupId: subgroup }] : [];
 
   const fiche = await prisma.memberSubmission.create({
     data: {

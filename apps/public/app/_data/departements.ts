@@ -1,6 +1,6 @@
 // Liste mise à jour le 25/11 : Coiffure, Couture et stylisme et Patisserie
 // retirés. Finance + Trésorerie fusionnés en "Finances". Communication +
-// Média + Infographie + Informatique fusionnés en "Communication & Digital".
+// Média + Infographie + Informatique fusionnés en "Communication et Média".
 // Ajout de "Service d'ordre" (accueil, protocole) le 26/11. Ajout le 03/12 de
 // l'Intercession, de la Jeunesse (JCCR) et de l'Écodim : la liste reprend les
 // huit départements de l'intranet. Couleurs : celles du logo.
@@ -23,7 +23,7 @@ export const DEPARTEMENTS: Departement[] = [
     categorie: "Ministère",
   },
   {
-    nom: "Communication & Digital",
+    nom: "Communication et Média",
     icone: "communication",
     couleur: "blue",
     description:
