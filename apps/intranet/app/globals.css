@@ -60,3 +60,20 @@ body {
     transform: none;
   }
 }
+
+/* Badges : 320 × 507 px à l'écran, format carte CR80 (54 × 85,6 mm) à l'impression. */
+.ccr-badge {
+  width: 320px;
+  height: 507px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media print {
+  .ccr-badge {
+    zoom: 0.6375;
+    box-shadow: none !important;
+  }
+  .ccr-badge-sheet {
+    break-inside: avoid;
+  }
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button, Card, Notice, PageHeader } from "@/components/ui";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { canEdit, requireAccess } from "@/lib/auth";
-import { absentees, lastSundayId, monthlyGrowth, sundayStats } from "@/lib/attendance-stats";
+import { absentees, lastSundayId, monthlyGrowth, protocolRanking, sundayStats } from "@/lib/attendance-stats";
 import { waLink } from "@/lib/whatsapp";
 import { assignAbsentRelances } from "./actions";
 
@@ -45,6 +45,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
   const best = current.reduce<(typeof current)[number] | null>((b, s) => (!b || s.total > b.total ? s : b), null);
   const max = Math.max(1, ...current.map((s) => s.total));
   const lastId = lastSundayId(stats);
+  const protocole = await protocolRanking(month);
   const abs = lastId ? await absentees(lastId) : null;
   const canAssign = canEdit(user.role, "presences") || canEdit(user.role, "suivi");
 
@@ -123,6 +124,35 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
               </li>
             ))}
           </ul>
+        )}
+      </Card>
+
+      <Card className="mb-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-display text-lg font-bold">Protocole : accueil et pointage</h3>
+          <p className="text-xs text-ccr-ink/55">Personnes pointées grâce au QR code du badge de chacun, ce mois-ci.</p>
+        </div>
+        {protocole.length ? (
+          <ol className="mt-4 space-y-2">
+            {protocole.map((p, i) => (
+              <li key={p.member.id} className="flex items-center gap-3">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black ${
+                    i === 0 ? "bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-ccr-ink" : i === 1 ? "bg-gradient-to-br from-ccr-sky to-ccr-blue text-white" : i === 2 ? "bg-gradient-to-br from-ccr-pink to-ccr-magenta text-white" : "bg-ccr-ink/5 text-ccr-ink/60"
+                  }`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{p.member.firstName} {p.member.lastName}</span>
+                <span className="h-2 w-24 overflow-hidden rounded-full bg-ccr-ink/5 sm:w-40">
+                  <span className="block h-full rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange" style={{ width: `${(100 * p.count) / protocole[0].count}%` }} />
+                </span>
+                <span className="w-10 text-right font-display text-lg font-black">{p.count}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mt-3 text-sm text-ccr-ink/55">Aucun pointage par badge ce mois-ci. Imprimez les badges du service d&rsquo;ordre (menu Badges) : leur verso porte le QR code de présence.</p>
         )}
       </Card>
 

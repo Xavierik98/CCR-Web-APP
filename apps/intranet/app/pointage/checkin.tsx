@@ -9,7 +9,7 @@ const KEY = "ccr-pointage-moi";
 
 // Je retrouve mon nom, je confirme : présence enregistrée. L'appareil se
 // souvient de la personne pour les dimanches suivants.
-export function CheckIn() {
+export function CheckIn({ via }: { via?: string }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Person[] | null>(null);
   const [chosen, setChosen] = useState<Person | null>(null);
@@ -39,7 +39,7 @@ export function CheckIn() {
 
   function confirm(p: Person) {
     start(async () => {
-      const r = await checkMeIn(p.id);
+      const r = await checkMeIn(p.id, via ?? null);
       if (!r.ok) return setClosed(r.reason === "ferme");
       try {
         localStorage.setItem(KEY, JSON.stringify(p));

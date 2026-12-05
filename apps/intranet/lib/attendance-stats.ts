@@ -188,3 +188,21 @@ export async function monthlyGrowth(months = 12): Promise<MonthGrowth[]> {
   }
   return out;
 }
+
+// Protocole : nombre de pointages faits grâce au QR code de chaque badge.
+export async function protocolRanking(month: string) {
+  const start = new Date(`${month}-01T00:00:00Z`);
+  const end = new Date(start);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  const rows = await prisma.attendance.groupBy({
+    by: ["viaMemberId"],
+    where: { viaMemberId: { not: null }, present: true, event: { startAt: { gte: start, lt: end } } },
+    _count: true,
+  });
+  const ids = rows.map((r) => r.viaMemberId!).filter(Boolean);
+  const members = await prisma.member.findMany({ where: { id: { in: ids } }, select: { id: true, firstName: true, lastName: true, photoUrl: true } });
+  return rows
+    .map((r) => ({ member: members.find((m) => m.id === r.viaMemberId), count: r._count }))
+    .filter((r): r is { member: (typeof members)[number]; count: number } => !!r.member)
+    .sort((a, b) => b.count - a.count);
+}

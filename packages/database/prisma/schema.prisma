@@ -159,6 +159,8 @@ model Member {
   followUpBy         String?
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
+  // Photo du badge.
+  photoUrl           String?
 }
 
 model Department {
@@ -230,6 +232,8 @@ model DepartmentMembership {
   role         String?
 
   @@unique([memberId, departmentId])
+  // Numéro du badge dans le département (CCR-COM-002), donné à la première impression.
+  badgeNumber  Int?
 }
 
 model Group {
@@ -271,6 +275,8 @@ model Attendance {
   present       Boolean       @default(true)
   checkedInAt   DateTime      @default(now())
   checkInMethod CheckInMethod @default(MANUAL)
+  // Membre du protocole dont le badge (QR code) a servi au pointage.
+  viaMemberId   String?
 
   @@unique([memberId, eventId])
 }

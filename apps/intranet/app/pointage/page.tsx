@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 // Page ouverte par le QR code de présence (accueil, protocole) : sans
 // connexion, chacun retrouve son nom et valide sa présence au culte du jour.
-export default async function PointagePublicPage() {
+export default async function PointagePublicPage({ searchParams }: { searchParams: Promise<{ par?: string }> }) {
+  const { par } = await searchParams;
   const event = await currentService();
   const when = event?.startAt.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Casablanca" });
   return (
@@ -24,7 +25,7 @@ export default async function PointagePublicPage() {
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-ccr-spectrum" />
       </div>
       <div className="relative z-10 mx-auto -mt-10 max-w-md px-4 pb-12">
-        <CheckIn />
+        <CheckIn via={par && /^[\w-]{1,40}$/.test(par) ? par : undefined} />
       </div>
     </main>
   );

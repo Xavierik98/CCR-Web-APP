@@ -27,6 +27,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/presences", label: "Présences", icon: "check", module: "presences" },
   { href: "/departements", label: "Départements", icon: "layers", module: "departements" },
   { href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
+  { href: "/badges", label: "Badges", icon: "key", module: "departements" },
   { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
   { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
   { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
