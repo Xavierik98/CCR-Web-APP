@@ -8,7 +8,9 @@ import { canEdit, requireAccess } from "@/lib/auth";
 import { formatDate } from "@/lib/labels";
 import { eventReport } from "@/lib/pastor-report";
 import { autoSendAvailable, recipientPhone, waLink } from "@/lib/whatsapp";
-import { deleteEvent, sendPastorReportNow, setOnlineCount } from "../actions";
+import { addNewcomer, deleteEvent, sendPastorReportNow, setOnlineCount } from "../actions";
+import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
+import { siteOrigin } from "@/lib/tasks";
 import { Checklist } from "./checklist";
 import { guessCategory } from "@/lib/gender-guess";
 
@@ -17,11 +19,11 @@ export default async function PointagePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ rapport?: string; enligne?: string }>;
+  searchParams: Promise<{ rapport?: string; enligne?: string; nouveau?: string; connu?: string; nouveau_erreur?: string }>;
 }) {
   const user = await requireAccess("presences");
   const { id } = await params;
-  const { rapport, enligne } = await searchParams;
+  const { rapport, enligne, nouveau, connu, nouveau_erreur } = await searchParams;
 
   const event = await prisma.serviceEvent.findUnique({
     where: { id },
@@ -70,6 +72,8 @@ export default async function PointagePage({
       {locked && canEdit(user.role, "presences") ? (
         <Notice tone="magenta">Pointage clôturé : la date du culte est passée, il ne peut plus être modifié. Seul le super administrateur peut le corriger.</Notice>
       ) : null}
+
+      {editable || nouveau ? <NewcomerCard eventId={event.id} editable={editable} added={nouveau} known={!!connu} error={nouveau_erreur} /> : null}
 
       <Checklist
         eventId={event.id}
@@ -139,5 +143,81 @@ export default async function PointagePage({
         </form>
       ) : null}
     </>
+  );
+}
+
+const NEWCOMER_ERRORS: Record<string, string> = {
+  nom: "Indiquez au moins le prénom (lettres uniquement).",
+  telephone: "Numéro non conforme. Exemple : 06 12 34 56 78.",
+  categorie: "Choisissez homme, femme ou enfant.",
+};
+
+// Nouveau venu : ajout express pendant le culte, suivi attribué
+// automatiquement, puis lien « Ma fiche » à lui envoyer.
+async function NewcomerCard({ eventId, editable, added, known, error }: { eventId: string; editable: boolean; added?: string; known: boolean; error?: string }) {
+  const m = added
+    ? await prisma.member.findUnique({
+        where: { id: added },
+        select: { firstName: true, lastName: true, phone: true, group: { select: { name: true, leader: { select: { firstName: true, lastName: true } } } } },
+      })
+    : null;
+  const ficheUrl = `${await siteOrigin()}/ma-fiche`;
+  const field = "w-full rounded-2xl border border-ccr-ink/10 bg-white px-4 py-2.5 text-base outline-none focus:border-ccr-gold md:text-sm";
+  return (
+    <Card className="mb-6">
+      <div id="nouveau" className="scroll-mt-24" />
+      {m ? (
+        <div className="mb-4 rounded-2xl border-l-4 border-ccr-sky bg-ccr-sky/10 px-4 py-3 text-sm">
+          <p className="font-semibold">
+            {known ? `${m.firstName} ${m.lastName} était déjà dans la base : marqué(e) présent(e).` : `${m.firstName} ${m.lastName} est ajouté(e) et marqué(e) présent(e).`}
+          </p>
+          {!known ? (
+            <p className="mt-0.5 text-ccr-ink/70">
+              {m.group ? `Suivi confié à ${m.group.leader ? `${m.group.leader.firstName} ${m.group.leader.lastName}` : m.group.name} (tâche envoyée).` : "Suivi : à confier depuis la page Suivi."}
+            </p>
+          ) : null}
+          {m.phone ? (
+            <a
+              href={waLink(m.phone, `Bonjour ${m.firstName}, bienvenue à CCR Casablanca ! Pour mieux te connaître et t'accompagner, peux-tu remplir ta fiche (2 minutes) : ${ficheUrl}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`mt-2 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold ${WA_BUTTON}`}
+            >
+              <WhatsAppGlyph className="h-3.5 w-3.5" /> Lui envoyer le lien « Ma fiche »
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      {editable ? (
+        <details open={!!error}>
+          <summary className="cursor-pointer list-none">
+            <span className="flex items-center justify-between gap-3">
+              <span>
+                <span className="block font-display text-lg font-bold">Un nouveau venu ?</span>
+                <span className="block text-sm text-ccr-ink/60">Ajoutez-le en 10 secondes : il est marqué présent et confié au suivi.</span>
+              </span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream">+ Ajouter</span>
+            </span>
+          </summary>
+          {error && NEWCOMER_ERRORS[error] ? <p className="mt-3 text-sm text-ccr-magenta">{NEWCOMER_ERRORS[error]}</p> : null}
+          <form action={addNewcomer} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end">
+            <input type="hidden" name="eventId" value={eventId} />
+            <label className="block text-sm font-semibold">Prénom *<input name="firstName" required className={`mt-1 ${field}`} /></label>
+            <label className="block text-sm font-semibold">Nom<input name="lastName" className={`mt-1 ${field}`} /></label>
+            <label className="block text-sm font-semibold">Téléphone<input name="phone" type="tel" placeholder="06 12 34 56 78" className={`mt-1 ${field}`} /></label>
+            <fieldset className="flex gap-1.5">
+              <legend className="mb-1 text-sm font-semibold">C&rsquo;est *</legend>
+              {[["MAN", "Un homme"], ["WOMAN", "Une femme"], ["CHILD", "Un enfant"]].map(([v, l]) => (
+                <label key={v} className="cursor-pointer">
+                  <input type="radio" name="category" value={v} required className="peer sr-only" />
+                  <span className="block rounded-full border border-ccr-ink/15 px-3 py-2.5 text-xs font-semibold peer-checked:border-ccr-ink peer-checked:bg-ccr-ink peer-checked:text-ccr-cream">{l}</span>
+                </label>
+              ))}
+            </fieldset>
+            <Button type="submit">Ajouter</Button>
+          </form>
+        </details>
+      ) : null}
+    </Card>
   );
 }

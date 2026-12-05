@@ -9,6 +9,9 @@ import { ensureOnlineMethod } from "@/lib/online-presence";
 import { eventReport } from "@/lib/pastor-report";
 import { casablancaToUtc, isSunday } from "@/lib/programme";
 import { sendWhatsApp } from "@/lib/whatsapp";
+import { assignFollowUp } from "@/lib/follow-up";
+import { findDuplicates } from "@/lib/members";
+import { checkField } from "@ccr/ui/src/validation";
 
 // Refuse toute modification d'un pointage clôturé (jour du culte passé).
 async function requireOpenEvent(eventId: string) {
@@ -143,4 +146,45 @@ export async function markReportSent(eventId: string) {
   await requireAccess("presences", "edit");
   await prisma.serviceEvent.update({ where: { id: eventId }, data: { attendanceReportSentAt: new Date() } });
   revalidatePath(`/presences/${eventId}`);
+}
+
+// Nouveau venu au culte : fiche membre créée en quelques secondes, marqué
+// présent, et confié aussitôt à un groupe de suivi. Il complétera sa fiche
+// plus tard avec le lien « Ma fiche ».
+export async function addNewcomer(formData: FormData) {
+  const eventId = String(formData.get("eventId") ?? "");
+  const user = await requireOpenEvent(eventId);
+  const firstName = String(formData.get("firstName") ?? "").trim().slice(0, 80);
+  const lastName = String(formData.get("lastName") ?? "").trim().toUpperCase().slice(0, 80);
+  const phone = String(formData.get("phone") ?? "").trim().slice(0, 30) || null;
+  const category = String(formData.get("category") ?? "") as MemberCategory;
+  const back = `/presences/${eventId}`;
+  if (!firstName || checkField("name", firstName) || (lastName && checkField("name", lastName))) redirect(`${back}?nouveau_erreur=nom#nouveau`);
+  if (phone && checkField("phone", phone)) redirect(`${back}?nouveau_erreur=telephone#nouveau`);
+  if (!["MAN", "WOMAN", "CHILD"].includes(category)) redirect(`${back}?nouveau_erreur=categorie#nouveau`);
+
+  // Même téléphone qu'une fiche existante : c'est quelqu'un qu'on connaît déjà.
+  const known = phone ? (await findDuplicates({ firstName, lastName, phone }, undefined, 1)).find((d) => d.score >= 10) : undefined;
+  const event = await prisma.serviceEvent.findUniqueOrThrow({ where: { id: eventId }, select: { startAt: true } });
+  const member =
+    known?.member ??
+    (await prisma.member.create({
+      data: {
+        firstName,
+        lastName,
+        phone,
+        category,
+        membershipStatus: "ACTIVE",
+        notes: `Nouveau venu le ${event.startAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Casablanca" })}.`,
+      },
+    }));
+  await prisma.attendance.upsert({
+    where: { memberId_eventId: { memberId: member.id, eventId } },
+    create: { memberId: member.id, eventId, present: true, checkInMethod: "MANUAL" },
+    update: { present: true },
+  });
+  if (!known) await assignFollowUp(member.id, user.id);
+  revalidatePath(back);
+  revalidatePath("/suivi");
+  redirect(`${back}?nouveau=${member.id}${known ? "&connu=1" : ""}#nouveau`);
 }

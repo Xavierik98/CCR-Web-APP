@@ -147,13 +147,15 @@ export async function assignRelances(eventId: string, createdById?: string | nul
 export type MonthGrowth = { month: string; sundays: number; average: number; absents: number; newcomers: number };
 
 // Croissance sur les derniers mois : moyenne des présents par dimanche,
-// habitués absents (cumul des dimanches du mois) et nouveaux venus par « Ma fiche ».
+// habitués absents (cumul des dimanches du mois) et nouveaux venus (« Ma fiche » ou pointage).
 export async function monthlyGrowth(months = 12): Promise<MonthGrowth[]> {
   const stats = await sundayStats();
   const ids = stats.map((s) => s.id);
-  const [rows, fiches] = await Promise.all([
+  const [rows, fiches, venus] = await Promise.all([
     prisma.attendance.findMany({ where: { present: true, eventId: { in: ids } }, select: { memberId: true, eventId: true } }),
     prisma.memberSubmission.findMany({ where: { status: "CREATED" }, select: { reviewedAt: true, createdAt: true } }),
+    // Ajoutés pendant le pointage (« Un nouveau venu ? »).
+    prisma.member.findMany({ where: { notes: { startsWith: "Nouveau venu" } }, select: { createdAt: true } }),
   ]);
   const byEvent = new Map<string, Set<string>>();
   for (const r of rows) byEvent.set(r.eventId, (byEvent.get(r.eventId) ?? new Set()).add(r.memberId));
@@ -179,7 +181,9 @@ export async function monthlyGrowth(months = 12): Promise<MonthGrowth[]> {
       sundays: list.length,
       average: list.length ? Math.round(list.reduce((n, s) => n + s.total, 0) / list.length) : 0,
       absents: list.reduce((n, s) => n + (absentsOf.get(s.id) ?? 0), 0),
-      newcomers: fiches.filter((f) => (f.reviewedAt ?? f.createdAt).toISOString().startsWith(month)).length,
+      newcomers:
+        fiches.filter((f) => (f.reviewedAt ?? f.createdAt).toISOString().startsWith(month)).length +
+        venus.filter((v) => v.createdAt.toISOString().startsWith(month)).length,
     });
   }
   return out;

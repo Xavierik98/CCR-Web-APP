@@ -1,0 +1,58 @@
+"use server";
+
+import { prisma } from "@ccr/database";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { canManageAnnouncements, sendDueReminders } from "@/lib/announcements";
+import { casablancaToUtc } from "@/lib/programme";
+
+async function requireManager() {
+  const user = await requireUser();
+  if (!(await canManageAnnouncements(user))) redirect("/tableau-de-bord?erreur=role");
+  return user;
+}
+
+const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max) || null;
+
+export async function saveAnnouncement(formData: FormData) {
+  const user = await requireManager();
+  const id = text(formData, "id", 40);
+  const title = text(formData, "title", 120);
+  const body = text(formData, "body", 4000);
+  const day = text(formData, "date", 10);
+  const time = text(formData, "time", 5);
+  const back = id ? `/annonces/${id}?modifier=1&` : "/annonces?";
+  if (!title || !body) redirect(`${back}erreur=contenu`);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time)) redirect(`${back}erreur=date`);
+  const images = ["image1", "image2", "image3", "image4"].map((k) => text(formData, k, 600)).filter((u): u is string => !!u && /^https:\/\//.test(u));
+  const data = { title: title!, body: body!, images, scheduledAt: casablancaToUtc(day!, time!), repeatWeekly: formData.get("repeatWeekly") === "on" };
+  if (id) {
+    await prisma.announcement.updateMany({ where: { id, status: "SCHEDULED" }, data });
+  } else {
+    await prisma.announcement.create({ data: { ...data, createdBy: user.email } });
+  }
+  // Heure déjà passée : le rappel part tout de suite.
+  await sendDueReminders();
+  revalidatePath("/annonces");
+  redirect("/annonces?enregistre=1");
+}
+
+export async function markPublished(id: string) {
+  const user = await requireManager();
+  await prisma.announcement.updateMany({ where: { id, status: { in: ["SCHEDULED", "REMINDED"] } }, data: { status: "PUBLISHED", publishedAt: new Date(), publishedBy: user.email } });
+  // La tâche de publication est cochée pour tout le monde.
+  const a = await prisma.announcement.findUnique({ where: { id }, select: { title: true } });
+  if (a) await prisma.task.updateMany({ where: { title: `Annonce à publier maintenant : ${a.title}`, doneAt: null, description: { contains: `/annonces/${id}` } }, data: { doneAt: new Date() } });
+  revalidatePath("/annonces");
+  revalidatePath(`/annonces/${id}`);
+  return { ok: true };
+}
+
+export async function cancelAnnouncement(formData: FormData) {
+  await requireManager();
+  const id = String(formData.get("id") ?? "");
+  await prisma.announcement.updateMany({ where: { id, status: { in: ["SCHEDULED", "REMINDED"] } }, data: { status: "CANCELLED" } });
+  revalidatePath("/annonces");
+  redirect("/annonces?annule=1");
+}

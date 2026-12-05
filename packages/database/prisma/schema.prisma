@@ -741,3 +741,31 @@ model HouseChurch {
   notes        String?
   updatedAt    DateTime @default(now()) @updatedAt
 }
+
+// Annonces programmées pour le canal d'annonces de la communauté WhatsApp :
+// préparées à l'avance (texte, photos, jour et heure). À l'heure dite, le
+// responsable Communication est prévenu et publie en deux touches.
+enum AnnouncementStatus {
+  SCHEDULED
+  REMINDED
+  PUBLISHED
+  CANCELLED
+}
+
+model Announcement {
+  id           String             @id @default(cuid())
+  title        String
+  body         String
+  images       String[]           @default([])
+  scheduledAt  DateTime
+  repeatWeekly Boolean            @default(false)
+  status       AnnouncementStatus @default(SCHEDULED)
+  remindedAt   DateTime?
+  publishedAt  DateTime?
+  publishedBy  String?
+  createdBy    String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([status, scheduledAt])
+}

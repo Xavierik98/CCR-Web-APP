@@ -9,6 +9,7 @@ import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
 import { TopBar } from "@/components/top-bar";
 import { ROLE_LABELS, canEdit, canView, getDisplayName, requireUser, type Module } from "@/lib/auth";
 import { seesFollowUp } from "@/lib/follow-up";
+import { canManageAnnouncements } from "@/lib/announcements";
 import { pledgesToRemind } from "@/lib/pledges";
 import { signOut } from "../(auth)/login/actions";
 
@@ -28,6 +29,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
   { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
   { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
+  { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
   { href: "/fiches", label: "Fiches à valider", icon: "inbox", module: "fiches" },
   { href: "/messages", label: "Messages du site", icon: "megaphone", module: "messages" },
   { href: "/taches", label: "Tâches des responsables", icon: "list", module: "taches" },
@@ -44,7 +46,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await requireUser();
   // Tous les compteurs du menu en parallèle (cette mise en page s'exécute à
   // chaque page ouverte).
-  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi] = await Promise.all([
+  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi, annonces, annoncesDues] = await Promise.all([
     canView(user.role, "fiches") ? prisma.memberSubmission.count({ where: { status: "PENDING" } }) : 0,
     prisma.task.count({ where: { assigneeId: user.id, doneAt: null } }),
     user.role === "TREASURER" ? pledgesToRemind().then((l) => l.length) : 0,
@@ -53,10 +55,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     canEdit(user.role, "besoins") ? prisma.needsStatement.count({ where: { status: "SUBMITTED" } }) : 0,
     getDisplayName(user),
     seesFollowUp(user),
+    canManageAnnouncements(user),
+    prisma.announcement.count({ where: { status: "REMINDED" } }).catch(() => 0),
   ]);
 
   const items: NavItem[] = NAV.filter((n) =>
-    n.module === "suivi"
+    n.href === "/annonces"
+      ? annonces
+      : n.module === "suivi"
       ? suivi
       : n.href === "/utilisateurs/connexions"
         ? canEdit(user.role, "utilisateurs")
@@ -73,6 +79,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
               ? siteMessages
             : module === "besoins"
               ? needsToDecide
+            : n.href === "/annonces"
+              ? annoncesDues
             : n.href === "/mes-taches"
               ? myTasks + myReminders
               : undefined,
