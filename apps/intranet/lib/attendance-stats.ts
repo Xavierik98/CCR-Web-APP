@@ -143,3 +143,44 @@ export async function assignRelances(eventId: string, createdById?: string | nul
   }
   return { assignees, absents: res.list.length };
 }
+
+export type MonthGrowth = { month: string; sundays: number; average: number; absents: number; newcomers: number };
+
+// Croissance sur les derniers mois : moyenne des présents par dimanche,
+// habitués absents (cumul des dimanches du mois) et nouveaux venus par « Ma fiche ».
+export async function monthlyGrowth(months = 12): Promise<MonthGrowth[]> {
+  const stats = await sundayStats();
+  const ids = stats.map((s) => s.id);
+  const [rows, fiches] = await Promise.all([
+    prisma.attendance.findMany({ where: { present: true, eventId: { in: ids } }, select: { memberId: true, eventId: true } }),
+    prisma.memberSubmission.findMany({ where: { status: "CREATED" }, select: { reviewedAt: true, createdAt: true } }),
+  ]);
+  const byEvent = new Map<string, Set<string>>();
+  for (const r of rows) byEvent.set(r.eventId, (byEvent.get(r.eventId) ?? new Set()).add(r.memberId));
+  // Habitués absents de chaque dimanche (même règle que la relance).
+  const absentsOf = new Map<string, number>();
+  stats.forEach((s, i) => {
+    if (i < 1) return;
+    const seen = new Map<string, number>();
+    for (const prev of stats.slice(Math.max(0, i - 4), i)) for (const m of byEvent.get(prev.id) ?? []) seen.set(m, (seen.get(m) ?? 0) + 1);
+    const here = byEvent.get(s.id) ?? new Set();
+    absentsOf.set(s.id, [...seen].filter(([m, n]) => n >= 2 && !here.has(m)).length);
+  });
+  const now = new Date(new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) + "T12:00:00Z");
+  const out: MonthGrowth[] = [];
+  for (let k = months - 1; k >= 0; k--) {
+    const d = new Date(now);
+    d.setUTCDate(15);
+    d.setUTCMonth(d.getUTCMonth() - k);
+    const month = d.toISOString().slice(0, 7);
+    const list = stats.filter((s) => s.day.startsWith(month));
+    out.push({
+      month,
+      sundays: list.length,
+      average: list.length ? Math.round(list.reduce((n, s) => n + s.total, 0) / list.length) : 0,
+      absents: list.reduce((n, s) => n + (absentsOf.get(s.id) ?? 0), 0),
+      newcomers: fiches.filter((f) => (f.reviewedAt ?? f.createdAt).toISOString().startsWith(month)).length,
+    });
+  }
+  return out;
+}

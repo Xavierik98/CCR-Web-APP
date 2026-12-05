@@ -431,7 +431,7 @@ export default async function TableauDeBordPage({
               "aucun culte enregistré"
             )
           }
-          href={see.presences && dernier ? `/presences/${dernier.event.id}` : undefined}
+          href={see.presences ? "/presences/statistiques" : undefined}
         />
         {see.fiches ? (
           <StatCard icon="inbox" tone="magenta" label="Fiches à valider" value={fichesEnAttente} hint="envoyées par les membres" href="/fiches" />

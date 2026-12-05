@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button, Card, Notice, PageHeader } from "@/components/ui";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { canEdit, requireAccess } from "@/lib/auth";
-import { absentees, lastSundayId, sundayStats } from "@/lib/attendance-stats";
+import { absentees, lastSundayId, monthlyGrowth, sundayStats } from "@/lib/attendance-stats";
 import { waLink } from "@/lib/whatsapp";
 import { assignAbsentRelances } from "./actions";
 
@@ -34,7 +34,7 @@ function Delta({ value }: { value: number | null }) {
 export default async function StatistiquesPage({ searchParams }: { searchParams: Promise<{ mois?: string; attribue?: string; absents?: string; erreur?: string }> }) {
   const user = await requireAccess("presences");
   const { mois, attribue, absents: nbAbsents, erreur } = await searchParams;
-  const stats = await sundayStats();
+  const [stats, growth] = await Promise.all([sundayStats(), monthlyGrowth(12)]);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
   const month = mois && /^\d{4}-\d{2}$/.test(mois) ? mois : monthOf(today);
   const current = stats.filter((s) => monthOf(s.day) === month);
@@ -50,7 +50,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader title="Statistiques de présence" subtitle="Chaque dimanche comparé au précédent, le mois comparé au mois précédent, et les absents à relancer." back={{ href: "/presences", label: "Présences" }} />
+      <PageHeader title="Statistiques de présence" subtitle="Présences, absences et croissance : chaque dimanche comparé au précédent, chaque mois au précédent, et l'évolution sur 12 mois." back={{ href: "/presences", label: "Présences" }} />
       {attribue ? (
         <Notice>
           {Number(attribue) > 0 ? `Relances attribuées : ${nbAbsents} absent(s), réparti(s) entre ${attribue} responsable(s), dans « Mes tâches ».` : "Les relances de ce dimanche étaient déjà attribuées."}
@@ -124,6 +124,67 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
             ))}
           </ul>
         )}
+      </Card>
+
+      <Card className="mb-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="font-display text-lg font-bold">Croissance sur 12 mois</h3>
+          <p className="text-xs text-ccr-ink/55">Moyenne des présents par dimanche, nouveaux venus et absents relancés, mois par mois.</p>
+        </div>
+        {(() => {
+          const top = Math.max(1, ...growth.map((g) => g.average));
+          const withData = growth.filter((g) => g.sundays);
+          const first = withData[0];
+          const last = withData[withData.length - 1];
+          const trend = first && last && first !== last && first.average ? Math.round(((last.average - first.average) / first.average) * 100) : null;
+          return (
+            <>
+              {trend !== null ? (
+                <p className={`mt-2 text-sm font-semibold ${trend >= 0 ? "text-ccr-blue" : "text-ccr-magenta"}`}>
+                  {trend >= 0 ? "+" : ""}
+                  {trend} % de présents en moyenne entre {monthLabel(first!.month)} et {monthLabel(last!.month)}
+                </p>
+              ) : null}
+              <div className="mt-4 flex h-44 items-end gap-1.5 sm:gap-3" role="img" aria-label="Moyenne des présents par dimanche, sur 12 mois">
+                {growth.map((g) => (
+                  <Link key={g.month} href={`/presences/statistiques?mois=${g.month}`} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                    <span className="text-[10px] font-bold text-ccr-ink/70 sm:text-xs">{g.sundays ? g.average : ""}</span>
+                    <span
+                      className={`w-full rounded-t-lg transition-opacity group-hover:opacity-80 ${g.month === month ? "bg-gradient-to-t from-ccr-orange to-ccr-gold-light" : g.sundays ? "bg-gradient-to-t from-ccr-blue to-ccr-sky" : "bg-ccr-ink/5"}`}
+                      style={{ height: `${g.sundays ? Math.max(6, (100 * g.average) / top) : 4}%` }}
+                    />
+                    <span className="text-[10px] uppercase text-ccr-ink/50">
+                      <span className="sm:hidden">{new Date(`${g.month}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "narrow", timeZone: "UTC" })}</span>
+                      <span className="hidden sm:inline">{new Date(`${g.month}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" }).replace(".", "")}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full text-xs sm:text-sm">
+                  <thead className="text-left text-xs uppercase tracking-wide text-ccr-ink/45">
+                    <tr>
+                      <th className="py-2 font-semibold">Mois</th>
+                      <th className="py-2 text-right font-semibold">Moyenne</th>
+                      <th className="py-2 text-right font-semibold">Nouveaux</th>
+                      <th className="py-2 text-right font-semibold">Absents</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ccr-ink/5">
+                    {[...growth].reverse().filter((g) => g.sundays || g.newcomers).map((g) => (
+                      <tr key={g.month}>
+                        <td className="py-2 pr-2 first-letter:uppercase">{monthLabel(g.month)}</td>
+                        <td className="py-2 text-right font-semibold">{g.sundays ? g.average : "–"}</td>
+                        <td className="py-2 text-right text-ccr-blue">{g.newcomers}</td>
+                        <td className="py-2 text-right text-ccr-magenta">{g.absents}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          );
+        })()}
       </Card>
 
       <section>
