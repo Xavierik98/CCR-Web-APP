@@ -1,7 +1,7 @@
 // Programme hebdomadaire publié sur le site (apps/public/app/_data/programme.ts).
 // À garder identique tant que le programme n'est pas éditable depuis le CMS.
 export const PROGRAMME = [
-  { jours: [1, 2, 3, 4, 5], titre: "Prière de minuit", horaire: "00h00 - 00h30" },
+  { jours: [1, 2, 3, 4, 5], titre: "Prière du matin", horaire: "06h00 - 06h30" },
   { jours: [1], titre: "Cours d'affermissement", horaire: "20h30 - 21h30" },
   { jours: [2], titre: "Intercession", horaire: "19h30 - 21h30" },
   { jours: [3], titre: "Église de maison", horaire: "19h30 - 21h00" },

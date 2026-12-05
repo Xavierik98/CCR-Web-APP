@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
-import { classifyMember, setAttendance } from "../actions";
+import { classifyMany, classifyMember, setAttendance } from "../actions";
 
 type Category = "MAN" | "WOMAN" | "CHILD" | "UNKNOWN";
-type Row = { id: string; lastName: string; firstName: string; present: boolean; online: boolean; category: Category };
+type Row = { id: string; lastName: string; firstName: string; present: boolean; online: boolean; category: Category; guess: "MAN" | "WOMAN" | null };
 
 const GROUPS: { key: Category; label: string; present: string; text: string; bar: string; ring: string; tint: string; edge: string; chip: string }[] = [
   { key: "WOMAN", label: "Femmes", present: "Femmes présentes", text: "text-ccr-magenta", bar: "bg-ccr-magenta", ring: "border-ccr-magenta/25", tint: "bg-ccr-magenta/10", edge: "border-l-ccr-magenta", chip: "bg-ccr-magenta text-white" },
@@ -95,6 +95,21 @@ export function Checklist({
     });
   }
 
+  // Valide toutes les suggestions visibles (sexe deviné d'après le prénom).
+  function applySuggestions(list: Row[]) {
+    const items = list.filter((r) => r.guess).map((r) => ({ id: r.id, category: r.guess! }));
+    if (!items.length) return;
+    startTransition(async () => {
+      try {
+        await classifyMany(eventId, items);
+        setStatus("saved");
+        router.refresh();
+      } catch {
+        setStatus("error");
+      }
+    });
+  }
+
   const report = [
     `Rapport de présence - ${eventLabel}`,
     `Présents sur place : ${counts.onSite}`,
@@ -166,8 +181,12 @@ export function Checklist({
 
       <div className="space-y-5">
         {GROUPS.map((g) => {
-          const list = rows.filter((r) => r.category === g.key);
-          if (!list.length || (only !== "ALL" && only !== g.key)) return null;
+          // Filtre Hommes ou Femmes : on montre aussi les personnes pas encore
+          // classées qui pourraient l'être (sinon elles manqueraient à la liste).
+          const withUnknown = g.key === "UNKNOWN" && (only === "MAN" || only === "WOMAN");
+          const list = rows.filter((r) => r.category === g.key && (!withUnknown || r.guess === only || r.guess === null));
+          if (!list.length || (only !== "ALL" && only !== g.key && !withUnknown)) return null;
+          const suggestions = g.key === "UNKNOWN" ? list.filter((r) => r.guess).length : 0;
           const visible = list.filter((r) => !q || `${r.lastName} ${r.firstName}`.toLowerCase().includes(q));
           const presentHere = list.filter((r) => checked.has(r.id)).length;
           return (
@@ -179,7 +198,18 @@ export function Checklist({
                 </h2>
                 <span className="text-sm text-ccr-ink/60">
                   {g.key === "UNKNOWN" ? (
-                    "Choisissez H, F ou E pour chaque personne"
+                    <span className="flex flex-wrap items-center justify-end gap-2">
+                      <span>{withUnknown ? "Sexe pas encore enregistré : à vérifier" : "Choisissez H, F ou E pour chaque personne"}</span>
+                      {editable && suggestions ? (
+                        <button
+                          type="button"
+                          onClick={() => applySuggestions(list)}
+                          className="rounded-full bg-ccr-ink px-3 py-1 text-xs font-semibold text-ccr-cream hover:bg-ccr-ink/85"
+                        >
+                          Valider les {suggestions} suggestion(s)
+                        </button>
+                      ) : null}
+                    </span>
                   ) : (
                     <>
                       <span className={`font-bold ${g.text}`}>{presentHere}</span> présent(s) sur {list.length}
@@ -221,9 +251,15 @@ export function Checklist({
                             <button
                               key={c.key}
                               type="button"
-                              title={c.label}
+                              title={row.guess === c.key ? `${c.label} (suggéré d'après le prénom)` : c.label}
                               onClick={() => classify(row.id, c.key)}
-                              className="h-7 w-7 rounded-full border border-ccr-ink/15 text-xs font-bold hover:border-ccr-ink hover:bg-ccr-ink hover:text-ccr-cream"
+                              className={`h-7 w-7 rounded-full border text-xs font-bold hover:border-ccr-ink hover:bg-ccr-ink hover:text-ccr-cream ${
+                                row.guess === c.key
+                                  ? c.key === "MAN"
+                                    ? "border-ccr-blue bg-ccr-blue/10 text-ccr-blue"
+                                    : "border-ccr-magenta bg-ccr-magenta/10 text-ccr-magenta"
+                                  : "border-ccr-ink/15"
+                              }`}
                             >
                               {c.short}
                             </button>

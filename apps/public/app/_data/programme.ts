@@ -3,10 +3,10 @@
 export const PROGRAMME = [
   {
     jour: "Lundi à vendredi",
-    titre: "Prière de minuit",
+    titre: "Prière du matin",
     image: "/images/programme/priere-de-minuit.jpg",
-    horaire: "00h00 - 00h30",
-    description: "30 minutes de prière chaque nuit.",
+    horaire: "06h00 - 06h30",
+    description: "30 minutes de prière chaque matin.",
     icon: "clock",
     accent: "gold",
   },

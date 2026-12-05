@@ -95,6 +95,17 @@ export async function classifyMember(eventId: string, memberId: string, category
   return { ok: true };
 }
 
+// Valide d'un coup les sexes suggérés d'après le prénom (personnes sans catégorie).
+export async function classifyMany(eventId: string, items: { id: string; category: MemberCategory }[]) {
+  await requireOpenEvent(eventId);
+  for (const cat of ["MAN", "WOMAN"] as const) {
+    const ids = items.filter((i) => i.category === cat).map((i) => i.id);
+    if (ids.length) await prisma.member.updateMany({ where: { id: { in: ids }, category: null }, data: { category: cat } });
+  }
+  revalidatePath(`/presences/${eventId}`);
+  return { ok: true };
+}
+
 export async function deleteEvent(formData: FormData) {
   const id = String(formData.get("id"));
   await requireOpenEvent(id);

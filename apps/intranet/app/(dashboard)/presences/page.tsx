@@ -1,6 +1,6 @@
 import { prisma } from "@ccr/database";
 import Link from "next/link";
-import { Button, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
+import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { isPastDay } from "@/lib/attendance-lock";
 import { canEdit, requireAccess } from "@/lib/auth";
@@ -46,7 +46,11 @@ export default async function PresencesPage({
   return (
     <>
 
-      <PageHeader title="Présences" subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement." />
+      <PageHeader
+        title="Présences"
+        subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement."
+        action={<ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
+      />
       {erreur === "cloture" ? (
         <Notice tone="magenta">Cette date est passée : le pointage est clôturé. Seul le super administrateur peut le modifier.</Notice>
       ) : erreur ? (

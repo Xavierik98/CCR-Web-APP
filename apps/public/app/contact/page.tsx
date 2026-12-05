@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 // Rendez-vous qui ont lieu à l'église même (l'église de maison se tient dans
-// les quartiers et la prière de minuit chaque nuit, ils ne sont pas listés ici).
+// les quartiers et la prière du matin chaque jour de semaine, ils ne sont pas listés ici).
 const HORAIRES = PROGRAMME.filter((item) =>
   ["Dimanche", "Mardi", "Vendredi"].includes(item.jour),
 ).sort((a, b) => (a.jour === "Dimanche" ? -1 : b.jour === "Dimanche" ? 1 : 0));

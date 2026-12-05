@@ -10,6 +10,7 @@ import { eventReport } from "@/lib/pastor-report";
 import { autoSendAvailable, recipientPhone, waLink } from "@/lib/whatsapp";
 import { deleteEvent, sendPastorReportNow, setOnlineCount } from "../actions";
 import { Checklist } from "./checklist";
+import { guessCategory } from "@/lib/gender-guess";
 
 export default async function PointagePage({
   params,
@@ -45,6 +46,7 @@ export default async function PointagePage({
     present: presentIds.has(m.id),
     online: onlineIds.has(m.id),
     category: m.category ?? ("UNKNOWN" as const),
+    guess: m.category ? null : guessCategory(m.firstName),
   }));
   // Tri par nom (ou par prénom quand le nom manque), sans tenir compte des accents.
   rows.sort((a, b) => (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName, "fr", { sensitivity: "base" }));
