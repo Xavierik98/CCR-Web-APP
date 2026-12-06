@@ -43,6 +43,13 @@ async function fromCultureDay(code: string): Promise<Verification | null> {
   };
 }
 
+// Code saisi sans tirets ou en minuscules : GCD26Q9KMR63G devient GCD26-Q9KM-R63G.
+export function normalizeCode(raw: string) {
+  const c = raw.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  const m = c.replace(/-/g, "").match(/^(GCD26)([A-Z0-9]{4})([A-Z0-9]{4})$/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : c;
+}
+
 export async function verifyCertificate(code: string): Promise<Verification | null> {
   const [a, b] = await Promise.all([fromIntranet(code).catch(() => null), fromCultureDay(code).catch(() => null)]);
   if (a?.found) return a;

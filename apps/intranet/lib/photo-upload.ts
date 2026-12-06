@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-// Photo de badge envoyée depuis « Ma fiche » (page publique, sans compte) :
-// déjà réduite dans le navigateur, déposée ici avec la clé de service.
-export async function uploadFichePhoto(dataUrl: string | null): Promise<string | null> {
+// Photo de badge déjà réduite dans le navigateur, déposée ici avec la clé de
+// service (aussi depuis le lien personnel, sans compte).
+export async function uploadPhoto(dataUrl: string | null): Promise<string | null> {
   const m = dataUrl?.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
   if (!m) return null;
   const bytes = Buffer.from(m[1], "base64");

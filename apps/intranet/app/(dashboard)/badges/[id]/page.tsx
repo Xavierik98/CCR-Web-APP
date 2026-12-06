@@ -1,13 +1,17 @@
+import { prisma } from "@ccr/database";
 import { notFound, redirect } from "next/navigation";
 import { BadgeBack, BadgeFront } from "@/components/badge-card";
-import { MediaField } from "@/components/media-field";
+import { PhotoQuick } from "@/components/photo-quick";
+import { ShareLink } from "@/components/share-link";
+import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { AutoPrint, PrintButton } from "@/components/print-button";
-import { Button, Card, Notice, PageHeader } from "@/components/ui";
+import { Card, Notice, PageHeader } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
 import { buildBadge } from "@/lib/badges";
 import { canManageDepartment, visibleDepartmentIds } from "@/lib/department-programme";
-import { supabaseEnv } from "@/lib/supabase";
-import { saveBadgePhoto } from "../actions";
+import { photoLink } from "@/lib/photo-link";
+import { waLink } from "@/lib/whatsapp";
+import { setMemberPhoto } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +24,10 @@ export default async function BadgePage({ params, searchParams }: { params: Prom
   const visible = await visibleDepartmentIds(user);
   if (visible !== "all" && !visible.includes(b.departmentId)) redirect("/badges");
   const canPhoto = canEdit(user.role, "membres") || (await canManageDepartment(user, b.departmentId));
-  const env = supabaseEnv();
+  const member = await prisma.member.findUnique({ where: { id: b.memberId }, select: { phone: true } });
+  const phone = member?.phone ?? null;
+  const link = await photoLink(b.memberId);
+  const photoMessage = `Shalom ${b.firstName}, pour ton badge CCR (${b.department}), ajoute ta photo ici : de face, visage bien visible, devant un mur clair.\n${link}`;
   return (
     <>
       {imprimer ? <AutoPrint /> : null}
@@ -43,12 +50,22 @@ export default async function BadgePage({ params, searchParams }: { params: Prom
         <Card className="mx-auto mt-8 max-w-xl scroll-mt-24 print:hidden">
           <span id="photo" />
           <h2 className="font-display text-lg font-bold">Photo du badge</h2>
-          <p className="mt-1 text-sm text-ccr-ink/60">Photo de face, fond clair, visage bien visible. Elle sert aussi sur la fiche du membre. Le membre peut aussi l&rsquo;envoyer lui-même avec « Ma fiche » : elle arrive ici à la validation.</p>
-          <form action={saveBadgePhoto} className="mt-4 space-y-3">
-            <input type="hidden" name="membershipId" value={id} />
-            <MediaField name="photoUrl" kind="image" defaultValue={b.photoUrl} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
-            <Button type="submit">Enregistrer la photo</Button>
-          </form>
+          <div className="mt-4">
+            <PhotoQuick size="lg" photoUrl={b.photoUrl} initials={`${b.firstName[0] ?? ""}${b.lastName[0] ?? ""}`.toUpperCase()} save={setMemberPhoto.bind(null, b.memberId)} />
+          </div>
+          <div className="mt-5 border-t border-ccr-ink/5 pt-4">
+            <p className="text-sm font-semibold">Ou {b.firstName} l&rsquo;ajoute lui-même</p>
+            <p className="mt-1 text-xs text-ccr-ink/55">Un lien personnel : {b.firstName} prend sa photo avec son téléphone, elle arrive aussitôt sur ce badge.</p>
+            <div className="mt-3">
+              {phone ? (
+                <a href={waLink(phone, photoMessage)} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
+                  <WhatsAppGlyph /> Envoyer le lien photo à {b.firstName}
+                </a>
+              ) : (
+                <ShareLink url={link} message={photoMessage.replace(`\n${link}`, "")} />
+              )}
+            </div>
+          </div>
         </Card>
       ) : null}
     </>

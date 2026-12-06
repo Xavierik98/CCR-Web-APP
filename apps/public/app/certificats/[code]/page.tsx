@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GCD_VERIFY_URL, verifyCertificate } from "../verify";
+import { GCD_VERIFY_URL, normalizeCode, verifyCertificate } from "../verify";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Vérification de certificat", robots: { index: false, follow: false } };
@@ -9,7 +9,7 @@ const day = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d).toLo
 
 // Résultat de la vérification (ouvert par le QR code du certificat).
 export default async function VerificationPage({ params }: { params: Promise<{ code: string }> }) {
-  const code = decodeURIComponent((await params).code).toUpperCase();
+  const code = normalizeCode(decodeURIComponent((await params).code));
   const r = await verifyCertificate(code);
   const ok = r && r.found && r.valid;
   return (

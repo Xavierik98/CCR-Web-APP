@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { GCD_VERIFY_URL } from "./verify";
+import { GCD_VERIFY_URL, normalizeCode } from "./verify";
 
 export const metadata: Metadata = {
   title: "Vérifier un certificat",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 async function check(formData: FormData) {
   "use server";
-  const code = String(formData.get("code") ?? "").trim().toUpperCase().replace(/\s+/g, "");
+  const code = normalizeCode(String(formData.get("code") ?? ""));
   if (code) redirect(`/certificats/${encodeURIComponent(code)}`);
 }
 

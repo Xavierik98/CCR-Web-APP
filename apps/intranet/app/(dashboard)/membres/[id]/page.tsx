@@ -11,6 +11,8 @@ const ERREURS: Record<string, string> = {
   email: "L'adresse e-mail n'est pas conforme. Exemple : prenom.nom@gmail.com",
 };
 import { canEdit, requireAccess, ROLE_LABELS } from "@/lib/auth";
+import { PhotoQuick } from "@/components/photo-quick";
+import { setMemberPhoto } from "../../badges/actions";
 import { TITLES,
   CATEGORY_LABELS,
   PROFESSIONAL_LABELS,
@@ -161,6 +163,14 @@ export default async function MembrePage({
 
         {member ? (
           <div className="space-y-6">
+            {editable ? (
+              <Card>
+                <h2 className="font-display text-lg font-bold">Photo</h2>
+                <div className="mt-3">
+                  <PhotoQuick size="lg" photoUrl={member.photoUrl} initials={`${member.firstName[0] ?? ""}${member.lastName[0] ?? ""}`.toUpperCase()} save={setMemberPhoto.bind(null, member.id)} />
+                </div>
+              </Card>
+            ) : null}
             <Card>
               <h2 className="font-display text-lg font-bold">Départements</h2>
               <ul className="mt-3 space-y-2">

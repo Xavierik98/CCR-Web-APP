@@ -2,19 +2,23 @@
 
 import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { canEdit, requireUser } from "@/lib/auth";
 import { canManageDepartment } from "@/lib/department-programme";
+import { uploadPhoto } from "@/lib/photo-upload";
 
-// Photo du badge : le responsable du département ou la gestion des membres.
-export async function saveBadgePhoto(formData: FormData) {
+// Photo ajoutée directement (liste des badges, badge, fiche membre) :
+// enregistrée aussitôt, sans validation. Réservé à la gestion des membres et
+// aux responsables d'un département du membre.
+export async function setMemberPhoto(memberId: string, dataUrl: string | null): Promise<{ ok: boolean; error?: string }> {
   const user = await requireUser();
-  const membershipId = String(formData.get("membershipId") ?? "");
-  const ms = await prisma.departmentMembership.findUnique({ where: { id: membershipId }, select: { memberId: true, departmentId: true } });
-  if (!ms) redirect("/badges");
-  if (!canEdit(user.role, "membres") && !(await canManageDepartment(user, ms!.departmentId))) redirect(`/badges/${membershipId}?erreur=droit`);
-  const url = String(formData.get("photoUrl") ?? "").trim();
-  await prisma.member.update({ where: { id: ms!.memberId }, data: { photoUrl: /^https:\/\//.test(url) ? url : null } });
-  revalidatePath(`/badges/${membershipId}`);
-  redirect(`/badges/${membershipId}?photo=1`);
+  const depts = await prisma.departmentMembership.findMany({ where: { memberId }, select: { departmentId: true } });
+  let allowed = canEdit(user.role, "membres");
+  for (const d of depts) if (!allowed) allowed = await canManageDepartment(user, d.departmentId);
+  if (!allowed) return { ok: false, error: "droit" };
+  const photoUrl = dataUrl ? await uploadPhoto(dataUrl) : null;
+  if (dataUrl && !photoUrl) return { ok: false, error: "envoi" };
+  await prisma.member.update({ where: { id: memberId }, data: { photoUrl } });
+  revalidatePath("/badges");
+  revalidatePath(`/membres/${memberId}`);
+  return { ok: true };
 }
