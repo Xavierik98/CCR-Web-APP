@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { GCD_VERIFY_URL, normalizeCode, verifyCertificate } from "../verify";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ const day = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d).toLo
 // Résultat de la vérification (ouvert par le QR code du certificat).
 export default async function VerificationPage({ params }: { params: Promise<{ code: string }> }) {
   const code = normalizeCode(decodeURIComponent((await params).code));
+  // Certificat du Gospel Culture Day : vérifié sur l'interface officielle.
+  if (/^GCD26-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(code)) redirect(`${GCD_VERIFY_URL}?code=${encodeURIComponent(code)}`);
   const r = await verifyCertificate(code);
   const ok = r && r.found && r.valid;
   return (

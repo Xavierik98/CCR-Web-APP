@@ -18,7 +18,8 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
   const { cree, erreur, enregistre } = await searchParams;
   const certs = await prisma.certificate.findMany({ orderBy: [{ eventDate: "desc" }, { recipientName: "asc" }] });
   const events = [...new Map(certs.map((c) => [`${c.eventName}|${c.eventDate.toISOString().slice(0, 10)}`, c])).keys()];
-  const verifyPage = `${SITE_URL}/certificats`;
+  // Interface officielle de vérification du Gospel Culture Day.
+  const verifyPage = "https://ccr-certification.vercel.app/verifier";
   const verifyQr = await QRCode.toString(verifyPage, { type: "svg", margin: 0, color: { dark: "#201C16", light: "#FFFFFF" } });
   const gcdMessage = [
     "*GOSPEL CULTURE DAY 2026*",
@@ -46,7 +47,7 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-orange">Gospel Culture Day 2026</p>
             <h2 className="mt-1 font-display text-xl font-bold">Montrer aux certifiés qu&rsquo;ils peuvent vérifier</h2>
             <p className="mt-1 text-sm text-ccr-ink/60">
-              Les certificats du Gospel Culture Day (numéros GCD26-XXXX-XXXX) se vérifient maintenant aussi sur le site de l&rsquo;église, sans rien ressaisir : la page interroge l&rsquo;interface de certification de la JCCR. Envoyez ce message dans le groupe des participants, ou affichez ce QR code.
+              Les certificats du Gospel Culture Day (numéros GCD26-XXXX-XXXX) se vérifient sur l&rsquo;interface officielle de certification. Le site de l&rsquo;église y renvoie par un bouton « Vérifier mon certificat ». Envoyez ce message dans le groupe des participants, ou affichez ce QR code.
             </p>
             <div className="mt-3 max-w-xl"><ShareLink url={verifyPage} message={gcdMessage} /></div>
           </div>
