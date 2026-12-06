@@ -4,10 +4,11 @@ import { supabaseEnv } from "@/lib/supabase";
 import { saveAnnouncement } from "./actions";
 import { TemplatePicker } from "./templates";
 
-type Initial = { id: string; title: string; body: string; images: string[]; audioUrl: string | null; date: string; time: string; repeatWeekly: boolean } | null;
+type Initial = { id: string; title: string; body: string; images: string[]; audioUrl: string | null; date: string; time: string; repeatWeekly: boolean; now?: boolean } | null;
 
-// Formulaire d'annonce : texte (mise en forme WhatsApp), jusqu'à 4 photos,
-// jour et heure de publication, répétition hebdomadaire.
+// Formulaire d'annonce : texte (mise en forme WhatsApp) accompagné d'UNE
+// image ou d'UN audio, qui part avec le texte en légende ; jour et heure de
+// publication, répétition hebdomadaire.
 export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Initial; modele?: string; meetingUrl?: string | null }) {
   const env = supabaseEnv();
   return (
@@ -21,20 +22,23 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
           <Textarea name="body" required rows={7} maxLength={4000} defaultValue={initial?.body} placeholder={"*Culte de ce dimanche*\nRendez-vous à 10h30, 44 rue de Bazas.\nVenez avec un ami !"} />
         </Field>
         <div>
-          <p className="text-sm font-semibold">Photos (facultatif, 4 au maximum)</p>
+          <p className="text-sm font-semibold">Ce qui accompagne le texte (facultatif)</p>
+          <p className="text-xs text-ccr-ink/55">Une image <strong>ou</strong> un audio : dans WhatsApp, le texte part en légende, dans le même message.</p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
-              <MediaField key={i} name={`image${i + 1}`} kind="image" defaultValue={initial?.images[i] ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
-            ))}
+            <div>
+              <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Une image (affiche, photo)</p>
+              <MediaField name="image1" kind="image" defaultValue={initial?.images[0] ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-semibold text-ccr-ink/60">ou un audio (MP3 : prédication, message)</p>
+              <MediaField name="audioUrl" kind="audio" defaultValue={initial?.audioUrl ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
+            </div>
           </div>
+          {/* Photos en plus d'anciennes annonces : conservées telles quelles. */}
+          {initial?.images.slice(1).map((src, i) => <input key={src} type="hidden" name={`image${i + 2}`} value={src} />)}
         </div>
-        <div>
-          <p className="text-sm font-semibold">Audio (facultatif) : prédication, message…</p>
-          <div className="mt-2">
-            <MediaField name="audioUrl" kind="audio" defaultValue={initial?.audioUrl ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        {initial?.now ? <input type="hidden" name="garder" value="1" /> : null}
+        <div className={`grid gap-4 sm:grid-cols-2 ${initial?.now ? "hidden" : ""}`}>
           <Field label="Jour de publication">
             <Input name="date" type="date" defaultValue={initial?.date} />
           </Field>
@@ -42,7 +46,7 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
             <Input name="time" type="time" defaultValue={initial?.time ?? "09:00"} />
           </Field>
         </div>
-        <label className="flex items-center gap-3 rounded-2xl bg-ccr-cream px-4 py-3 text-sm">
+        <label className={`flex items-center gap-3 rounded-2xl bg-ccr-cream px-4 py-3 text-sm ${initial?.now ? "hidden" : ""}`}>
           <input type="checkbox" name="repeatWeekly" defaultChecked={initial?.repeatWeekly} className="h-5 w-5 accent-ccr-gold" />
           Répéter chaque semaine, le même jour à la même heure
         </label>

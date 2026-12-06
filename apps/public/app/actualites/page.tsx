@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ActualiteMedia } from "../_components/actualite-media";
 import { formatDateActualite, getActualites } from "../_data/actualites";
 
@@ -46,6 +47,12 @@ export default async function ActualitesPage() {
                 </h2>
                 {article.lieu ? <p className="mt-1 text-sm font-medium text-ccr-ink/80">{article.lieu}</p> : null}
                 <p className="mt-2 whitespace-pre-line text-sm text-ccr-ink/70">{article.texte}</p>
+                {article.lien ? (
+                  <Link href={article.lien.href} className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange px-5 py-2.5 text-sm font-semibold text-ccr-ink shadow-sm transition-transform hover:-translate-y-0.5">
+                    {article.lien.label}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ) : null}
               </div>
             </article>
           ))}

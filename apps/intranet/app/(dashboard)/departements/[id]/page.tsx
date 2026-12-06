@@ -11,6 +11,8 @@ import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { canManageAnnouncements } from "@/lib/announcements";
+import { MediaField } from "@/components/media-field";
+import { supabaseEnv } from "@/lib/supabase";
 import {
   addDepartmentEvent,
   addDepartmentMember,
@@ -103,7 +105,7 @@ export default async function DepartementPage({
               <h2 className="font-display text-lg font-bold">Diffuser sur WhatsApp</h2>
               <Link href="/annonces" className="text-xs font-semibold text-ccr-magenta hover:underline">Toutes les annonces</Link>
             </div>
-            <p className="mt-1 text-sm text-ccr-ink/60">Texte, lien, photos ou audio MP3, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté.</p>
+            <p className="mt-1 text-sm text-ccr-ink/60">Un message par annonce : une image ou un MP3, avec le texte en légende, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté. Réservé à la Communication.</p>
             <div className="mt-4 rounded-2xl bg-ccr-sky/10 p-4">
               <p className="text-sm font-semibold">Lien Zoom du culte</p>
               {manage ? (
@@ -116,8 +118,12 @@ export default async function DepartementPage({
                 <p className="mt-1 break-all text-xs text-ccr-ink/60">{setting?.meetingUrl ?? "Pas encore enregistré."}</p>
               )}
               {setting?.meetingUrl ? (
-                <form action={sendMeetingNow} className="mt-3">
+                <form action={sendMeetingNow} className="mt-3 space-y-3">
                   <input type="hidden" name="departmentId" value={dept.id} />
+                  <div className="max-w-sm">
+                    <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Affiche du culte (facultatif) : elle part avec le message en légende</p>
+                    <MediaField name="imageUrl" kind="image" defaultValue={null} supabaseUrl={supabaseEnv()?.url ?? null} supabaseKey={supabaseEnv()?.key ?? null} />
+                  </div>
                   <button type="submit" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
                     <WhatsAppGlyph /> Envoyer le lien du culte maintenant
                   </button>
@@ -130,7 +136,7 @@ export default async function DepartementPage({
               {[
                 { href: "/annonces?modele=zoom", t: "Lien du culte en ligne", d: "Message avec le lien Zoom" },
                 { href: "/annonces?modele=audio", t: "Audio de la prédication", d: "MP3 et message du dimanche" },
-                { href: "/annonces?modele=photos", t: "Photos du culte", d: "Jusqu'à 4 photos" },
+                { href: "/annonces?modele=photos", t: "Photos du culte", d: "La photo et son texte" },
               ].map((x) => (
                 <Link key={x.href} href={x.href} className="rounded-2xl border border-ccr-ink/10 bg-white p-3 transition-colors hover:border-ccr-blue/40 hover:bg-ccr-sky/5">
                   <span className="block text-sm font-semibold">{x.t}</span>

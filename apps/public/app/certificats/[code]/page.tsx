@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { verifyCertificate } from "../verify";
+import { GCD_VERIFY_URL, verifyCertificate } from "../verify";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Vérification de certificat", robots: { index: false, follow: false } };
 
-const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const day = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00Z` : d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // Résultat de la vérification (ouvert par le QR code du certificat).
 export default async function VerificationPage({ params }: { params: Promise<{ code: string }> }) {
@@ -27,7 +27,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ c
             <div>
               <p className="font-display text-2xl font-black">{ok ? "Certificat authentique" : r === null ? "Vérification impossible pour le moment" : r.found ? "Certificat annulé" : "Certificat introuvable"}</p>
               <p className="text-sm text-white/85">
-                {ok ? "Délivré par l'église CCR Casablanca." : r === null ? "Réessayez dans quelques instants." : r.found ? "Ce certificat a été annulé par l'église." : "Vérifiez le code : il figure sous le QR code du certificat."}
+                {ok ? (r.source === "gcd" ? "Délivré par la JCCR, jeunesse de CCR Casablanca." : "Délivré par l'église CCR Casablanca.") : r === null ? "Réessayez dans quelques instants." : r.found ? "Ce certificat a été annulé par l'église." : "Vérifiez le code : il figure sous le QR code du certificat."}
               </p>
             </div>
           </div>
@@ -41,24 +41,34 @@ export default async function VerificationPage({ params }: { params: Promise<{ c
                 <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Événement</dt>
                 <dd className="font-semibold">{r.eventName}</dd>
               </div>
+              {r.eventDate ? (
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Date</dt>
+                  <dd className="font-semibold">{day(r.eventDate)}</dd>
+                </div>
+              ) : null}
               <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Date</dt>
-                <dd className="font-semibold">{day(r.eventDate)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Mention</dt>
+                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">{r.source === "gcd" ? "Rôle" : "Mention"}</dt>
                 <dd className="font-semibold">{r.mention ?? "Participation"}</dd>
               </div>
-              <div>
-                <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Délivré le</dt>
-                <dd className="font-semibold">{day(r.issuedAt)}</dd>
-              </div>
+              {r.issuedAt ? (
+                <div>
+                  <dt className="text-xs font-bold uppercase tracking-wide text-ccr-ink/45">Délivré le</dt>
+                  <dd className="font-semibold">{day(r.issuedAt)}</dd>
+                </div>
+              ) : null}
             </dl>
           ) : null}
         </div>
         <p className="mt-6 text-center text-sm">
           <Link href="/certificats" className="font-semibold text-ccr-magenta hover:underline">Vérifier un autre certificat</Link>
         </p>
+        {r && r.found && r.source === "gcd" ? (
+          <p className="mt-2 text-center text-xs text-ccr-ink/55">
+            Vérification faite auprès de l&rsquo;interface officielle du Gospel Culture Day :{" "}
+            <a href={`${GCD_VERIFY_URL}?code=${encodeURIComponent(code)}`} target="_blank" rel="noopener" className="font-semibold text-ccr-blue hover:underline">la voir</a>
+          </p>
+        ) : null}
       </div>
     </main>
   );

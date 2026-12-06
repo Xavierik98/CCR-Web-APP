@@ -7,6 +7,7 @@ import { rolesFor } from "@/lib/department-roles";
 import { CHURCH_FUNCTIONS, normalizePhone } from "@/lib/members";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 import { pushToModule } from "@/lib/push";
+import { uploadFichePhoto } from "@/lib/photo-upload";
 
 function text(formData: FormData, key: string, max = 200) {
   const v = String(formData.get(key) ?? "").trim().slice(0, max);
@@ -77,8 +78,10 @@ export async function submitFiche(formData: FormData) {
   const subgroup = text(formData, "subgroupId", 40);
   const departments = chosen ? [{ departmentId: chosen.id, role: role && rolesFor(chosen.name).includes(role) ? role : null, subgroupId: subgroup }] : [];
 
+  const photoUrl = await uploadFichePhoto(String(formData.get("photoData") ?? "") || null).catch(() => null);
   const fiche = await prisma.memberSubmission.create({
     data: {
+      photoUrl,
       firstName,
       lastName,
       phone: (() => {

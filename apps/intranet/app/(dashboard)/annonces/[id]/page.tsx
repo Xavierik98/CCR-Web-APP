@@ -2,7 +2,7 @@ import { prisma } from "@ccr/database";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AnnouncementPublish } from "@/components/announcement-publish";
-import { Badge, Button, Card, PageHeader } from "@/components/ui";
+import { Badge, Button, Card, Notice, PageHeader } from "@/components/ui";
 import { WhatsAppPreview } from "@/components/whatsapp-preview";
 import { requireUser } from "@/lib/auth";
 import { canManageAnnouncements } from "@/lib/announcements";
@@ -21,21 +21,24 @@ const STATUS = {
 const when = (d: Date) =>
   d.toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" });
 
-export default async function AnnoncePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ modifier?: string }> }) {
+export default async function AnnoncePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ modifier?: string; erreur?: string }> }) {
   const user = await requireUser();
   if (!(await canManageAnnouncements(user))) redirect("/tableau-de-bord?erreur=role");
   const { id } = await params;
-  const { modifier } = await searchParams;
+  const { modifier, erreur } = await searchParams;
   const a = await prisma.announcement.findUnique({ where: { id } });
   if (!a) notFound();
   const st = STATUS[a.status];
   const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" });
 
-  if (modifier && a.status === "SCHEDULED") {
+  if (modifier && (a.status === "SCHEDULED" || a.status === "REMINDED")) {
     return (
       <>
         <PageHeader title="Modifier l'annonce" back={{ href: `/annonces/${a.id}`, label: a.title }} />
-        <AnnouncementForm initial={{ id: a.id, title: a.title, body: a.body, images: a.images, audioUrl: a.audioUrl, date: local(a.scheduledAt).slice(0, 10), time: local(a.scheduledAt).slice(11, 16), repeatWeekly: a.repeatWeekly }} />
+        {erreur === "media" ? <Notice tone="magenta">Choisissez une image <strong>ou</strong> un audio : dans WhatsApp, un message ne porte qu&rsquo;une pièce jointe avec sa légende.</Notice> : null}
+        {erreur === "contenu" ? <Notice tone="magenta">Indiquez un titre et le texte de l&rsquo;annonce.</Notice> : null}
+        {erreur === "date" ? <Notice tone="magenta">Indiquez le jour et l&rsquo;heure de publication.</Notice> : null}
+        <AnnouncementForm initial={{ id: a.id, title: a.title, body: a.body, images: a.images, audioUrl: a.audioUrl, date: local(a.scheduledAt).slice(0, 10), time: local(a.scheduledAt).slice(11, 16), repeatWeekly: a.repeatWeekly, now: a.status === "REMINDED" }} />
       </>
     );
   }
@@ -49,18 +52,11 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
             <h2 className="font-display text-lg font-bold">Aperçu</h2>
             <Badge tone={st.tone}>{st.label}</Badge>
           </div>
-          {a.images.length ? (
-            <div className={`mb-3 grid gap-2 ${a.images.length > 1 ? "grid-cols-2" : ""}`}>
-              {a.images.map((src, i) => (
-                <a key={src} href={src} download={`annonce-${i + 1}`} target="_blank" rel="noreferrer" title="Télécharger la photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt={`Photo ${i + 1}`} className="aspect-square w-full rounded-2xl object-cover" />
-                </a>
-              ))}
-            </div>
-          ) : null}
           {a.audioUrl ? <audio src={a.audioUrl} controls className="mb-3 w-full" /> : null}
-          <WhatsAppPreview text={a.body} />
+          <WhatsAppPreview text={a.body} image={a.audioUrl ? null : a.images[0]} audioName={a.audioUrl ? `${a.title}.mp3` : null} className="max-w-md" />
+          {a.images.length > (a.audioUrl ? 0 : 1) ? (
+            <p className="mt-2 text-xs text-ccr-ink/50">+ {a.images.length - (a.audioUrl ? 0 : 1)} photo(s) envoyée(s) après, sans texte.</p>
+          ) : null}
         </Card>
         <Card>
           {a.status === "PUBLISHED" ? (
@@ -73,11 +69,9 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
               {a.status === "SCHEDULED" ? (
                 <p className="mb-3 text-sm text-ccr-ink/60">Le responsable Communication sera prévenu le {when(a.scheduledAt)}. Vous pouvez aussi publier dès maintenant.</p>
               ) : null}
-              <AnnouncementPublish id={a.id} body={a.body} images={a.images} audioUrl={a.audioUrl} />
+              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} />
               <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-ccr-ink/5 pt-4">
-                {a.status === "SCHEDULED" ? (
-                  <Link href={`/annonces/${a.id}?modifier=1`} className="text-sm font-semibold text-ccr-blue hover:underline">Modifier</Link>
-                ) : null}
+                <Link href={`/annonces/${a.id}?modifier=1`} className="text-sm font-semibold text-ccr-blue hover:underline">{a.status === "REMINDED" ? "Modifier (texte, image, audio)" : "Modifier"}</Link>
                 <form action={cancelAnnouncement}>
                   <input type="hidden" name="id" value={a.id} />
                   <Button type="submit" variant="danger">Annuler l&rsquo;annonce</Button>

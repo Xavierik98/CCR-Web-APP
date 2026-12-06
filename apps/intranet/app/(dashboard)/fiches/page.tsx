@@ -113,6 +113,7 @@ export default async function FichesPage({
                 <p className="flex flex-wrap items-center gap-2 font-semibold">
                   {fullName(f)}
                   {f.isNewcomer ? <Badge tone="orange">Nouveau venu</Badge> : null}
+                  {f.photoUrl ? <Badge tone="sky">Photo</Badge> : null}
                 </p>
                 <p className="text-xs text-ccr-ink/50">{[f.phone, f.email].filter(Boolean).join(" · ")}</p>
                 {f.howHeard ? <p className="text-xs text-ccr-ink/50">A connu l&rsquo;église : {f.howHeard}</p> : null}

@@ -530,6 +530,8 @@ model MemberSubmission {
   // Première venue : la personne a choisi « Je suis nouveau / nouvelle ».
   isNewcomer         Boolean             @default(false)
   howHeard           String?
+  // Photo pour le badge, envoyée avec la fiche.
+  photoUrl           String?
   message            String?
   status             SubmissionStatus    @default(PENDING)
   memberId           String?

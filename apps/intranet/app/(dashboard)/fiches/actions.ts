@@ -95,6 +95,8 @@ export async function mergeSubmission(formData: FormData) {
 
   const fromTitle = categoryFromTitle((data.title as string | undefined) ?? member.title);
   if (fromTitle && member.category !== "CHILD" && !apply.has("category")) data.category = fromTitle;
+  // Photo envoyée avec la fiche : elle remplace l'ancienne (badge).
+  if (sub.photoUrl) data.photoUrl = sub.photoUrl;
   await prisma.member.update({ where: { id: memberId }, data });
   if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
   await applyResidency(memberId, sub);
@@ -122,6 +124,7 @@ export async function createFromSubmission(formData: FormData) {
       category: sub.category ?? categoryFromTitle(sub.title),
       professionalStatus: sub.professionalStatus,
       functions: sub.functions,
+      photoUrl: sub.photoUrl,
       notes:
         [
           sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu l'église : ${sub.howHeard})` : ""}.` : null,

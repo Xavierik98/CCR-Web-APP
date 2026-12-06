@@ -7,6 +7,7 @@ import { CHURCH_FUNCTIONS } from "@/lib/members";
 import { NATIONALITIES } from "@/lib/nationalities";
 import { submitFiche } from "./actions";
 import { DepartmentStep } from "./department-step";
+import { PhotoPicker } from "./photo-picker";
 import { FicheSteps } from "./fiche-steps";
 import { ResidencySection } from "./residency-section";
 import { ProfileChoice } from "./profile-choice";
@@ -144,6 +145,9 @@ export default async function MaFichePage({
                             <option key={f} value={f}>{f}</option>
                           ))}
                         </select>
+                      </Champ>
+                      <Champ label="Photo pour le badge (facultatif)">
+                        <PhotoPicker />
                       </Champ>
                     </>
                   ),

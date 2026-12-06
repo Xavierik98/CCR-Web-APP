@@ -25,10 +25,18 @@ export async function saveAnnouncement(formData: FormData) {
   const now = !id && formData.get("maintenant") === "1";
   const back = id ? `/annonces/${id}?modifier=1&` : "/annonces?";
   if (!title || !body) redirect(`${back}erreur=contenu`);
-  if (!now && (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time))) redirect(`${back}erreur=date`);
+  if (!now && formData.get("garder") !== "1" && (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time))) redirect(`${back}erreur=date`);
   const images = ["image1", "image2", "image3", "image4"].map((k) => text(formData, k, 600)).filter((u): u is string => !!u && /^https:\/\//.test(u));
   const audio = text(formData, "audioUrl", 600);
   const audioUrl = audio && /^https:\/\//.test(audio) ? audio : null;
+  // Un seul message WhatsApp : une image OU un audio avec le texte en légende.
+  if (images.length && audioUrl && !formData.get("image2")) redirect(`${back}erreur=media`);
+  // Annonce déjà « à publier » : on ne change que le contenu, pas l'heure.
+  if (id && formData.get("garder") === "1") {
+    await prisma.announcement.updateMany({ where: { id, status: "REMINDED" }, data: { title: title!, body: body!, images, audioUrl } });
+    revalidatePath("/annonces");
+    redirect(`/annonces/${id}`);
+  }
   const data = { title: title!, body: body!, images, audioUrl, scheduledAt: now ? new Date() : casablancaToUtc(day!, time!), repeatWeekly: !now && formData.get("repeatWeekly") === "on" };
   // Publication immédiate : pas de rappel, on ouvre directement la page.
   if (now) {

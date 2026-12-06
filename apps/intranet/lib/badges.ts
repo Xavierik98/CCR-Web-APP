@@ -3,14 +3,15 @@ import { prisma } from "@ccr/database";
 // Badges par département : couleurs du logo propres à chaque équipe, code
 // CCR-XXX-000 stable (numéro donné à la première impression).
 
-export type BadgeTheme = { code: string; from: string; to: string; accent: string; protocol?: boolean };
+export type BadgeTheme = { code: string; from: string; to: string; accent: string; protocol?: boolean; variant?: "navy"; chip?: string };
 
 const key = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 export function badgeTheme(departmentName: string): BadgeTheme {
   const k = key(departmentName);
   if (/ordre|protocole|accueil/.test(k)) return { code: "ORD", from: "#4174B6", to: "#16264A", accent: "#F2C94D", protocol: true };
-  if (/communication|media/.test(k)) return { code: "COM", from: "#4FB9ED", to: "#4174B6", accent: "#4FB9ED" };
+  // Maquette fournie par la Communication : bleu nuit, coins dorés.
+  if (/communication|media/.test(k)) return { code: "COM", from: "#4F7FD0", to: "#0B1A3C", accent: "#E3A638", variant: "navy", chip: "Communication" };
   if (/louange|glad/.test(k)) return { code: "LOU", from: "#F2C94D", to: "#E3A638", accent: "#F2C94D" };
   if (/intercession/.test(k)) return { code: "INT", from: "#5A4A33", to: "#201C16", accent: "#F2C94D" };
   if (/jeunesse|jccr/.test(k)) return { code: "JEU", from: "#F2C94D", to: "#EF8F34", accent: "#EF8F34" };
@@ -65,6 +66,8 @@ export async function buildBadge(membershipId: string): Promise<(BadgeData & { m
     to: theme.to,
     accent: theme.accent,
     protocol: !!theme.protocol,
+    variant: theme.variant,
+    chip: theme.chip,
     mapQr,
     checkinQr,
   };

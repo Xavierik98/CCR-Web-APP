@@ -69,6 +69,13 @@ export default async function FichePage({
       />
       {erreur === "membre" ? <Notice tone="magenta">Choisissez le membre à mettre à jour.</Notice> : null}
       {!pending ? <Notice>Cette fiche a déjà été traitée.</Notice> : null}
+      {sub.photoUrl ? (
+        <Card className="mb-6 flex items-center gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={sub.photoUrl} alt={`Photo de ${fullName(sub)}`} className="h-[100px] w-[80px] shrink-0 rounded-xl object-cover" />
+          <p className="text-sm text-ccr-ink/65">Photo envoyée pour le badge. Elle sera reprise sur la fiche du membre, et donc sur son badge, à la validation.</p>
+        </Card>
+      ) : null}
 
       {candidates.length > 0 ? (
         <Card className="mb-6">

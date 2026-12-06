@@ -1,5 +1,6 @@
 -- Jeunesse : sous-groupes Eden (responsable Sidney) et Bethel (responsable
--- Samuel RAFALY, fiche créée car absente de la base). Idempotent.
+-- Samuel RAFALY). Samuel était enregistré par erreur sous le nom ABELOGO :
+-- sa fiche est renommée, aucune nouvelle fiche n'est créée. Idempotent.
 DO $$
 DECLARE jeunesse text; sidney text; samuel text;
 BEGIN
@@ -7,9 +8,8 @@ BEGIN
   SELECT id INTO sidney FROM "Member" WHERE "firstName" ILIKE 'sidney%' LIMIT 1;
   SELECT id INTO samuel FROM "Member" WHERE "firstName" ILIKE 'samuel%' AND "lastName" ILIKE 'rafaly%' LIMIT 1;
   IF samuel IS NULL THEN
-    samuel := gen_random_uuid()::text;
-    INSERT INTO "Member"(id, "firstName", "lastName", category, "membershipStatus", functions, notes, "createdAt", "updatedAt")
-    VALUES (samuel, 'Samuel', 'RAFALY', 'MAN', 'ACTIVE', '{}', 'Responsable du groupe Bethel (Jeunesse). Fiche créée le 06/12/2026 : à compléter (téléphone, quartier).', now(), now());
+    UPDATE "Member" SET "lastName" = 'RAFALY', "updatedAt" = now()
+    WHERE "firstName" ILIKE 'samuel%' AND "lastName" ILIKE 'abelogo%' RETURNING id INTO samuel;
   END IF;
   INSERT INTO "DepartmentSubgroup"(id, "departmentId", name, description, "leaderMemberId")
   VALUES (gen_random_uuid()::text, jeunesse, 'Eden', NULL, sidney), (gen_random_uuid()::text, jeunesse, 'Bethel', NULL, samuel)

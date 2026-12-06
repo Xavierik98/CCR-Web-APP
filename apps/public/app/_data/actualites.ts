@@ -15,6 +15,8 @@ export type Actualite = {
   // Affiche verticale : montrée en entier dans le cadre, sur un fond flouté
   // tiré de l'affiche elle-même, au lieu d'être rognée.
   portrait?: boolean;
+  // Bouton d'action sous le texte (ex. vérifier son certificat).
+  lien?: { href: string; label: string } | null;
 };
 
 const LISTE: Actualite[] = [
@@ -37,8 +39,9 @@ const LISTE: Actualite[] = [
   {
     slug: "gospel-culture-day",
     titre: "Gospel Culture Day",
-    texte: "Retour en vidéo sur la journée du 12 septembre 2026.",
+    texte: "Retour en vidéo sur la journée du 12 septembre 2026. Vous avez reçu un certificat ? Vérifiez-le avec le numéro inscrit sous son QR code.",
     date: "2026-09-12",
+    lien: { href: "/certificats", label: "Vérifier mon certificat" },
     image: "/images/actualites/gospel-culture-day.jpg",
     video: "/videos/gospel-culture-day.mp4",
   },
@@ -58,7 +61,9 @@ export async function getActualites(): Promise<Actualite[]> {
     // Toutes les actualités sont gérées dans l'intranet (modifiables et
     // supprimables là-bas). La liste écrite ici ne sert que si l'intranet ne répond pas.
     const local = (u: string | null | undefined) => u?.replace(/^https?:\/\/ccr-famille-public\.vercel\.app/, "") || null;
-    const live = ((await res.json()) as Actualite[]).map((a) => ({ ...a, image: local(a.image), video: local(a.video) }));
+    // Le Gospel Culture Day renvoie vers la vérification des certificats.
+    const cert = (a: Actualite) => (/culture\s*day/i.test(a.titre) ? { href: "/certificats", label: "Vérifier mon certificat" } : (a.lien ?? null));
+    const live = ((await res.json()) as Actualite[]).map((a) => ({ ...a, image: local(a.image), video: local(a.video), lien: cert(a) }));
     return live.sort((a, b) => b.date.localeCompare(a.date));
   } catch {
     return ACTUALITES;

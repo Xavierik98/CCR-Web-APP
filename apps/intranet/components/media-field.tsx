@@ -35,7 +35,11 @@ export function MediaField({
     }
     if (file.size > 50 * 1024 * 1024) {
       setState("error");
-      setError("Fichier trop lourd (50 Mo au maximum). Pour une longue vidéo, publiez-la sur YouTube ou Facebook et collez le lien.");
+      setError(
+        isAudio
+          ? `Audio trop lourd (${Math.round(file.size / 1048576)} Mo, 50 Mo au maximum). Réenregistrez-le en MP3 64 kbit/s mono : environ 30 Mo par heure, la voix reste parfaitement claire.`
+          : "Fichier trop lourd (50 Mo au maximum). Pour une longue vidéo, publiez-la sur YouTube ou Facebook et collez le lien.",
+      );
       return;
     }
     setState("upload");

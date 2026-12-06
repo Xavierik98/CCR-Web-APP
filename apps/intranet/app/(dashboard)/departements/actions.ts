@@ -215,8 +215,10 @@ export async function sendMeetingNow(formData: FormData) {
   if (!(await canManageAnnouncements(user))) redirect(`/departements/${departmentId}`);
   const setting = await prisma.departmentSetting.findUnique({ where: { departmentId }, select: { meetingUrl: true } });
   if (!setting?.meetingUrl) redirect(`/departements/${departmentId}?erreur=lien`);
+  const img = String(formData.get("imageUrl") ?? "").trim();
   const a = await prisma.announcement.create({
     data: {
+      images: /^https:\/\//.test(img) ? [img.slice(0, 600)] : [],
       title: "Culte dominical en ligne",
       body: `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : ${setting!.meetingUrl}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
       scheduledAt: new Date(),

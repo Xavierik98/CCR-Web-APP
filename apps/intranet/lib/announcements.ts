@@ -1,11 +1,17 @@
 import { prisma } from "@ccr/database";
-import { canEdit, type CurrentUser } from "./auth";
+import type { CurrentUser } from "./auth";
 import { pushToUsers } from "./push";
 
 const COMMUNICATION = { contains: "communication", mode: "insensitive" as const };
 
-// Le responsable du département Communication (et son adjoint) gère les
-// annonces, en plus des rôles qui gèrent les actualités.
+// Les annonces WhatsApp appartiennent au département Communication et Média :
+// seuls ses membres (avec un compte) les voient et les publient, quel que
+// soit leur rôle dans l'intranet.
+export async function isCommunicationMember(user: CurrentUser) {
+  const n = await prisma.departmentMembership.count({ where: { department: { name: COMMUNICATION }, member: { user: { id: user.id } } } });
+  return n > 0;
+}
+
 export async function isCommunicationLead(user: CurrentUser) {
   const u = await prisma.user.findUnique({
     where: { id: user.id },
@@ -14,21 +20,17 @@ export async function isCommunicationLead(user: CurrentUser) {
   return !!u?.member?.memberships.some((m) => /^(responsable|adjoint)/i.test(m.role ?? ""));
 }
 
-export async function canManageAnnouncements(user: CurrentUser) {
-  return canEdit(user.role, "actualites") || (await isCommunicationLead(user));
-}
+export const canManageAnnouncements = isCommunicationMember;
 
-// Qui publie : le(s) responsable(s) Communication avec un compte ; à défaut le
-// rôle Présences (communication), puis le super administrateur.
+// Qui est prévenu à l'heure prévue : le responsable et l'adjoint
+// Communication qui ont un compte ; à défaut, tous les membres de la COM.
 export async function publishers() {
-  const leads = await prisma.user.findMany({
-    where: { member: { memberships: { some: { department: { name: COMMUNICATION }, role: { startsWith: "Responsable", mode: "insensitive" } } } } },
-    select: { id: true },
+  const com = await prisma.user.findMany({
+    where: { member: { memberships: { some: { department: { name: COMMUNICATION } } } } },
+    select: { id: true, member: { select: { memberships: { where: { department: { name: COMMUNICATION } }, select: { role: true } } } } },
   });
-  if (leads.length) return leads.map((u) => u.id);
-  const comm = await prisma.user.findMany({ where: { role: "COMMUNICATION" }, select: { id: true } });
-  if (comm.length) return comm.map((u) => u.id);
-  return (await prisma.user.findMany({ where: { role: "SUPER_ADMIN" }, select: { id: true } })).map((u) => u.id);
+  const leads = com.filter((u) => u.member?.memberships.some((m) => /^(responsable|adjoint)/i.test(m.role ?? "")));
+  return (leads.length ? leads : com).map((u) => u.id);
 }
 
 const when = (d: Date) =>

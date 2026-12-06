@@ -4,6 +4,7 @@ import { Badge, Button, Card, PageHeader, Select, Table } from "@/components/ui"
 import { canEdit, requireAccess } from "@/lib/auth";
 import { RESIDENCY_LABELS, formatDate, fullName } from "@/lib/labels";
 import { residencyAlerts } from "@/lib/residency";
+import { NOT_CHILD } from "@/lib/follow-up";
 
 const VUES = [
   { key: "", label: "Tous" },
@@ -23,7 +24,7 @@ export default async function DossiersSejourPage({ searchParams }: { searchParam
   const [all, withoutRecord] = await Promise.all([
     prisma.socialSupportRecord.findMany({ include: { member: true }, orderBy: { member: { firstName: "asc" } } }),
     prisma.member.findMany({
-      where: { socialSupport: null, membershipStatus: "ACTIVE", category: { not: "CHILD" } },
+      where: { socialSupport: null, membershipStatus: "ACTIVE", ...NOT_CHILD },
       orderBy: { firstName: "asc" },
       select: { id: true, firstName: true, lastName: true, title: true },
     }),
