@@ -50,6 +50,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
       {enregistre ? <Notice>Annonce programmée.</Notice> : null}
       {annule ? <Notice>Annonce annulée.</Notice> : null}
       {erreur === "contenu" ? <Notice tone="magenta">Indiquez un titre et le texte de l&rsquo;annonce.</Notice> : null}
+      {erreur === "crochets" ? <Notice tone="magenta">Remplacez d&rsquo;abord le texte entre crochets (par exemple « [collez ici le lien Zoom] ») par la vraie information.</Notice> : null}
       {erreur === "media" ? <Notice tone="magenta">Choisissez une image <strong>ou</strong> un audio : dans WhatsApp, un message ne porte qu&rsquo;une pièce jointe avec sa légende.</Notice> : null}
       {erreur === "date" ? <Notice tone="magenta">Indiquez le jour et l&rsquo;heure de publication.</Notice> : null}
 

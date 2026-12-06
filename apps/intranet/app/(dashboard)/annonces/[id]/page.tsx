@@ -29,13 +29,15 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
   const a = await prisma.announcement.findUnique({ where: { id } });
   if (!a) notFound();
   const st = STATUS[a.status];
+  const groupUrl = (await prisma.departmentSetting.findFirst({ where: { announceGroupUrl: { not: null }, department: { name: { contains: "communication", mode: "insensitive" } } }, select: { announceGroupUrl: true } }))?.announceGroupUrl ?? null;
   const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" });
 
   if (modifier && (a.status === "SCHEDULED" || a.status === "REMINDED")) {
     return (
       <>
         <PageHeader title="Modifier l'annonce" back={{ href: `/annonces/${a.id}`, label: a.title }} />
-        {erreur === "media" ? <Notice tone="magenta">Choisissez une image <strong>ou</strong> un audio : dans WhatsApp, un message ne porte qu&rsquo;une pièce jointe avec sa légende.</Notice> : null}
+        {erreur === "crochets" ? <Notice tone="magenta">Remplacez d&rsquo;abord le texte entre crochets (par exemple « [collez ici le lien Zoom] ») par la vraie information.</Notice> : null}
+      {erreur === "media" ? <Notice tone="magenta">Choisissez une image <strong>ou</strong> un audio : dans WhatsApp, un message ne porte qu&rsquo;une pièce jointe avec sa légende.</Notice> : null}
         {erreur === "contenu" ? <Notice tone="magenta">Indiquez un titre et le texte de l&rsquo;annonce.</Notice> : null}
         {erreur === "date" ? <Notice tone="magenta">Indiquez le jour et l&rsquo;heure de publication.</Notice> : null}
         <AnnouncementForm initial={{ id: a.id, title: a.title, body: a.body, images: a.images, audioUrl: a.audioUrl, date: local(a.scheduledAt).slice(0, 10), time: local(a.scheduledAt).slice(11, 16), repeatWeekly: a.repeatWeekly, now: a.status === "REMINDED" }} />
@@ -60,7 +62,11 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
         </Card>
         <Card>
           {a.status === "PUBLISHED" ? (
-            <p className="text-sm">Publiée le {when(a.publishedAt!)}{a.publishedBy ? ` par ${a.publishedBy}` : ""}.</p>
+            <>
+              <p className="mb-4 rounded-2xl bg-ccr-sky/10 px-4 py-3 text-sm">Publiée le {when(a.publishedAt!)}{a.publishedBy ? ` par ${a.publishedBy}` : ""}.</p>
+              <h2 className="mb-3 font-display text-lg font-bold">La renvoyer</h2>
+              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} published />
+            </>
           ) : a.status === "CANCELLED" ? (
             <p className="text-sm text-ccr-ink/60">Cette annonce a été annulée.</p>
           ) : (
@@ -69,7 +75,7 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
               {a.status === "SCHEDULED" ? (
                 <p className="mb-3 text-sm text-ccr-ink/60">Le responsable Communication sera prévenu le {when(a.scheduledAt)}. Vous pouvez aussi publier dès maintenant.</p>
               ) : null}
-              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} />
+              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} />
               <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-ccr-ink/5 pt-4">
                 <Link href={`/annonces/${a.id}?modifier=1`} className="text-sm font-semibold text-ccr-blue hover:underline">{a.status === "REMINDED" ? "Modifier (texte, image, audio)" : "Modifier"}</Link>
                 <form action={cancelAnnouncement}>

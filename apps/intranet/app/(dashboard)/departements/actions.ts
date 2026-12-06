@@ -202,7 +202,10 @@ export async function saveMeetingUrl(formData: FormData) {
   await requireManager(departmentId);
   const url = text(formData, "meetingUrl")?.trim() ?? null;
   if (url && !/^https:\/\/[^\s]+$/.test(url)) redirect(`/departements/${departmentId}?erreur=lien`);
-  await prisma.departmentSetting.upsert({ where: { departmentId }, create: { departmentId, meetingUrl: url }, update: { meetingUrl: url } });
+  const group = text(formData, "announceGroupUrl")?.trim() ?? null;
+  if (group && !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(group)) redirect(`/departements/${departmentId}?erreur=groupe`);
+  const data = { meetingUrl: url, ...(formData.has("announceGroupUrl") ? { announceGroupUrl: group } : {}) };
+  await prisma.departmentSetting.upsert({ where: { departmentId }, create: { departmentId, ...data }, update: data });
   revalidatePath(`/departements/${departmentId}`);
   revalidatePath("/annonces");
   redirect(`/departements/${departmentId}?enregistre=1`);

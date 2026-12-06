@@ -41,15 +41,20 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
   );
 }
 
-const ghost = "rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-sm font-semibold hover:border-ccr-ink disabled:opacity-50";
+const ghost = "inline-block whitespace-nowrap rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-sm font-semibold hover:border-ccr-ink disabled:opacity-50";
 
-export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id: string; title: string; body: string; images: string[]; audioUrl?: string | null }) {
+export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUrl, published = false }: { id: string; title: string; body: string; images: string[]; audioUrl?: string | null; groupUrl?: string | null; published?: boolean }) {
   const router = useRouter();
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [step, setStep] = useState<"idle" | "confirm" | "error">("idle");
   const [flash, setFlash] = useState<string | null>(null);
+  // Le bouton « C'est publié » n'apparaît qu'après un premier geste d'envoi.
+  const [acted, setActed] = useState(false);
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const mark = (k: string) => { setActed(true); setDone((d) => ({ ...d, [k]: true })); };
+  const waUrl = groupUrl || "https://web.whatsapp.com/";
   const [pending, start] = useTransition();
 
   // La pièce jointe principale : l'audio s'il y en a un, sinon la 1re image.
@@ -72,7 +77,8 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id:
   async function copyText() {
     try {
       await navigator.clipboard.writeText(body);
-      say("Texte copié");
+      mark("text");
+      say("Texte copié : collez-le dans la légende (Ctrl+V)");
     } catch {
       window.prompt("Copiez le texte :", body);
     }
@@ -83,7 +89,8 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id:
     try {
       const png = fetch(media).then((r) => r.blob()).then(asPng);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      say("Image copiée");
+      mark("image");
+      say("Image copiée : ouvrez maintenant WhatsApp");
     } catch {
       say("Copie impossible : téléchargez l'image");
     }
@@ -101,6 +108,7 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id:
         window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener");
       }
       setStep("confirm");
+      setActed(true);
     } catch (e) {
       setStep((e as Error).name === "AbortError" ? "idle" : "error");
     }
@@ -150,38 +158,31 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id:
         </>
       ) : (
         <ol className="space-y-4 rounded-2xl bg-ccr-cream px-4 py-4">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ccr-ink/50">Depuis l&rsquo;ordinateur (WhatsApp Web ou Desktop)</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ccr-ink/50">Depuis l&rsquo;ordinateur, en 3 gestes</p>
           {media ? (
-            isAudio ? (
-              <>
-                <Step n={1}>{download}</Step>
-                <Step n={2}>Dans le groupe <strong>Annonces</strong> : trombone, <strong>Document</strong>, choisissez le MP3 téléchargé.</Step>
-                <Step n={3}>
-                  <button type="button" onClick={copyText} className={ghost}>Copier le texte</button>
-                  <span className="mt-1 block text-ccr-ink/60">Collez-le dans « Ajouter une légende » (Ctrl+V), puis envoyez.</span>
-                </Step>
-              </>
-            ) : (
-              <>
-                <Step n={1}>
-                  <button type="button" onClick={copyImage} className={ghost}>Copier l&rsquo;image</button>
-                  <span className="mt-1 block text-ccr-ink/60">Ouvrez le groupe <strong>Annonces</strong> et collez (Ctrl+V) : l&rsquo;image s&rsquo;affiche avec la zone « Ajouter une légende ».</span>
-                </Step>
-                <Step n={2}>
-                  <button type="button" onClick={copyText} className={ghost}>Copier le texte</button>
-                  <span className="mt-1 block text-ccr-ink/60">Collez-le dans la légende, puis envoyez : un seul message, image et texte ensemble.</span>
-                </Step>
-              </>
-            )
-          ) : (
             <Step n={1}>
-              <a href={`https://wa.me/?text=${encodeURIComponent(body)}`} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
-                <WhatsAppGlyph />
-                Ouvrir WhatsApp avec le texte
-              </a>
+              {isAudio ? download : <button type="button" onClick={copyImage} className={ghost}>{done.image ? "Image copiée ✓" : "Copier l'image"}</button>}
+              <span className="mt-1 block text-ccr-ink/60">{isAudio ? "Le MP3 est enregistré dans vos téléchargements." : "Elle est gardée en mémoire pour la coller dans WhatsApp."}</span>
             </Step>
-          )}
-          {media && !isAudio ? <p className="text-xs text-ccr-ink/50">La copie ne marche pas ? {download}</p> : null}
+          ) : null}
+          <Step n={media ? 2 : 1}>
+            <span className="flex flex-wrap items-center gap-2">
+              <a href={waUrl} target="_blank" rel="noreferrer" onClick={() => mark("open")} className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
+                <WhatsAppGlyph /> {groupUrl ? "Ouvrir le groupe Annonces" : "Ouvrir WhatsApp"}
+              </a>
+              <a href="whatsapp://" onClick={() => mark("open")} className="text-xs font-semibold text-ccr-blue hover:underline">ou l&rsquo;application WhatsApp</a>
+            </span>
+            <span className="mt-1 block text-ccr-ink/60">
+              {groupUrl ? "" : "Ouvrez le groupe Annonces de la communauté. "}
+              {media ? (isAudio ? "Trombone, Document, choisissez le MP3." : "Collez l'image (Ctrl+V) : la zone « Ajouter une légende » apparaît.") : "Le texte se colle à l'étape suivante."}
+            </span>
+          </Step>
+          <Step n={media ? 3 : 2}>
+            <button type="button" onClick={copyText} className={ghost}>{done.text ? "Texte copié ✓" : "Copier le texte"}</button>
+            <span className="mt-1 block text-ccr-ink/60">{media ? "Revenez ici, copiez, puis collez dans la légende et envoyez : un seul message." : "Collez-le dans le groupe et envoyez."}</span>
+          </Step>
+          {media && !isAudio ? <p className="flex flex-wrap items-center gap-2 text-xs text-ccr-ink/50">La copie de l&rsquo;image ne marche pas ? {download}</p> : null}
+          {!groupUrl ? <p className="text-xs text-ccr-ink/50">Astuce : enregistrez le lien du groupe Annonces sur la page du département Communication, ce bouton ouvrira directement le bon groupe.</p> : null}
         </ol>
       )}
 
@@ -205,17 +206,20 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl }: { id:
       {loadError ? <p className="text-sm text-ccr-magenta">Le fichier n&rsquo;a pas pu être préparé : utilisez « Télécharger », puis joignez-le dans WhatsApp.</p> : null}
       {step === "error" ? <p className="text-sm text-ccr-magenta">Le partage n&rsquo;a pas pu s&rsquo;ouvrir : téléchargez le fichier et copiez le texte.</p> : null}
 
-      {step === "confirm" || step === "error" || mobile === false ? (
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => start(async () => { await markPublished(id); router.refresh(); })}
-          className="rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85 disabled:opacity-60"
-        >
-          {pending ? "Enregistrement…" : "C'est publié"}
-        </button>
+      {published ? null : acted || step === "confirm" || step === "error" ? (
+        <div className="rounded-2xl border border-ccr-ink/10 px-4 py-3">
+          <p className="text-sm">Le message est parti dans le groupe Annonces ?</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => start(async () => { await markPublished(id); router.refresh(); })}
+            className="mt-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85 disabled:opacity-60"
+          >
+            {pending ? "Enregistrement…" : "Oui, c'est publié"}
+          </button>
+        </div>
       ) : (
-        <button type="button" onClick={() => setStep("confirm")} className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">
+        <button type="button" onClick={() => setActed(true)} className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">
           Déjà publiée autrement ? La marquer comme publiée
         </button>
       )}

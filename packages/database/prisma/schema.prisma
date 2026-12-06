@@ -225,6 +225,8 @@ model DepartmentSetting {
   updatedAt        DateTime   @updatedAt
   // Lien de réunion du culte en ligne (Zoom…), réutilisé dans les annonces.
   meetingUrl       String?
+  // Groupe Annonces de la communauté (Communication) : lien d'invitation.
+  announceGroupUrl String?
 }
 
 // Une personne peut servir dans plusieurs départements, avec une fonction

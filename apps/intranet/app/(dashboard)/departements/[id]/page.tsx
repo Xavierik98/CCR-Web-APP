@@ -64,7 +64,7 @@ export default async function DepartementPage({
   const events = allEvents.filter((e) => !e.subgroupId);
   const [subgroups, setting] = await Promise.all([
     prisma.departmentSubgroup.findMany({ where: { departmentId: dept.id }, orderBy: { name: "asc" } }),
-    prisma.departmentSetting.findUnique({ where: { departmentId: dept.id }, select: { meetingUrl: true } }),
+    prisma.departmentSetting.findUnique({ where: { departmentId: dept.id }, select: { meetingUrl: true, announceGroupUrl: true } }),
   ]);
   const leaderNames = new Map(
     (await prisma.member.findMany({ where: { id: { in: subgroups.map((g) => g.leaderMemberId).filter((x): x is string => !!x) } }, select: { id: true, firstName: true, lastName: true } })).map((m) => [m.id, fullName(m)]),
@@ -109,9 +109,12 @@ export default async function DepartementPage({
             <div className="mt-4 rounded-2xl bg-ccr-sky/10 p-4">
               <p className="text-sm font-semibold">Lien Zoom du culte</p>
               {manage ? (
-                <form action={saveMeetingUrl} className="mt-2 flex flex-wrap gap-2">
+                <form action={saveMeetingUrl} className="mt-2 space-y-2">
                   <input type="hidden" name="departmentId" value={dept.id} />
-                  <Input name="meetingUrl" type="url" defaultValue={setting?.meetingUrl ?? ""} placeholder="https://us02web.zoom.us/j/…" className="mt-0 min-w-0 flex-1" />
+                  <Input name="meetingUrl" type="url" defaultValue={setting?.meetingUrl ?? ""} placeholder="https://us02web.zoom.us/j/…" className="mt-0 w-full" />
+                  <p className="pt-1 text-sm font-semibold">Lien du groupe Annonces de la communauté</p>
+                  <p className="text-xs text-ccr-ink/55">Dans WhatsApp : groupe Annonces, infos du groupe, « Inviter via un lien », copier. Le bouton « Ouvrir le groupe Annonces » y mènera directement.</p>
+                  <Input name="announceGroupUrl" type="url" defaultValue={setting?.announceGroupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0 w-full" />
                   <Button type="submit" variant="secondary">Enregistrer</Button>
                 </form>
               ) : (

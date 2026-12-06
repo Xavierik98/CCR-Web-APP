@@ -25,6 +25,8 @@ export async function saveAnnouncement(formData: FormData) {
   const now = !id && formData.get("maintenant") === "1";
   const back = id ? `/annonces/${id}?modifier=1&` : "/annonces?";
   if (!title || !body) redirect(`${back}erreur=contenu`);
+  // Texte de modèle pas encore remplacé : « [collez ici le lien Zoom] »…
+  if (/\[[^\]]*(collez|nom du|lien|date)[^\]]*\]/i.test(body!)) redirect(`${back}erreur=crochets`);
   if (!now && formData.get("garder") !== "1" && (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !time || !/^\d{2}:\d{2}$/.test(time))) redirect(`${back}erreur=date`);
   const images = ["image1", "image2", "image3", "image4"].map((k) => text(formData, k, 600)).filter((u): u is string => !!u && /^https:\/\//.test(u));
   const audio = text(formData, "audioUrl", 600);
