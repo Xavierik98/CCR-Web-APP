@@ -22,15 +22,14 @@ export async function isCommunicationLead(user: CurrentUser) {
 
 export const canManageAnnouncements = isCommunicationMember;
 
-// Qui est prévenu à l'heure prévue : le responsable et l'adjoint
-// Communication qui ont un compte ; à défaut, tous les membres de la COM.
+// Qui est prévenu à l'heure prévue : tous les membres de la Communication
+// qui ont un compte (c'est souvent un membre, pas le responsable, qui publie).
 export async function publishers() {
   const com = await prisma.user.findMany({
     where: { member: { memberships: { some: { department: { name: COMMUNICATION } } } } },
-    select: { id: true, member: { select: { memberships: { where: { department: { name: COMMUNICATION } }, select: { role: true } } } } },
+    select: { id: true },
   });
-  const leads = com.filter((u) => u.member?.memberships.some((m) => /^(responsable|adjoint)/i.test(m.role ?? "")));
-  return (leads.length ? leads : com).map((u) => u.id);
+  return com.map((u) => u.id);
 }
 
 const when = (d: Date) =>

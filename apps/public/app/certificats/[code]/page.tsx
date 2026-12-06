@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GCD_VERIFY_URL, normalizeCode, verifyCertificate } from "../verify";
@@ -17,13 +18,15 @@ export default async function VerificationPage({ params }: { params: Promise<{ c
   const ok = r && r.found && r.valid;
   return (
     <main className="bg-ccr-cream">
-      <section className="bg-ccr-ink px-5 pb-24 pt-16 text-ccr-cream md:pt-24">
-        <div className="mx-auto max-w-2xl">
+      <section className="relative overflow-hidden bg-ccr-ink px-5 pb-24 pt-16 text-ccr-cream md:pt-24">
+        <Image src="/images/galerie/photo-19.jpg" alt="" fill priority sizes="100vw" className="object-cover opacity-25" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ccr-ink/40 via-ccr-ink/70 to-ccr-ink" />
+        <div className="relative mx-auto max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-ccr-gold">Vérification de certificat</p>
           <h1 className="mt-3 font-mono text-3xl font-black tracking-wider md:text-4xl">{code}</h1>
         </div>
       </section>
-      <div className="mx-auto -mt-14 max-w-2xl px-5 pb-20">
+      <div className="relative z-10 mx-auto -mt-14 max-w-2xl px-5 pb-20">
         <div className="overflow-hidden rounded-3xl bg-white shadow-[0_20px_50px_-30px_rgba(32,28,22,0.45)]">
           <div className={`flex items-center gap-4 px-6 py-5 text-white md:px-8 ${ok ? "bg-gradient-to-r from-ccr-sky to-ccr-blue" : r === null ? "bg-ccr-ink" : "bg-gradient-to-r from-ccr-pink to-ccr-magenta"}`}>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20 text-2xl font-black" aria-hidden="true">{ok ? "✓" : "!"}</span>

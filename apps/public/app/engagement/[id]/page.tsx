@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActualiteMedia } from "../../_components/actualite-media";
+import { PageHero } from "../../_components/page-hero";
 import { getCampagne, periode } from "../../_data/engagements";
 import { PledgeForm } from "./_components/pledge-form";
 
@@ -18,17 +19,20 @@ export default async function EngagementPage({ params }: { params: Promise<{ id:
 
   return (
     <main className="bg-ccr-cream">
-      <section className="bg-ccr-ink px-5 pb-20 pt-12 text-ccr-cream sm:px-6">
-        <div className="mx-auto max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold-light">
-            {c.mensuel ? "Engagement mensuel" : "Prendre un engagement"}
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-black sm:text-5xl">{c.nom}</h1>
-          <p className="mt-2 text-sm text-ccr-cream/70">{periode(c)}</p>
-          {c.description ? <p className="mt-3 whitespace-pre-line text-sm text-ccr-cream/80 sm:text-base">{c.description}</p> : null}
-        </div>
-      </section>
-      <div className="mx-auto -mt-12 max-w-2xl space-y-5 px-4 pb-16 sm:px-6">
+      <PageHero
+        image={c.mensuel ? "/images/fonds/engagement.jpg" : "/images/fonds/don.jpg"}
+        tint={c.mensuel ? "magenta" : "gold"}
+        position={c.mensuel ? "object-center" : "object-[50%_60%]"}
+        eyebrow={c.mensuel ? "Engagement mensuel" : "Prendre un engagement"}
+        title={c.nom}
+        subtitle={
+          <>
+            <span className="block text-sm text-ccr-cream/70">{periode(c)}</span>
+            {c.description ? <span className="mt-2 block whitespace-pre-line">{c.description}</span> : null}
+          </>
+        }
+      />
+      <div className="relative z-10 mx-auto -mt-16 max-w-2xl space-y-5 px-4 pb-16 sm:px-6">
         {media ? (
           <div className="relative aspect-[16/9] overflow-hidden rounded-3xl bg-ccr-ink shadow-xl">
             <ActualiteMedia article={{ slug: c.id, titre: c.nom, texte: "", date: c.debut, image: c.image, video: c.video, portrait: Boolean(c.image && !c.video) }} sizes="(min-width: 768px) 672px, 100vw" />
