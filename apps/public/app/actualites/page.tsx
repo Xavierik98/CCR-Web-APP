@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActualiteMedia } from "../_components/actualite-media";
 import { formatDateActualite, getActualites } from "../_data/actualites";
+import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
   title: "Actualités",
@@ -14,17 +15,16 @@ export const metadata: Metadata = {
 export default async function ActualitesPage() {
   const ACTUALITES = await getActualites();
   return (
-    <main className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-center font-display text-4xl font-black">
-        Actualités
-      </h1>
+    <main className="bg-ccr-cream">
+      <PageHero image="/images/galerie/photo-18.jpg" tint="orange" eyebrow="La vie de l’église" title="Actualités" subtitle="Événements, annonces et temps forts de la famille CCR." position="object-[50%_30%]" />
+      <div className="relative mx-auto -mt-16 max-w-3xl px-6 pb-16">
 
       {ACTUALITES.length === 0 ? (
-        <p className="mt-3 text-center text-ccr-ink/70">
+        <p className="rounded-2xl bg-white p-6 text-center text-ccr-ink/70">
           Aucune actualité publiée pour l&rsquo;instant. Revenez bientôt.
         </p>
       ) : (
-        <div className="mt-10 flex flex-col gap-8">
+        <div className="flex flex-col gap-8">
           {ACTUALITES.map((article) => (
             <article
               key={article.slug}
@@ -58,6 +58,7 @@ export default async function ActualitesPage() {
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 }

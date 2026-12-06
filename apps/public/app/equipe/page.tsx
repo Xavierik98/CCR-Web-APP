@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ImageSlot } from "../_components/image-slot";
 import { LEADERS, RESPONSABLES_MINISTERES } from "../_data/leaders";
+import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
   title: "L'équipe",
@@ -13,16 +14,12 @@ export const metadata: Metadata = {
 // département) seront ajoutées au fur et à mesure des informations fournies.
 export default function EquipePage() {
   return (
-    <main className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="font-display text-4xl font-black">L&rsquo;équipe</h1>
-      <p className="mt-3 text-ccr-ink/70">
-        Le pasteur, les responsables spirituels et les dirigeants de CCR
-        Famille.
-      </p>
-
-      <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    <main className="bg-ccr-cream">
+      <PageHero image="/images/galerie/photo-14.jpg" tint="gold" eyebrow="Ceux qui servent" title="L’équipe" subtitle="Le pasteur, les responsables spirituels et les dirigeants de CCR Famille." />
+      <div className="relative mx-auto -mt-16 max-w-4xl px-6 pb-16">
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {LEADERS.map((leader) => (
-          <article key={leader.slug} className="overflow-hidden rounded-2xl border border-ccr-ink/10">
+          <article key={leader.slug} className="overflow-hidden rounded-2xl border border-ccr-ink/10 bg-white shadow-[0_20px_50px_-35px_rgba(32,28,22,0.5)]">
             <div className="relative aspect-[4/5]">
               <ImageSlot src={leader.photo} alt={leader.nom} className={leader.cadrage} />
             </div>
@@ -52,6 +49,7 @@ export default function EquipePage() {
         Les fiches des responsables de département seront ajoutées ici dès
         réception des informations et photos officielles.
       </p>
+      </div>
     </main>
   );
 }

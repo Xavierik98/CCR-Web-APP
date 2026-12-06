@@ -27,8 +27,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/presences", label: "Présences", icon: "check", module: "presences" },
   { href: "/departements", label: "Départements", icon: "layers", module: "departements" },
   { href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
-  { href: "/mon-badge", label: "Mon badge", icon: "key" },
-  { href: "/badges", label: "Tous les badges", icon: "key" },
+  { href: "/badges", label: "Badges", icon: "key" },
   { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
   { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
   { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
@@ -60,16 +59,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
     seesFollowUp(user),
     canManageAnnouncements(user),
     prisma.announcement.count({ where: { status: "REMINDED" } }).catch(() => 0),
+    // Badges : ceux qui servent dans un département (dont les responsables).
     prisma.departmentMembership.count({ where: { member: { user: { id: user.id } } } }).catch(() => 0),
   ]);
 
   const items: NavItem[] = NAV.filter((n) =>
     n.href === "/annonces"
       ? annonces
-      : n.href === "/mon-badge"
-      ? myBadges > 0
       : n.href === "/badges"
-      ? user.role === "SUPER_ADMIN"
+      ? myBadges > 0 || canEdit(user.role, "departements")
       : n.module === "suivi"
       ? suivi
       : n.href === "/utilisateurs/connexions"

@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { redirect } from "next/navigation";
-import { GCD_VERIFY_URL, normalizeCode } from "./verify";
+import { GCD_VERIFY_URL } from "./verify";
 
 export const metadata: Metadata = {
   title: "Vérifier un certificat",
   description: "Vérifiez l'authenticité d'un certificat délivré par CCR Casablanca grâce à son code.",
 };
 
-async function check(formData: FormData) {
-  "use server";
-  const code = normalizeCode(String(formData.get("code") ?? ""));
-  if (code) redirect(`/certificats/${encodeURIComponent(code)}`);
-}
 
 // Vérification des certificats : un bouton vers l'interface officielle de
-// certification (Gospel Culture Day, JCCR). Les certificats d'autres
-// événements créés dans l'intranet restent vérifiables par leur code.
+// certification (Gospel Culture Day, JCCR).
 export default function CertificatsPage() {
   return (
     <main className="bg-ccr-cream">
@@ -39,13 +32,6 @@ export default function CertificatsPage() {
             <span aria-hidden="true">→</span>
           </a>
           <p className="mt-4 text-sm text-ccr-ink/55">Le numéro se trouve en bas du certificat, sous le QR code.</p>
-          <details className="mt-8 border-t border-ccr-ink/5 pt-5 text-left">
-            <summary className="cursor-pointer text-center text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">Certificat d&rsquo;un autre événement de l&rsquo;église</summary>
-            <form action={check} className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <input name="code" required placeholder="Code du certificat" autoCapitalize="characters" className="min-w-0 flex-1 rounded-2xl border border-ccr-ink/10 bg-ccr-cream/60 px-4 py-3 font-mono uppercase tracking-wider outline-none focus:border-ccr-gold focus:bg-white" />
-              <button type="submit" className="rounded-full bg-ccr-ink px-6 py-3 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85">Vérifier</button>
-            </form>
-          </details>
         </div>
       </div>
     </main>

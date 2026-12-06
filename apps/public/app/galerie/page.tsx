@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PHOTOS, shuffle } from "../_data/galerie";
 import { GalleryGrid } from "./_components/gallery-grid";
+import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
   title: "Galerie",
@@ -18,21 +18,11 @@ export default function GaleriePage() {
   const photos = shuffle(PHOTOS);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-ccr-ink/60 transition-colors hover:text-ccr-magenta"
-      >
-        <span aria-hidden="true">&larr;</span> Retour à l&rsquo;accueil
-      </Link>
-
-      <h1 className="mt-6 font-display text-4xl font-black">Galerie</h1>
-      <p className="mt-3 max-w-xl text-ccr-ink/70">
-        La vie de l&rsquo;église, portée par une jeunesse qui loue, sert et
-        grandit dans la foi. Touchez une photo pour l&rsquo;agrandir.
-      </p>
-
-      <GalleryGrid photos={photos} />
+    <main className="bg-ccr-cream">
+      <PageHero image="/images/galerie/photo-12.jpg" tint="sky" eyebrow="En images" title="Galerie" subtitle="La vie de l’église, portée par une jeunesse qui loue, sert et grandit dans la foi. Touchez une photo pour l’agrandir." />
+      <div className="relative mx-auto -mt-12 max-w-5xl px-4 pb-16 sm:px-6">
+        <GalleryGrid photos={photos} />
+      </div>
     </main>
   );
 }

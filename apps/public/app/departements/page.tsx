@@ -3,6 +3,7 @@ import Link from "next/link";
 import { YoutubeBackground } from "../_components/youtube-background";
 import { DEPARTEMENTS } from "../_data/departements";
 import { DepartementsBrowser } from "./_components/browser";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Départements",
@@ -14,6 +15,7 @@ export default function DepartementsPage() {
   return (
     <main>
       <section className="relative isolate min-h-[240px] overflow-hidden bg-ccr-ink py-12 md:min-h-[380px] md:py-16">
+        <Image src="/images/galerie/photo-22.jpg" alt="" fill priority sizes="100vw" className="animate-slow-zoom object-cover" />
         <YoutubeBackground videoId="_8GzXCXd1GI" />
         <div className="absolute inset-0 bg-ccr-ink/70" />
         <div className="relative mx-auto max-w-5xl px-6">

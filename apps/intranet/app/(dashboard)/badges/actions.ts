@@ -20,7 +20,6 @@ export async function setMemberPhoto(memberId: string, dataUrl: string | null): 
   if (dataUrl && !photoUrl) return { ok: false, error: "envoi" };
   await prisma.member.update({ where: { id: memberId }, data: { photoUrl } });
   revalidatePath("/badges");
-  revalidatePath("/mon-badge");
   revalidatePath(`/membres/${memberId}`);
   return { ok: true };
 }

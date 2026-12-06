@@ -27,8 +27,8 @@ export default async function FaireUnDonPage() {
   return (
     <main>
       <section className="relative overflow-hidden bg-ccr-ink pb-32 pt-20 text-ccr-cream md:pt-28">
-        <Image src="/images/galerie/photo-5.jpg" alt="" fill priority sizes="100vw" className="animate-slow-zoom object-cover object-center" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ccr-ink via-ccr-ink/85 to-ccr-gold/30" />
+        <Image src="/images/fonds/don.jpg" alt="" fill priority sizes="100vw" className="animate-slow-zoom object-cover object-[50%_60%]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ccr-ink via-ccr-ink/75 to-ccr-gold/20" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ccr-ink/70 via-transparent to-ccr-ink/30" />
         <div className="relative mx-auto max-w-6xl px-6">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold-light">Soutenir l&rsquo;œuvre</p>

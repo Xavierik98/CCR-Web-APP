@@ -18,7 +18,7 @@ export default async function DepartmentBadgesPage({ params }: { params: Promise
   const user = await requireUser();
   const { id } = await params;
   // Réservé au responsable du département (et à la direction).
-  if (!(await canManageDepartment(user, id))) redirect("/mon-badge");
+  if (!(await canManageDepartment(user, id))) redirect("/badges");
   const dept = await prisma.department.findUnique({
     where: { id },
     include: { memberships: { where: { member: { membershipStatus: "ACTIVE", ...NOT_CHILD } }, select: { id: true }, orderBy: { member: { firstName: "asc" } } } },
@@ -31,7 +31,7 @@ export default async function DepartmentBadgesPage({ params }: { params: Promise
   return (
     <>
       <div className="print:hidden">
-        <PageHeader title={`Badges : ${dept.name}`} subtitle={`${badges.length} badge(s), recto et verso côte à côte. Touchez le rond d'une personne pour ajouter sa photo. Imprimez sur carton, puis découpez et plastifiez.`} back={{ href: `/departements/${id}`, label: dept.name }} action={<PrintButton label="Imprimer" />} />
+        <PageHeader title={`Badges : ${dept.name}`} subtitle={`${badges.length} badge(s), recto et verso côte à côte. Touchez le rond d'une personne pour ajouter sa photo. Imprimez sur carton, puis découpez et plastifiez.`} back={{ href: "/badges", label: "Badges" }} action={<PrintButton label="Imprimer" />} />
       </div>
       <div className="space-y-10 print:space-y-4">
         {badges.map((b) => (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DEPARTEMENTS } from "../_data/departements";
 import { BesoinForm } from "./_components/besoin-form";
+import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
   title: "L'église a un besoin",
@@ -16,18 +17,21 @@ export const metadata: Metadata = {
 // ou une aide plus générale que vous identifiez.
 export default function MonEgliseAUnBesoinPage() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="font-display text-4xl font-black">L&rsquo;église a un besoin</h1>
-      <p className="mt-3 text-ccr-ink/70">
-        Vous avez un savoir-faire, une ressource ou une solution à proposer ?
-        Que ce soit pour rejoindre un département ou pour répondre à un besoin
-        que vous avez identifié, dites-le-nous : un responsable vous
-        recontactera.
-      </p>
-
-      <Suspense fallback={null}>
-        <BesoinForm departements={DEPARTEMENTS} />
-      </Suspense>
+    <main className="bg-ccr-cream">
+      <PageHero
+        image="/images/fonds/besoin.jpg"
+        tint="sky"
+        eyebrow="Servir ensemble"
+        title="L’église a un besoin"
+        subtitle="Vous avez un savoir-faire, une ressource ou une solution à proposer ? Pour rejoindre un département ou répondre à un besoin identifié, dites-le-nous : un responsable vous recontactera."
+      />
+      <div className="relative mx-auto -mt-16 max-w-2xl px-4 pb-16 sm:px-6">
+        <div className="rounded-3xl border border-white/70 bg-white p-6 shadow-[0_20px_50px_-30px_rgba(32,28,22,0.45)] md:p-8">
+          <Suspense fallback={null}>
+            <BesoinForm departements={DEPARTEMENTS} />
+          </Suspense>
+        </div>
+      </div>
     </main>
   );
 }
