@@ -1,4 +1,6 @@
 import { prisma } from "@ccr/database";
+import type { CurrentUser } from "./auth";
+import { canManageDepartment } from "./department-programme";
 
 // Badges par département : couleurs du logo propres à chaque équipe, code
 // CCR-XXX-000 stable (numéro donné à la première impression).
@@ -71,4 +73,21 @@ export async function buildBadge(membershipId: string): Promise<(BadgeData & { m
     mapQr,
     checkinQr,
   };
+}
+
+// Qui voit un badge : le responsable de son département (ou la direction),
+// et la personne elle-même. Personne d'autre.
+export async function badgeAccess(user: CurrentUser, membershipId: string): Promise<"manage" | "self" | null> {
+  const ms = await prisma.departmentMembership.findUnique({ where: { id: membershipId }, select: { departmentId: true, memberId: true } });
+  if (!ms) return null;
+  if (await canManageDepartment(user, ms.departmentId)) return "manage";
+  const account = await prisma.user.findUnique({ where: { id: user.id }, select: { memberId: true } });
+  return account?.memberId && account.memberId === ms.memberId ? "self" : null;
+}
+
+// Les badges de la personne connectée (un par département).
+export async function myMemberships(userId: string) {
+  const account = await prisma.user.findUnique({ where: { id: userId }, select: { memberId: true } });
+  if (!account?.memberId) return [];
+  return prisma.departmentMembership.findMany({ where: { memberId: account.memberId }, select: { id: true }, orderBy: { department: { name: "asc" } } });
 }

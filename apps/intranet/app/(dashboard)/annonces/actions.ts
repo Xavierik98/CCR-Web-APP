@@ -71,7 +71,9 @@ export async function markPublished(id: string) {
 export async function cancelAnnouncement(formData: FormData) {
   await requireManager();
   const id = String(formData.get("id") ?? "");
-  await prisma.announcement.updateMany({ where: { id, status: { in: ["SCHEDULED", "REMINDED"] } }, data: { status: "CANCELLED" } });
+  const before = await prisma.announcement.findUnique({ where: { id }, select: { status: true } });
+  // Retirer : aussi une annonce déjà publiée (elle disparaît de la liste).
+  await prisma.announcement.updateMany({ where: { id, status: { in: ["SCHEDULED", "REMINDED", "PUBLISHED"] } }, data: { status: "CANCELLED" } });
   revalidatePath("/annonces");
-  redirect("/annonces?annule=1");
+  redirect(before?.status === "PUBLISHED" ? "/annonces?retiree=1" : "/annonces?annule=1");
 }

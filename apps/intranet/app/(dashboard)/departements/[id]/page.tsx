@@ -323,6 +323,15 @@ export default async function DepartementPage({
             )}
           </Card>
         ) : null}
+        {manage ? (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold">Badges de l&rsquo;équipe</h2>
+              <p className="text-sm text-ccr-ink/60">Photos, impression de tous les badges ou d&rsquo;un seul. Visible par vous seul(e) et la direction.</p>
+            </div>
+            <Link href={`/badges/departement/${dept.id}`} className="rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85">Voir les badges</Link>
+          </Card>
+        ) : null}
         <Card>
           <h2 className="font-display text-lg font-bold">Équipe et rôles</h2>
           <ul className="mt-4 divide-y divide-ccr-ink/5">

@@ -1,7 +1,10 @@
 import { prisma } from "@ccr/database";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import QRCode from "qrcode";
 import { AnnouncementPublish } from "@/components/announcement-publish";
+import { ConfirmButton } from "@/components/confirm-button";
+import { siteOrigin } from "@/lib/tasks";
 import { Badge, Button, Card, Notice, PageHeader } from "@/components/ui";
 import { WhatsAppPreview } from "@/components/whatsapp-preview";
 import { requireUser } from "@/lib/auth";
@@ -29,6 +32,8 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
   const a = await prisma.announcement.findUnique({ where: { id } });
   if (!a) notFound();
   const st = STATUS[a.status];
+  // QR code de cette page : on l'ouvre sur le téléphone pour publier en un envoi.
+  const phoneQr = await QRCode.toString(`${await siteOrigin()}/annonces/${a.id}`, { type: "svg", margin: 0, color: { dark: "#201C16", light: "#FFFFFF" } });
   const groupUrl = (await prisma.departmentSetting.findFirst({ where: { announceGroupUrl: { not: null }, department: { name: { contains: "communication", mode: "insensitive" } } }, select: { announceGroupUrl: true } }))?.announceGroupUrl ?? null;
   const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" });
 
@@ -65,7 +70,14 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
             <>
               <p className="mb-4 rounded-2xl bg-ccr-sky/10 px-4 py-3 text-sm">Publiée le {when(a.publishedAt!)}{a.publishedBy ? ` par ${a.publishedBy}` : ""}.</p>
               <h2 className="mb-3 font-display text-lg font-bold">La renvoyer</h2>
-              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} published />
+              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} phoneQr={phoneQr} published />
+              <form action={cancelAnnouncement} className="mt-6 border-t border-ccr-ink/5 pt-4">
+                <input type="hidden" name="id" value={a.id} />
+                <ConfirmButton message={"Retirer cette annonce de l'intranet ?\n\nLe message déjà envoyé reste dans WhatsApp : pour l'effacer aussi, appui long sur le message, puis « Supprimer pour tous »."} className="rounded-full border border-ccr-magenta/40 px-5 py-2.5 text-sm font-semibold text-ccr-magenta hover:bg-ccr-magenta/5">
+                  Retirer l&rsquo;annonce
+                </ConfirmButton>
+                <p className="mt-2 text-xs text-ccr-ink/50">Elle disparaît de la liste. Dans WhatsApp, supprimez aussi le message (appui long, « Supprimer pour tous »).</p>
+              </form>
             </>
           ) : a.status === "CANCELLED" ? (
             <p className="text-sm text-ccr-ink/60">Cette annonce a été annulée.</p>
@@ -75,7 +87,7 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
               {a.status === "SCHEDULED" ? (
                 <p className="mb-3 text-sm text-ccr-ink/60">Le responsable Communication sera prévenu le {when(a.scheduledAt)}. Vous pouvez aussi publier dès maintenant.</p>
               ) : null}
-              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} />
+              <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} phoneQr={phoneQr} />
               <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-ccr-ink/5 pt-4">
                 <Link href={`/annonces/${a.id}?modifier=1`} className="text-sm font-semibold text-ccr-blue hover:underline">{a.status === "REMINDED" ? "Modifier (texte, image, audio)" : "Modifier"}</Link>
                 <form action={cancelAnnouncement}>

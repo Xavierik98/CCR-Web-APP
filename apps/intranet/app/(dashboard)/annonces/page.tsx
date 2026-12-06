@@ -12,10 +12,10 @@ const when = (d: Date) =>
   d.toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" });
 
 // Annonces du canal WhatsApp de la communauté, programmées à l'avance.
-export default async function AnnoncesPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; annule?: string; erreur?: string; modele?: string }> }) {
+export default async function AnnoncesPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; annule?: string; retiree?: string; erreur?: string; modele?: string }> }) {
   const user = await requireUser();
   if (!(await canManageAnnouncements(user))) redirect("/tableau-de-bord?erreur=role");
-  const { enregistre, annule, erreur, modele } = await searchParams;
+  const { enregistre, annule, retiree, erreur, modele } = await searchParams;
   const [aPublier, aVenir, publiees, meeting] = await Promise.all([
     prisma.announcement.findMany({ where: { status: "REMINDED" }, orderBy: { scheduledAt: "asc" } }),
     prisma.announcement.findMany({ where: { status: "SCHEDULED" }, orderBy: { scheduledAt: "asc" } }),
@@ -49,6 +49,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
       <PageHeader title="Annonces WhatsApp" subtitle="Préparez les annonces à l'avance. À l'heure choisie, le responsable Communication est prévenu (notification et tâche) et publie dans le canal d'annonces de la communauté en deux touches." />
       {enregistre ? <Notice>Annonce programmée.</Notice> : null}
       {annule ? <Notice>Annonce annulée.</Notice> : null}
+      {retiree ? <Notice>Annonce retirée de la liste. Pensez à supprimer aussi le message dans WhatsApp (appui long, « Supprimer pour tous »).</Notice> : null}
       {erreur === "contenu" ? <Notice tone="magenta">Indiquez un titre et le texte de l&rsquo;annonce.</Notice> : null}
       {erreur === "crochets" ? <Notice tone="magenta">Remplacez d&rsquo;abord le texte entre crochets (par exemple « [collez ici le lien Zoom] ») par la vraie information.</Notice> : null}
       {erreur === "media" ? <Notice tone="magenta">Choisissez une image <strong>ou</strong> un audio : dans WhatsApp, un message ne porte qu&rsquo;une pièce jointe avec sa légende.</Notice> : null}

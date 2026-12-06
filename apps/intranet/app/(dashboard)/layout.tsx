@@ -27,7 +27,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { href: "/presences", label: "Présences", icon: "check", module: "presences" },
   { href: "/departements", label: "Départements", icon: "layers", module: "departements" },
   { href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
-  { href: "/badges", label: "Badges", icon: "key", module: "departements" },
+  { href: "/mon-badge", label: "Mon badge", icon: "key" },
   { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
   { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
   { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
@@ -48,7 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await requireUser();
   // Tous les compteurs du menu en parallèle (cette mise en page s'exécute à
   // chaque page ouverte).
-  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi, annonces, annoncesDues] = await Promise.all([
+  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi, annonces, annoncesDues, myBadges] = await Promise.all([
     canView(user.role, "fiches") ? prisma.memberSubmission.count({ where: { status: "PENDING" } }) : 0,
     prisma.task.count({ where: { assigneeId: user.id, doneAt: null } }),
     user.role === "TREASURER" ? pledgesToRemind().then((l) => l.length) : 0,
@@ -59,11 +59,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
     seesFollowUp(user),
     canManageAnnouncements(user),
     prisma.announcement.count({ where: { status: "REMINDED" } }).catch(() => 0),
+    prisma.departmentMembership.count({ where: { member: { user: { id: user.id } } } }).catch(() => 0),
   ]);
 
   const items: NavItem[] = NAV.filter((n) =>
     n.href === "/annonces"
       ? annonces
+      : n.href === "/mon-badge"
+      ? myBadges > 0
       : n.module === "suivi"
       ? suivi
       : n.href === "/utilisateurs/connexions"

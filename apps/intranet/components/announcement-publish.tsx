@@ -43,7 +43,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 
 const ghost = "inline-block whitespace-nowrap rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-sm font-semibold hover:border-ccr-ink disabled:opacity-50";
 
-export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUrl, published = false }: { id: string; title: string; body: string; images: string[]; audioUrl?: string | null; groupUrl?: string | null; published?: boolean }) {
+export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUrl, published = false, phoneQr }: { id: string; title: string; body: string; images: string[]; audioUrl?: string | null; groupUrl?: string | null; published?: boolean; phoneQr?: string }) {
   const router = useRouter();
   const [mobile, setMobile] = useState<boolean | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -157,8 +157,20 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
           ) : null}
         </>
       ) : (
-        <ol className="space-y-4 rounded-2xl bg-ccr-cream px-4 py-4">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-ccr-ink/50">Depuis l&rsquo;ordinateur, en 3 gestes</p>
+        <>
+        {phoneQr ? (
+          <div className="flex items-center gap-4 rounded-2xl border-2 border-ccr-sky/40 bg-ccr-sky/5 p-4">
+            {/* SVG produit côté serveur par la bibliothèque qrcode. */}
+            <div className="h-28 w-28 shrink-0 rounded-xl bg-white p-2" dangerouslySetInnerHTML={{ __html: phoneQr }} />
+            <div className="min-w-0 text-sm">
+              <p className="font-display text-base font-bold">En un seul envoi : depuis votre téléphone</p>
+              <p className="mt-1 text-ccr-ink/65">Scannez ce code avec l&rsquo;appareil photo du téléphone, touchez « Publier sur WhatsApp », choisissez le groupe Annonces : {media ? (isAudio ? "le MP3" : "l'image") + " et le texte partent ensemble, dans une seule bulle." : "le message part tel quel."}</p>
+            </div>
+          </div>
+        ) : null}
+        <details className="group rounded-2xl bg-ccr-cream px-4 py-3">
+          <summary className="cursor-pointer text-sm font-semibold">Ou depuis l&rsquo;ordinateur, en 3 gestes</summary>
+        <ol className="mt-4 space-y-4">
           {media ? (
             <Step n={1}>
               {isAudio ? download : <button type="button" onClick={copyImage} className={ghost}>{done.image ? "Image copiée ✓" : "Copier l'image"}</button>}
@@ -183,7 +195,10 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
           </Step>
           {media && !isAudio ? <p className="flex flex-wrap items-center gap-2 text-xs text-ccr-ink/50">La copie de l&rsquo;image ne marche pas ? {download}</p> : null}
           {!groupUrl ? <p className="text-xs text-ccr-ink/50">Astuce : enregistrez le lien du groupe Annonces sur la page du département Communication, ce bouton ouvrira directement le bon groupe.</p> : null}
+          <p className="text-xs text-ccr-ink/50">Sur ordinateur, WhatsApp ne permet pas à un site de lui remettre l&rsquo;image et le texte d&rsquo;un seul coup : ces 3 gestes donnent le même message final, une seule bulle.</p>
         </ol>
+        </details>
+        </>
       )}
 
       {extras.length ? (
