@@ -153,6 +153,12 @@ model Member {
   serviceLeads       ServiceLead[]
   // Suivi pastoral : niveau d'avancement mis à jour par le responsable du
   // groupe de suivi.
+  // Enfant : parent responsable (membre de l'église, sinon nom et téléphone).
+  guardianId         String?
+  guardian           Member?                @relation("Guardian", fields: [guardianId], references: [id], onDelete: SetNull)
+  children           Member[]               @relation("Guardian")
+  guardianName       String?
+  guardianPhone      String?
   followUpStatus     FollowUpStatus?
   followUpNote       String?
   followUpAt         DateTime?
@@ -161,6 +167,8 @@ model Member {
   updatedAt          DateTime               @updatedAt
   // Photo du badge.
   photoUrl           String?
+
+  @@index([guardianId])
 }
 
 model Department {
@@ -433,6 +441,10 @@ enum AuthEventType {
   LOGIN
   LOGIN_FAILED
   LOGOUT
+  // Surveillance : trop de tentatives, accès refusé, code de connexion faux.
+  RATE_LIMITED
+  ACCESS_DENIED
+  CODE_FAILED
 }
 
 // Journal des connexions et déconnexions à l'intranet, consultable par le
@@ -534,6 +546,9 @@ model MemberSubmission {
   howHeard           String?
   // Photo pour le badge, envoyée avec la fiche.
   photoUrl           String?
+  // Fiche d'un enfant remplie par un parent : nom du parent responsable
+  // (téléphone et e-mail de la fiche sont alors ceux du parent).
+  guardianName       String?
   message            String?
   status             SubmissionStatus    @default(PENDING)
   memberId           String?
@@ -851,4 +866,14 @@ model Certificate {
   revokedAt     DateTime?
 
   @@index([eventName])
+}
+
+// Limite de requêtes : nombre de tentatives par action et par adresse IP
+// (hachée) dans une fenêtre de temps.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
 }

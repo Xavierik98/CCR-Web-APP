@@ -1,5 +1,7 @@
 "use server";
 
+import { flash } from "@/lib/flash";
+import { safePath } from "@/lib/safe-redirect";
 import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -49,7 +51,7 @@ export async function receiveStock(formData: FormData) {
     const name = text(formData, `autre_nom_${i}`, 60);
     const n = Number(String(formData.get(`autre_qte_${i}`) ?? "").replace(",", "."));
     if (!name) continue;
-    if (!Number.isFinite(n) || n <= 0) redirect(`/accompagnement-social/stock?erreur=${encodeURIComponent(`Indiquez la quantité reçue pour « ${name} ».`)}`);
+    if (!Number.isFinite(n) || n <= 0) redirect(`/accompagnement-social/stock?erreur=${flash(`Indiquez la quantité reçue pour « ${name} ».`)}`);
     const unit = text(formData, `autre_unite_${i}`, 20) ?? "unité";
     const found = await prisma.stockItem.findFirst({ where: { name: { equals: name, mode: "insensitive" } } });
     const item = found
@@ -60,7 +62,7 @@ export async function receiveStock(formData: FormData) {
   try {
     await applyMovements(lines, { type: "IN", byEmail: user.email, note: text(formData, "note", 300), at });
   } catch (e) {
-    if (e instanceof StockError) redirect(`/accompagnement-social/stock?erreur=${encodeURIComponent(e.message)}`);
+    if (e instanceof StockError) redirect(`/accompagnement-social/stock?erreur=${flash(e.message)}`);
     throw e;
   }
   refresh();
@@ -73,8 +75,8 @@ export async function distributeStock(formData: FormData) {
   const memberId = text(formData, "memberId");
   const name = text(formData, "beneficiaryName", 120);
   const requestId = text(formData, "requestId");
-  const retour = text(formData, "retour") ?? "/accompagnement-social/stock";
-  if (!memberId && !name) redirect(back(retour, "erreur=" + encodeURIComponent("Indiquez à qui le don est remis.")));
+  const retour = safePath(text(formData, "retour"), "/accompagnement-social/stock");
+  if (!memberId && !name) redirect(back(retour, `erreur=${flash("Indiquez à qui le don est remis.")}`));
   try {
     await applyMovements(
       readQuantities(formData),
@@ -88,7 +90,7 @@ export async function distributeStock(formData: FormData) {
         : undefined,
     );
   } catch (e) {
-    if (e instanceof StockError) redirect(back(retour, `erreur=${encodeURIComponent(e.message)}`));
+    if (e instanceof StockError) redirect(back(retour, `erreur=${flash(e.message)}`));
     throw e;
   }
   refresh();

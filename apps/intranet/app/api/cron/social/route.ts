@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { publishDonationAppeal, remindStockLevel } from "@/lib/appeal";
 import { logContent } from "@/lib/people";
 import { casablancaNow } from "@/lib/programme";
@@ -9,10 +10,7 @@ export const dynamic = "force-dynamic";
 // - chaque lundi, si des articles sont au seuil d'alerte : rappel à
 //   l'accompagnement social et appel du mois s'il n'existe pas encore.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-  const fromVercel = (request.headers.get("user-agent") ?? "").startsWith("vercel-cron");
-  if (secret ? auth !== `Bearer ${secret}` : !fromVercel) return new Response("Accès refusé", { status: 401 });
+  if (!cronAuthorized(request)) return new Response("Accès refusé", { status: 401 });
 
   const now = casablancaNow();
   const firstOfMonth = now.getUTCDate() === 1;

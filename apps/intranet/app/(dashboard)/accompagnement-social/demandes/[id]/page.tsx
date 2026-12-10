@@ -1,3 +1,4 @@
+import { readFlash } from "@/lib/flash";
 import { prisma } from "@ccr/database";
 import { notFound, redirect } from "next/navigation";
 import { Button, Card, Field, Input, Notice, PageHeader, Select } from "@/components/ui";
@@ -34,7 +35,7 @@ export default async function EffectuerSoutienPage({
         subtitle={`Demande reçue le ${request.createdAt.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" })}`}
         back={{ href: "/accompagnement-social/demandes", label: "Demandes de soutien" }}
       />
-      {erreur ? <Notice tone="magenta">{erreur}</Notice> : null}
+      {erreur ? <Notice tone="magenta">{readFlash(erreur) ?? "Opération impossible."}</Notice> : null}
 
       <form action={distributeStock}>
         <input type="hidden" name="requestId" value={request.id} />

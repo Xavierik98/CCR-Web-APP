@@ -10,6 +10,7 @@ import { TopBar } from "@/components/top-bar";
 import { ROLE_LABELS, canEdit, canView, getDisplayName, requireUser, type Module } from "@/lib/auth";
 import { seesFollowUp } from "@/lib/follow-up";
 import { canManageAnnouncements } from "@/lib/announcements";
+import { isChildrenKeeper } from "@/lib/children";
 import { pledgesToRemind } from "@/lib/pledges";
 import { signOut } from "../(auth)/login/actions";
 
@@ -48,7 +49,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await requireUser();
   // Tous les compteurs du menu en parallèle (cette mise en page s'exécute à
   // chaque page ouverte).
-  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi, annonces, annoncesDues, myBadges] = await Promise.all([
+  const [pendingFiches, myTasks, myReminders, supportRequests, siteMessages, needsToDecide, name, suivi, annonces, annoncesDues, myBadges, childrenKeeper] = await Promise.all([
     canView(user.role, "fiches") ? prisma.memberSubmission.count({ where: { status: "PENDING" } }) : 0,
     prisma.task.count({ where: { assigneeId: user.id, doneAt: null } }),
     user.role === "TREASURER" ? pledgesToRemind().then((l) => l.length) : 0,
@@ -61,6 +62,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     prisma.announcement.count({ where: { status: "REMINDED" } }).catch(() => 0),
     // Badges : ceux qui servent dans un département (dont les responsables).
     prisma.departmentMembership.count({ where: { member: { user: { id: user.id } } } }).catch(() => 0),
+    isChildrenKeeper(user).catch(() => false),
   ]);
 
   const items: NavItem[] = NAV.filter((n) =>
@@ -68,6 +70,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       ? annonces
       : n.href === "/badges"
       ? myBadges > 0 || canEdit(user.role, "departements")
+      : n.href === "/presences"
+      ? canView(user.role, "presences") || childrenKeeper
       : n.module === "suivi"
       ? suivi
       : n.href === "/utilisateurs/connexions"

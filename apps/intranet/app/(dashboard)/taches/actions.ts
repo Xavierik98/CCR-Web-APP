@@ -1,5 +1,6 @@
 "use server";
 
+import { safePath } from "@/lib/safe-redirect";
 import { prisma } from "@ccr/database";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
@@ -53,7 +54,7 @@ export async function toggleTask(formData: FormData) {
   if (task.assigneeId !== user.id && !canEdit(user.role, "taches")) redirect("/tableau-de-bord?erreur=role");
   await prisma.task.update({ where: { id }, data: { doneAt: task.doneAt ? null : new Date() } });
   refresh();
-  redirect(back.startsWith("/") ? back : "/mes-taches");
+  redirect(safePath(back, "/mes-taches"));
 }
 
 export async function deleteTask(formData: FormData) {

@@ -2,7 +2,8 @@ import { prisma } from "@ccr/database";
 import { checkField } from "@ccr/ui/src/validation";
 import { openCampaigns, publicCampaign } from "@/lib/engagement";
 import { normalizePhone } from "@/lib/members";
-import { cors, preflight } from "@/lib/public-api";
+import { cors, preflight, rejectRequest } from "@/lib/public-api";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
@@ -26,6 +27,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 // badge « Formulaire », et la trésorerie le suit comme les autres.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const headers = cors(request);
+  const refused = rejectRequest(request);
+  if (refused) return refused;
+  if (!(await rateLimit("formulaire-engagement", 6, 3600))) return Response.json({ ok: false, erreur: "Trop d'envois en peu de temps. Réessayez dans une heure." }, { status: 429, headers });
   const c = await find((await params).id);
   if (!c) return Response.json({ ok: false, erreur: "Cette campagne n'accepte plus d'engagements." }, { status: 404, headers });
   let body: Record<string, unknown>;

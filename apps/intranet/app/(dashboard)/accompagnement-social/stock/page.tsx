@@ -1,3 +1,4 @@
+import { readFlash } from "@/lib/flash";
 import { prisma } from "@ccr/database";
 import Link from "next/link";
 import { Badge, Button, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
@@ -79,7 +80,7 @@ export default async function StockPage({
       {sp.rappel !== undefined ? (
         <Notice>{sp.rappel === "0" ? "Aucun article sous le seuil d'alerte : pas de rappel nécessaire." : "Rappel du niveau du stock ajouté à l'agenda de l'accompagnement social."}</Notice>
       ) : null}
-      {sp.erreur ? <Notice tone="magenta">{sp.erreur === "article" ? "Indiquez le nom de l'article." : sp.erreur === "quantite" ? "Indiquez une quantité ou un seuil valide (nombre positif)." : sp.erreur}</Notice> : null}
+      {sp.erreur ? <Notice tone="magenta">{sp.erreur === "article" ? "Indiquez le nom de l'article." : sp.erreur === "quantite" ? "Indiquez une quantité ou un seuil valide (nombre positif)." : readFlash(sp.erreur) ?? "Opération impossible."}</Notice> : null}
 
       <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ccr-ink/[0.06] bg-white p-4">
         <div>

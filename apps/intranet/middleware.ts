@@ -31,7 +31,8 @@ export async function middleware(request: NextRequest) {
         for (const { name, value } of toSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
         for (const { name, value, options } of toSet) {
-          response.cookies.set(name, value, options);
+          // Témoins de session : HTTPS uniquement en ligne, jamais envoyés depuis un autre site.
+          response.cookies.set(name, value, { ...options, sameSite: "lax", secure: process.env.NODE_ENV === "production" && !!process.env.VERCEL, path: "/" });
         }
       },
     },

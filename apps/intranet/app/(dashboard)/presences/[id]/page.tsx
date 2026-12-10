@@ -1,10 +1,11 @@
 import { prisma } from "@ccr/database";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { SendReportButton } from "@/components/send-report-button";
 import { WhatsAppPreview } from "@/components/whatsapp-preview";
 import { Button, Card, Input, Notice, PageHeader } from "@/components/ui";
 import { isAttendanceLocked } from "@/lib/attendance-lock";
-import { canEdit, requireAccess } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
+import { attendanceScope } from "@/lib/children";
 import { formatDate } from "@/lib/labels";
 import { eventReport } from "@/lib/pastor-report";
 import { autoSendAvailable, recipientPhone, waLink } from "@/lib/whatsapp";
@@ -21,7 +22,10 @@ export default async function PointagePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ rapport?: string; enligne?: string; nouveau?: string; connu?: string; nouveau_erreur?: string }>;
 }) {
-  const user = await requireAccess("presences");
+  const user = await requireUser();
+  const scope = await attendanceScope(user);
+  if (!scope.view) redirect("/tableau-de-bord?erreur=role");
+  const kids = scope.childrenOnly;
   const { id } = await params;
   const { rapport, enligne, nouveau, connu, nouveau_erreur } = await searchParams;
 
@@ -31,13 +35,13 @@ export default async function PointagePage({
   });
   if (!event) notFound();
   const locked = isAttendanceLocked(event.startAt, user.role);
-  const editable = canEdit(user.role, "presences") && !locked;
+  const editable = scope.edit && !locked;
   const presentIds = new Set(event.attendances.map((a) => a.memberId));
   const onlineIds = new Set(event.attendances.filter((a) => a.checkInMethod === "ONLINE").map((a) => a.memberId));
 
   // Membres actifs, plus ceux déjà pointés même s'ils sont partis depuis.
   const members = await prisma.member.findMany({
-    where: { OR: [{ membershipStatus: "ACTIVE" }, { id: { in: [...presentIds] } }] },
+    where: kids ? { category: "CHILD", OR: [{ membershipStatus: "ACTIVE" }, { id: { in: [...presentIds] } }] } : { OR: [{ membershipStatus: "ACTIVE" }, { id: { in: [...presentIds] } }] },
     orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
     select: { id: true, firstName: true, lastName: true, category: true },
   });
@@ -53,7 +57,7 @@ export default async function PointagePage({
   // Tri par nom (ou par prénom quand le nom manque), sans tenir compte des accents.
   rows.sort((a, b) => (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName, "fr", { sensitivity: "base" }));
 
-  const report = await eventReport(event.id);
+  const report = kids ? null : await eventReport(event.id);
   const pastorPhone = await recipientPhone("pasteur");
   const auto = autoSendAvailable("pasteur");
   const isSunday = event.startAt.toLocaleDateString("en-US", { weekday: "short", timeZone: "Africa/Casablanca" }) === "Sun";
@@ -69,11 +73,12 @@ export default async function PointagePage({
         }
         back={{ href: "/presences", label: "Tous les dimanches" }}
       />
-      {locked && canEdit(user.role, "presences") ? (
+      {kids ? <Notice>Vous pointez les enfants de l&rsquo;Écodim. Un nouvel enfant ? Ajoutez-le ci-dessous, il rejoint l&rsquo;Écodim automatiquement.</Notice> : null}
+      {locked && scope.edit ? (
         <Notice tone="magenta">Pointage clôturé : la date du culte est passée, il ne peut plus être modifié. Seul le super administrateur peut le corriger.</Notice>
       ) : null}
 
-      {editable || nouveau ? <NewcomerCard eventId={event.id} editable={editable} added={nouveau} known={!!connu} error={nouveau_erreur} /> : null}
+      {editable || nouveau ? <NewcomerCard eventId={event.id} editable={editable} added={nouveau} known={!!connu} error={nouveau_erreur} childrenOnly={kids} /> : null}
 
       <Checklist
         eventId={event.id}
@@ -132,7 +137,7 @@ export default async function PointagePage({
         </Card>
       ) : null}
 
-      {editable ? (
+      {editable && !kids ? (
         <form action={deleteEvent} className="mt-6 space-y-2">
           <input type="hidden" name="id" value={event.id} />
           <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
@@ -154,7 +159,7 @@ const NEWCOMER_ERRORS: Record<string, string> = {
 
 // Nouveau venu : ajout express pendant le culte, suivi attribué
 // automatiquement, puis lien « Ma fiche » à lui envoyer.
-async function NewcomerCard({ eventId, editable, added, known, error }: { eventId: string; editable: boolean; added?: string; known: boolean; error?: string }) {
+async function NewcomerCard({ eventId, editable, added, known, error, childrenOnly = false }: { eventId: string; editable: boolean; added?: string; known: boolean; error?: string; childrenOnly?: boolean }) {
   const m = added
     ? await prisma.member.findUnique({
         where: { id: added },
@@ -204,10 +209,10 @@ async function NewcomerCard({ eventId, editable, added, known, error }: { eventI
             <input type="hidden" name="eventId" value={eventId} />
             <label className="block text-sm font-semibold">Prénom *<input name="firstName" required className={`mt-1 ${field}`} /></label>
             <label className="block text-sm font-semibold">Nom<input name="lastName" className={`mt-1 ${field}`} /></label>
-            <label className="block text-sm font-semibold">Téléphone<input name="phone" type="tel" placeholder="06 12 34 56 78" className={`mt-1 ${field}`} /></label>
+            <label className="block text-sm font-semibold">Téléphone <span className="font-normal text-ccr-ink/50">(pour un enfant : celui du parent)</span><input name="phone" type="tel" placeholder="06 12 34 56 78" className={`mt-1 ${field}`} /></label>
             <fieldset className="flex gap-1.5">
               <legend className="mb-1 text-sm font-semibold">C&rsquo;est *</legend>
-              {[["MAN", "Un homme"], ["WOMAN", "Une femme"], ["CHILD", "Un enfant"]].map(([v, l]) => (
+              {(childrenOnly ? [["CHILD", "Un enfant"]] : [["MAN", "Un homme"], ["WOMAN", "Une femme"], ["CHILD", "Un enfant"]]).map(([v, l]) => (
                 <label key={v} className="cursor-pointer">
                   <input type="radio" name="category" value={v} required className="peer sr-only" />
                   <span className="block rounded-full border border-ccr-ink/15 px-3 py-2.5 text-xs font-semibold peer-checked:border-ccr-ink peer-checked:bg-ccr-ink peer-checked:text-ccr-cream">{l}</span>

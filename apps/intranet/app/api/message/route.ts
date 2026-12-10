@@ -1,7 +1,8 @@
 import { prisma } from "@ccr/database";
 import { checkField } from "@ccr/ui/src/validation";
 import { normalizePhone } from "@/lib/members";
-import { cors, preflight } from "@/lib/public-api";
+import { cors, preflight, rejectRequest } from "@/lib/public-api";
+import { rateLimit } from "@/lib/rate-limit";
 import { pushToModule } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,9 @@ const str = (v: unknown, max = 200) => {
 // le message arrive dans la boîte de réception de l'intranet.
 export async function POST(request: Request) {
   const headers = cors(request);
+  const refused = rejectRequest(request);
+  if (refused) return refused;
+  if (!(await rateLimit("formulaire-contact", 8, 3600))) return Response.json({ ok: false, erreur: "Trop d'envois en peu de temps. Réessayez dans une heure." }, { status: 429, headers });
   let body: Record<string, unknown>;
   try {
     body = await request.json();

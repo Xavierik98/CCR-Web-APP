@@ -78,7 +78,7 @@ VALUES (
   'Paul',
   'IKONDO ELENGA',
   NULL,
-  'di24-ikondo@ifiag.com',
+  NULL, -- e-mail renseigné dans l'intranet, jamais dans le dépôt
   NULL,
   ARRAY['Super Admin', 'Communication'],
   NOW(),

@@ -103,7 +103,11 @@ export async function requireUser(): Promise<CurrentUser> {
 export async function requireAccess(module: Module, level: Level = "view"): Promise<CurrentUser> {
   const user = await requireUser();
   const ok = level === "edit" ? canEdit(user.role, module) : canView(user.role, module);
-  if (!ok) redirect("/tableau-de-bord?erreur=role");
+  if (!ok) {
+    // Trace dans le journal de sécurité (page Connexions).
+    await import("./rate-limit").then((m) => m.securityEvent("ACCESS_DENIED", `${user.email} → ${module}${level === "edit" ? " (modification)" : ""}`, { userId: user.id })).catch(() => {});
+    redirect("/tableau-de-bord?erreur=role");
+  }
   return user;
 }
 

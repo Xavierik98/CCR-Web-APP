@@ -42,7 +42,7 @@ export async function saveNews(formData: FormData) {
   // Liens acceptés : adresses web (https) uniquement.
   const url = (key: string) => {
     const v = text(formData, key);
-    return v && /^https?:\/\//i.test(v) ? v.slice(0, 1000) : v?.startsWith("/") ? v : null;
+    return v && /^https:\/\//i.test(v) ? v.slice(0, 1000) : v?.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v.slice(0, 500) : null;
   };
   const previous = id ? await prisma.content.findUnique({ where: { id }, select: { publishedAt: true, status: true } }) : null;
 

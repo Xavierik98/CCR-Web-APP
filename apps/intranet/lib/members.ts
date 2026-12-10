@@ -172,3 +172,29 @@ export function categoryFromTitle(title: string | null | undefined) {
   if (MAN_TITLES.includes(title)) return "MAN" as const;
   return null;
 }
+
+// --- Règles communes à tous les ajouts (fiche intranet, ajout express des
+// présences, « Ma fiche », validation des fiches) ---
+
+// Téléphone enregistré toujours au même format : 06/07… pour le Maroc,
+// chiffres internationaux sinon.
+export function storePhone(raw: string | null | undefined) {
+  const n = normalizePhone(raw);
+  if (!n) return null;
+  return n.length === 9 ? `0${n}` : n;
+}
+
+// NOM en majuscules, prénom tel que saisi.
+export const storeLastName = (v: string | null | undefined) => (v ?? "").trim().replace(/\s+/g, " ").toUpperCase().slice(0, 80);
+export const storeFirstName = (v: string | null | undefined) => (v ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+
+// Un enfant est rattaché à l'Écodim (rôle « Enfant ») dès son ajout.
+export async function attachChildToEcodim(memberId: string) {
+  const ecodim = await prisma.department.findFirst({ where: { name: { contains: "codim", mode: "insensitive" } }, select: { id: true } });
+  if (!ecodim) return;
+  await prisma.departmentMembership.upsert({
+    where: { memberId_departmentId: { memberId, departmentId: ecodim.id } },
+    create: { memberId, departmentId: ecodim.id, role: "Enfant" },
+    update: {},
+  });
+}

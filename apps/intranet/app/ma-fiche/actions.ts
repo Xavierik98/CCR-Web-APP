@@ -7,6 +7,7 @@ import { rolesFor } from "@/lib/department-roles";
 import { CHURCH_FUNCTIONS, normalizePhone } from "@/lib/members";
 import { RESIDENCY_DOCUMENTS } from "@/lib/residency";
 import { pushToModule } from "@/lib/push";
+import { rateLimit } from "@/lib/rate-limit";
 
 function text(formData: FormData, key: string, max = 200) {
   const v = String(formData.get(key) ?? "").trim().slice(0, max);
@@ -21,6 +22,7 @@ const PRO = ["EMPLOYEE", "ENTREPRENEUR", "STUDENT", "UNEMPLOYED", "OTHER"];
 export async function submitFiche(formData: FormData) {
   // Champ piège invisible : rempli seulement par les robots.
   if (text(formData, "site_web")) redirect("/ma-fiche?merci=1");
+  if (!(await rateLimit("ma-fiche", 6, 3600))) redirect("/ma-fiche?erreur=trop");
   const isNewcomer = formData.get("profil") === "nouveau";
   const keep = isNewcomer ? "&nouveau=1" : "";
   const HEARD = ["Un ami ou la famille", "Les réseaux sociaux", "En passant devant l'église", "Une recherche sur internet", "Un événement de l'église", "Autre"];
@@ -41,9 +43,14 @@ export async function submitFiche(formData: FormData) {
   const birth = text(formData, "birthDate", 10);
   const neighborhood = text(formData, "neighborhood", 80);
   // Fiche complète exigée pour mettre la base à jour.
-  if (!category || !CATEGORIES.includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
+  // Enfant : pas de situation professionnelle, mais un parent responsable
+  // (le téléphone et l'e-mail de la fiche sont alors les siens).
+  const isChild = category === "CHILD";
+  const guardianName = isChild ? text(formData, "guardianName", 120) : null;
+  if (!category || !CATEGORIES.includes(category) || (!isChild && (!pro || !PRO.includes(pro))) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
     redirect(`/ma-fiche?erreur=incomplet${keep}`);
   }
+  if (isChild && (!guardianName || checkField("name", guardianName))) redirect(`/ma-fiche?erreur=parent${keep}`);
   // « En attente de dérogation » n'est pas un statut en base : il est gardé
   // dans la note du titre de séjour, comme le numéro de carte.
   const rawStatus = text(formData, "residencyStatus");
@@ -94,7 +101,8 @@ export async function submitFiche(formData: FormData) {
       residencyMissing: formData.getAll("residencyMissing").map(String).filter((d) => docs.has(d)),
       residencyNote,
       category: category && CATEGORIES.includes(category) ? (category as MemberCategory) : null,
-      professionalStatus: pro && PRO.includes(pro) ? (pro as ProfessionalStatus) : null,
+      professionalStatus: !isChild && pro && PRO.includes(pro) ? (pro as ProfessionalStatus) : null,
+      guardianName,
       functions: [...new Set(functions)],
       departments,
       message,

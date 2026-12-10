@@ -4,7 +4,7 @@ import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { categoryFromTitle } from "@/lib/members";
+import { attachChildToEcodim, categoryFromTitle, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { assignFollowUp } from "@/lib/follow-up";
 import { askSubgroupLeadersToIntegrate } from "@/lib/subgroups";
 
@@ -93,6 +93,13 @@ export async function mergeSubmission(formData: FormData) {
       .join("\n\n");
   }
 
+  // Enfant : les coordonnées de la fiche sont celles du parent.
+  if ((sub.category ?? member.category) === "CHILD") {
+    if (data.phone) { data.guardianPhone = storePhone(data.phone as string); data.phone = null; }
+    if (data.email) data.email = null;
+    if (sub.guardianName) data.guardianName = sub.guardianName;
+    data.professionalStatus = null;
+  } else if (data.phone) data.phone = storePhone(data.phone as string);
   const fromTitle = categoryFromTitle((data.title as string | undefined) ?? member.title);
   if (fromTitle && member.category !== "CHILD" && !apply.has("category")) data.category = fromTitle;
   // Photo envoyée avec la fiche : elle remplace l'ancienne (badge).
@@ -112,18 +119,23 @@ export async function createFromSubmission(formData: FormData) {
   const user = await requireAccess("fiches", "edit");
   const id = String(formData.get("id"));
   const sub = await prisma.memberSubmission.findUniqueOrThrow({ where: { id } });
+  // Fiche d'un enfant remplie par un parent : téléphone et e-mail sont ceux
+  // du parent responsable (mêmes règles que la fiche membre de l'intranet).
+  const isChild = sub.category === "CHILD";
   const member = await prisma.member.create({
     data: {
-      firstName: sub.firstName,
-      lastName: sub.lastName,
-      phone: sub.phone,
-      email: sub.email,
+      firstName: storeFirstName(sub.firstName),
+      lastName: storeLastName(sub.lastName),
+      phone: isChild ? null : storePhone(sub.phone),
+      email: isChild ? null : sub.email,
+      guardianName: isChild ? sub.guardianName : null,
+      guardianPhone: isChild ? storePhone(sub.phone) : null,
       birthDate: sub.birthDate,
       neighborhood: sub.neighborhood,
       title: sub.title,
       category: sub.category ?? categoryFromTitle(sub.title),
-      professionalStatus: sub.professionalStatus,
-      functions: sub.functions,
+      professionalStatus: isChild ? null : sub.professionalStatus,
+      functions: isChild ? [] : sub.functions,
       photoUrl: sub.photoUrl,
       notes:
         [
@@ -140,8 +152,9 @@ export async function createFromSubmission(formData: FormData) {
     where: { id },
     data: { status: "CREATED", memberId: member.id, reviewedBy: user.email, reviewedAt: new Date() },
   });
-  // Tout nouveau est confié automatiquement à un groupe de suivi.
-  const suivi = await assignFollowUp(member.id, user.id);
+  // Tout nouvel adulte est confié à un groupe de suivi ; un enfant rejoint l'Écodim.
+  if (isChild) await attachChildToEcodim(member.id);
+  const suivi = isChild ? null : await assignFollowUp(member.id, user.id);
   done();
   revalidatePath("/suivi");
   redirect(`/fiches?traite=cree${suivi ? `&suivi=${encodeURIComponent(suivi.leader ?? suivi.group)}` : ""}`);

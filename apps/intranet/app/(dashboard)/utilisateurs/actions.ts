@@ -1,5 +1,6 @@
 "use server";
 
+import { safePath } from "@/lib/safe-redirect";
 import { prisma, type Role } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -25,8 +26,7 @@ async function showPasswordLink(email: string) {
 }
 
 function back(formData: FormData, fallback: string) {
-  const to = String(formData.get("retour") ?? "");
-  return to.startsWith("/") ? to : fallback;
+  return safePath(formData.get("retour"), fallback);
 }
 
 // Attribue (ou change) le rôle d'une adresse. Réservé au super administrateur.

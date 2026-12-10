@@ -9,6 +9,7 @@ const ERREURS: Record<string, string> = {
   nom: "Le nom ou le prénom n'est pas conforme : au moins 2 lettres, sans chiffres ni symboles.",
   telephone: "Le numéro de téléphone n'est pas conforme. Ex. : +212 6XX XX XX XX",
   email: "L'adresse e-mail n'est pas conforme. Exemple : prenom.nom@gmail.com",
+  parent: "Le parent choisi n'existe pas, ou c'est la fiche elle-même.",
 };
 import { canEdit, requireAccess, ROLE_LABELS } from "@/lib/auth";
 import { PhotoQuick } from "@/components/photo-quick";
@@ -30,17 +31,17 @@ export default async function MembrePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ enregistre?: string; erreur?: string; fusionne?: string; revoque?: string }>;
+  searchParams: Promise<{ enregistre?: string; erreur?: string; fusionne?: string; revoque?: string; doublon?: string }>;
 }) {
   const user = await requireAccess("membres");
   const editable = canEdit(user.role, "membres");
   const isSuperAdmin = user.role === "SUPER_ADMIN";
   const { id } = await params;
-  const { enregistre, erreur, fusionne, revoque } = await searchParams;
+  const { enregistre, erreur, fusionne, revoque, doublon } = await searchParams;
   const isNew = id === "nouveau";
   if (isNew && !editable) notFound();
 
-  const [member, groups, departments] = await Promise.all([
+  const [member, groups, departments, adults] = await Promise.all([
     isNew
       ? null
       : prisma.member.findUnique({
@@ -54,6 +55,8 @@ export default async function MembrePage({
         }),
     prisma.group.findMany({ orderBy: { name: "asc" } }),
     prisma.department.findMany({ orderBy: { name: "asc" } }),
+    // Parents possibles d'un enfant : les adultes de l'église.
+    prisma.member.findMany({ where: { OR: [{ category: null }, { category: { not: "CHILD" } }], membershipStatus: "ACTIVE" }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], select: { id: true, firstName: true, lastName: true } }),
   ]);
   if (!isNew && !member) notFound();
 
@@ -79,6 +82,7 @@ export default async function MembrePage({
       {fusionne ? <Notice>Fiches fusionnées : présences, départements et engagements regroupés ici.</Notice> : null}
       {revoque ? <Notice>Accès à l&rsquo;intranet révoqué.</Notice> : null}
       {erreur && ERREURS[erreur] ? <Notice tone="magenta">{ERREURS[erreur]}</Notice> : null}
+      {doublon ? <Notice>Cette personne était déjà enregistrée (même téléphone ou même e-mail) : voici sa fiche. Aucune nouvelle fiche n&rsquo;a été créée.</Notice> : null}
       {!editable ? <Notice>Consultation seule : votre rôle ne permet pas de modifier les fiches.</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -86,22 +90,39 @@ export default async function MembrePage({
           <form action={saveMember}>
             <fieldset disabled={!editable} className="grid gap-4 sm:grid-cols-2">
               {member ? <input type="hidden" name="id" value={member.id} /> : null}
-              <CheckedField kind="name" label="Nom(s)" name="lastName" defaultValue={member?.lastName} inputClassName={fieldClass} />
+              <CheckedField kind="name" label="Nom(s)" name="lastName" required={false} defaultValue={member?.lastName} inputClassName={fieldClass} />
               <CheckedField kind="name" label="Prénom(s)" name="firstName" defaultValue={member?.firstName} inputClassName={fieldClass} />
               <Field label="Titre (facultatif)">
                 <Select name="title" defaultValue={member?.title ?? ""} empty="Aucun" options={TITLES.map((t) => [t, t])} />
               </Field>
-              <CheckedField kind="phone" label="Téléphone" name="phone" defaultValue={member?.phone} inputClassName={fieldClass} />
-              <CheckedField kind="email" label="E-mail" name="email" defaultValue={member?.email} inputClassName={fieldClass} />
+              <div className="si-adulte sm:col-span-2 grid gap-4 sm:grid-cols-2">
+                <CheckedField kind="phone" label="Téléphone" name="phone" required={false} defaultValue={member?.phone} inputClassName={fieldClass} />
+                <CheckedField kind="email" label="E-mail" name="email" required={false} defaultValue={member?.email} inputClassName={fieldClass} />
+              </div>
               <Field label="Catégorie">
                 <Select name="category" defaultValue={member?.category ?? ""} empty="À compléter" options={CATEGORY_LABELS} />
               </Field>
+              <div className="si-enfant sm:col-span-2 rounded-2xl bg-ccr-sky/10 p-4">
+                <p className="text-sm font-semibold">Parent responsable</p>
+                <p className="text-xs text-ccr-ink/55">Un enfant n&rsquo;a ni téléphone ni e-mail : on joint son parent. Choisissez-le s&rsquo;il est membre, sinon indiquez son nom et son téléphone.</p>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <Field label="Parent membre de l'église">
+                    <Select name="guardianId" defaultValue={member?.guardianId ?? ""} empty="Aucun / pas membre" options={adults.filter((a) => a.id !== member?.id).map((a) => [a.id, fullName(a)])} />
+                  </Field>
+                  <div />
+                  <Field label="Ou nom du parent">
+                    <Input name="guardianName" defaultValue={member?.guardianName ?? ""} placeholder="Prénom et NOM" />
+                  </Field>
+                  <CheckedField kind="phone" label="Téléphone du parent" name="guardianPhone" required={false} defaultValue={member?.guardianPhone} inputClassName={fieldClass} />
+                </div>
+              </div>
               <Field label="Date de naissance">
                 <Input name="birthDate" type="date" defaultValue={toDateInput(member?.birthDate)} />
               </Field>
               <Field label="Quartier">
                 <QuartierField defaultValue={member?.neighborhood} className="mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
               </Field>
+              <div className="si-adulte">
               <Field label="Situation professionnelle">
                 <Select
                   name="professionalStatus"
@@ -110,9 +131,12 @@ export default async function MembrePage({
                   options={PROFESSIONAL_LABELS}
                 />
               </Field>
+              </div>
+              <div className="si-adulte">
               <Field label="Groupe de suivi">
                 <Select name="groupId" defaultValue={member?.groupId ?? ""} empty="Aucun" options={groups.map((g) => [g.id, g.name])} />
               </Field>
+              </div>
               <Field label="Statut">
                 <Select name="membershipStatus" defaultValue={member?.membershipStatus ?? "ACTIVE"} options={STATUS_LABELS} />
               </Field>
@@ -123,7 +147,7 @@ export default async function MembrePage({
                 <Input name="departureReason" defaultValue={member?.departureReason ?? ""} />
               </Field>
 
-              <div className="sm:col-span-2">
+              <div className="si-adulte sm:col-span-2">
                 <p className="text-sm font-semibold">Fonctions dans l&rsquo;église</p>
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
                   {CHURCH_FUNCTIONS.map((f) => (

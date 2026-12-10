@@ -98,3 +98,8 @@ body {
     break-after: page;
   }
 }
+
+/* Formulaires de membre : un enfant n'a ni téléphone, ni e-mail, ni
+   situation professionnelle, mais un parent responsable. */
+form:has(select[name="category"] option[value="CHILD"]:checked) .si-adulte { display: none; }
+form:not(:has(select[name="category"] option[value="CHILD"]:checked)) .si-enfant { display: none; }

@@ -1,5 +1,6 @@
 "use server";
 
+import { safePath } from "@/lib/safe-redirect";
 import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -128,5 +129,5 @@ export async function deletePledge(formData: FormData) {
 export async function markReminded(formData: FormData) {
   await remindPledge(String(formData.get("id")));
   const back = String(formData.get("retour") ?? "");
-  redirect(back.startsWith("/collecte") ? back : "/collecte");
+  redirect(safePath(back, "/collecte").startsWith("/collecte") ? safePath(back, "/collecte") : "/collecte");
 }

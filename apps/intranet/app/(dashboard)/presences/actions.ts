@@ -3,19 +3,28 @@
 import { prisma, type EventType, type MemberCategory } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAccess } from "@/lib/auth";
+import { requireAccess, requireUser } from "@/lib/auth";
+import { attendanceScope } from "@/lib/children";
 import { isAttendanceLocked, isPastDay } from "@/lib/attendance-lock";
 import { ensureOnlineMethod } from "@/lib/online-presence";
 import { eventReport } from "@/lib/pastor-report";
 import { casablancaToUtc, isSunday } from "@/lib/programme";
 import { sendWhatsApp } from "@/lib/whatsapp";
 import { assignFollowUp } from "@/lib/follow-up";
-import { findDuplicates } from "@/lib/members";
+import { attachChildToEcodim, findDuplicates, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { checkField } from "@ccr/ui/src/validation";
 
 // Refuse toute modification d'un pointage clôturé (jour du culte passé).
-async function requireOpenEvent(eventId: string) {
-  const user = await requireAccess("presences", "edit");
+async function requireOpenEvent(eventId: string, memberId?: string) {
+  const user = await requireUser();
+  const scope = await attendanceScope(user);
+  if (!scope.edit) redirect("/tableau-de-bord?erreur=role");
+  // Responsable de l'Écodim : uniquement les enfants.
+  if (scope.childrenOnly) {
+    if (!memberId) throw new Error("Action réservée à la gestion des présences.");
+    const m = await prisma.member.findUnique({ where: { id: memberId }, select: { category: true } });
+    if (m?.category !== "CHILD") throw new Error("Vous pointez uniquement les enfants.");
+  }
   const event = await prisma.serviceEvent.findUnique({ where: { id: eventId }, select: { startAt: true } });
   if (!event) throw new Error("Culte introuvable");
   if (isAttendanceLocked(event.startAt, user.role)) throw new Error("Pointage clôturé : seul le super administrateur peut le modifier.");
@@ -31,7 +40,8 @@ function dayOf(d: Date) {
 // sinon le crée (Rassemblement dominical, 10h30). Les dates ne sont donc plus
 // saisies à la main.
 export async function openSunday(formData: FormData) {
-  const user = await requireAccess("presences", "edit");
+  const user = await requireUser();
+  if (!(await attendanceScope(user)).edit) redirect("/tableau-de-bord?erreur=role");
   const day = String(formData.get("day") ?? "");
   if (!isSunday(day)) redirect("/presences?erreur=dimanche");
   if (isPastDay(day, user.role)) redirect("/presences?erreur=cloture");
@@ -70,7 +80,7 @@ export async function createEvent(formData: FormData) {
 // Pointage case par case : chaque clic est enregistré tout de suite. Une
 // personne présente l'est sur place ou en ligne.
 export async function setAttendance(eventId: string, memberId: string, present: boolean, online = false) {
-  await requireOpenEvent(eventId);
+  await requireOpenEvent(eventId, memberId);
   if (present) {
     if (online) await ensureOnlineMethod();
     const checkInMethod = online ? "ONLINE" : "MANUAL";
@@ -153,18 +163,29 @@ export async function markReportSent(eventId: string) {
 // plus tard avec le lien « Ma fiche ».
 export async function addNewcomer(formData: FormData) {
   const eventId = String(formData.get("eventId") ?? "");
-  const user = await requireOpenEvent(eventId);
-  const firstName = String(formData.get("firstName") ?? "").trim().slice(0, 80);
-  const lastName = String(formData.get("lastName") ?? "").trim().toUpperCase().slice(0, 80);
-  const phone = String(formData.get("phone") ?? "").trim().slice(0, 30) || null;
+  const scopeUser = await requireUser();
+  const childrenOnly = (await attendanceScope(scopeUser)).childrenOnly;
+  if (childrenOnly) formData.set("category", "CHILD");
+  const user = childrenOnly ? scopeUser : await requireOpenEvent(eventId);
+  if (childrenOnly) {
+    const ev = await prisma.serviceEvent.findUnique({ where: { id: eventId }, select: { startAt: true } });
+    if (!ev || isAttendanceLocked(ev.startAt, scopeUser.role)) throw new Error("Pointage clôturé.");
+  }
+  const firstName = storeFirstName(String(formData.get("firstName") ?? ""));
+  const lastName = storeLastName(String(formData.get("lastName") ?? ""));
+  const rawPhone = String(formData.get("phone") ?? "").trim().slice(0, 30) || null;
   const category = String(formData.get("category") ?? "") as MemberCategory;
   const back = `/presences/${eventId}`;
   if (!firstName || checkField("name", firstName) || (lastName && checkField("name", lastName))) redirect(`${back}?nouveau_erreur=nom#nouveau`);
-  if (phone && checkField("phone", phone)) redirect(`${back}?nouveau_erreur=telephone#nouveau`);
+  if (rawPhone && checkField("phone", rawPhone)) redirect(`${back}?nouveau_erreur=telephone#nouveau`);
   if (!["MAN", "WOMAN", "CHILD"].includes(category)) redirect(`${back}?nouveau_erreur=categorie#nouveau`);
+  // Mêmes règles que la fiche membre : pour un enfant, le numéro est celui
+  // du parent responsable.
+  const isChild = category === "CHILD";
+  const phone = storePhone(rawPhone);
 
   // Même téléphone qu'une fiche existante : c'est quelqu'un qu'on connaît déjà.
-  const known = phone ? (await findDuplicates({ firstName, lastName, phone }, undefined, 1)).find((d) => d.score >= 10) : undefined;
+  const known = phone && !isChild ? (await findDuplicates({ firstName, lastName, phone }, undefined, 1)).find((d) => d.score >= 10) : undefined;
   const event = await prisma.serviceEvent.findUniqueOrThrow({ where: { id: eventId }, select: { startAt: true } });
   const member =
     known?.member ??
@@ -172,7 +193,8 @@ export async function addNewcomer(formData: FormData) {
       data: {
         firstName,
         lastName,
-        phone,
+        phone: isChild ? null : phone,
+        guardianPhone: isChild ? phone : null,
         category,
         membershipStatus: "ACTIVE",
         notes: `Nouveau venu le ${event.startAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Casablanca" })}.`,
@@ -183,7 +205,8 @@ export async function addNewcomer(formData: FormData) {
     create: { memberId: member.id, eventId, present: true, checkInMethod: "MANUAL" },
     update: { present: true },
   });
-  if (!known) await assignFollowUp(member.id, user.id);
+  if (!known && isChild) await attachChildToEcodim(member.id);
+  else if (!known) await assignFollowUp(member.id, user.id);
   revalidatePath(back);
   revalidatePath("/suivi");
   redirect(`${back}?nouveau=${member.id}${known ? "&connu=1" : ""}#nouveau`);

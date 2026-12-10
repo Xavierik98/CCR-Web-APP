@@ -11,7 +11,12 @@ const TYPES: Record<AuthEventType, { label: string; tone: "gold" | "sky" | "mage
   LINK_SENT: { label: "Code demandé", tone: "gold" },
   LINK_REFUSED: { label: "Adresse sans accès", tone: "magenta" },
   LOGIN_FAILED: { label: "Mot de passe refusé", tone: "orange" },
+  CODE_FAILED: { label: "Code de connexion faux", tone: "orange" },
+  RATE_LIMITED: { label: "Trop de tentatives (bloqué)", tone: "magenta" },
+  ACCESS_DENIED: { label: "Page refusée (droits)", tone: "neutral" },
 };
+
+const SUSPECT: AuthEventType[] = ["LOGIN_FAILED", "CODE_FAILED", "LINK_REFUSED", "RATE_LIMITED", "ACCESS_DENIED"];
 
 const countries = new Intl.DisplayNames(["fr"], { type: "region" });
 
@@ -36,7 +41,7 @@ export default async function ConnexionsPage({
   const { personne, type } = await searchParams;
   const typeFilter = type && type in TYPES ? (type as AuthEventType) : undefined;
 
-  const [activity, events, last24h] = await Promise.all([
+  const [activity, events, last24h, suspects] = await Promise.all([
     prisma.user.findMany({
       orderBy: { lastSeenAt: { sort: "desc", nulls: "last" } },
       include: {
@@ -51,6 +56,15 @@ export default async function ConnexionsPage({
       include: { user: { include: { member: { select: { firstName: true, lastName: true } } } } },
     }),
     prisma.authEvent.groupBy({ by: ["type"], where: { createdAt: { gte: new Date(Date.now() - 86400000) } }, _count: true }),
+    // Activités suspectes des 7 derniers jours, regroupées par adresse IP et motif.
+    prisma.authEvent.groupBy({
+      by: ["ip", "type", "country", "city"],
+      where: { type: { in: SUSPECT }, createdAt: { gte: new Date(Date.now() - 7 * 86400000) } },
+      _count: true,
+      _max: { createdAt: true },
+      orderBy: { _count: { ip: "desc" } },
+      take: 30,
+    }),
   ]);
   const count = (t: AuthEventType) => last24h.find((g) => g.type === t)?._count ?? 0;
   const when = (d: Date) =>
@@ -144,6 +158,25 @@ export default async function ConnexionsPage({
         <p className="mt-2 text-xs text-ccr-ink/50">
           « En ligne » : une page ouverte dans les 5 dernières minutes. Le lieu est déduit de l&rsquo;adresse IP : c&rsquo;est la ville de l&rsquo;opérateur, pas une adresse exacte.
         </p>
+      </section>
+
+      <section id="securite" className="mb-10 scroll-mt-24">
+        <h2 className="mb-1 font-display text-xl font-bold">Sécurité : activités suspectes (7 jours)</h2>
+        <p className="mb-3 text-sm text-ccr-ink/60">Mots de passe ou codes refusés, adresses sans accès, blocages pour trop de tentatives, pages refusées. Au-delà de la limite, la personne est bloquée et le super administrateur reçoit une notification.</p>
+        {suspects.length ? (
+          <ul className="overflow-hidden rounded-3xl border border-ccr-ink/5 bg-white divide-y divide-ccr-ink/5">
+            {suspects.map((g, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${g._count >= 5 ? "bg-ccr-magenta text-white" : "bg-ccr-cream"}`}>{g._count}×</span>
+                <span className="font-semibold">{TYPES[g.type].label}</span>
+                <span className="text-ccr-ink/60">{place(g)} · IP {g.ip ?? "inconnue"}</span>
+                <span className="ml-auto text-xs text-ccr-ink/45">dernière : {g._max.createdAt ? when(g._max.createdAt) : ""}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-3xl bg-white p-5 text-sm text-ccr-ink/55">Rien à signaler cette semaine.</p>
+        )}
       </section>
 
       <section>

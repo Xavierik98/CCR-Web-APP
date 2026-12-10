@@ -1,3 +1,4 @@
+import { readFlash } from "@/lib/flash";
 import { redirect } from "next/navigation";
 import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
 import { SubmitButton } from "@/components/submit-button";
@@ -18,7 +19,7 @@ export default async function NouveauMotDePassePage({ searchParams }: { searchPa
       {raison === "politique" && !erreur ? (
         <AuthNotice tone="magenta">Votre mot de passe ne respecte plus les règles de sécurité de l&rsquo;intranet. Choisissez-en un nouveau pour continuer.</AuthNotice>
       ) : null}
-      {erreur ? <AuthNotice tone="magenta">{erreur}</AuthNotice> : null}
+      {erreur === "trop" ? <AuthNotice tone="magenta">Trop de tentatives : patientez une heure avant de réessayer.</AuthNotice> : readFlash(erreur) ? <AuthNotice tone="magenta">{readFlash(erreur)}</AuthNotice> : null}
       <form action={setNewPassword} className="flex flex-col gap-4">
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Nouveau mot de passe</span>

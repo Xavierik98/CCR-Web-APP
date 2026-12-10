@@ -33,6 +33,17 @@ export function MediaField({
       setError("Stockage non configuré : collez plutôt un lien.");
       return;
     }
+    const allowed = isVideo ? /^video\/(mp4|quicktime|webm)$/ : isAudio ? /^audio\/(mpeg|mp3|mp4|x-m4a|aac|ogg|wav|webm)$/ : /^image\/(jpeg|png|webp|gif)$/;
+    if (!allowed.test(file.type)) {
+      setState("error");
+      setError(isVideo ? "Format refusé : vidéo MP4, MOV ou WebM uniquement." : isAudio ? "Format refusé : audio MP3, M4A, AAC, OGG ou WAV uniquement." : "Format refusé : image JPG, PNG, WebP ou GIF uniquement.");
+      return;
+    }
+    if (!isVideo && !isAudio && file.size > 10 * 1024 * 1024) {
+      setState("error");
+      setError("Image trop lourde (10 Mo au maximum).");
+      return;
+    }
     if (file.size > 50 * 1024 * 1024) {
       setState("error");
       setError(

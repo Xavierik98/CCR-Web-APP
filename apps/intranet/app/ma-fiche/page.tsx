@@ -24,6 +24,8 @@ const ERREURS: Record<string, string> = {
   telephone: "Le numéro de téléphone n'est pas valide.",
   email: "L'adresse e-mail n'est pas valide.",
   incomplet: "Il manque une information obligatoire : catégorie, date de naissance, situation professionnelle ou quartier.",
+  trop: "Trop de fiches envoyées depuis cet appareil en peu de temps. Réessayez dans une heure.",
+  parent: "Fiche d'un enfant : indiquez le prénom et le NOM du parent responsable.",
 };
 
 const field = "mt-1.5 w-full rounded-2xl border border-ccr-ink/10 bg-ccr-cream/60 px-4 py-3 text-base outline-none transition focus:border-ccr-gold focus:bg-white focus:ring-2 focus:ring-ccr-gold/30 sm:text-sm";
@@ -95,6 +97,7 @@ export default async function MaFichePage({
                       </div>
                       <Champ label="Téléphone *"><input name="phone" type="tel" required autoComplete="tel" placeholder="06 12 34 56 78" className={field} /></Champ>
                       <Champ label="E-mail *"><input name="email" type="email" required autoComplete="email" className={field} /></Champ>
+                      <p className="-mt-1 text-xs text-ccr-ink/55">Fiche d&rsquo;un enfant : indiquez le téléphone et l&rsquo;e-mail du parent qui en est responsable.</p>
                       <Champ label="Quartier *"><QuartierField required className={field} /></Champ>
                     </>
                   ),
@@ -120,14 +123,19 @@ export default async function MaFichePage({
                           ))}
                         </select>
                       </Champ>
+                      <div className="si-enfant">
+                        <Champ label="Nom du parent responsable *"><input name="guardianName" autoComplete="name" placeholder="Prénom et NOM du parent" className={field} /></Champ>
+                      </div>
+                      <div className="si-adulte">
                       <Champ label="Situation professionnelle *">
-                        <select name="professionalStatus" required className={field} defaultValue="">
+                        <select name="professionalStatus" className={field} defaultValue="">
                           <option value="" disabled>Choisir…</option>
                           {Object.entries(PROFESSIONAL_LABELS).map(([k, v]) => (
                             <option key={k} value={k}>{v}</option>
                           ))}
                         </select>
                       </Champ>
+                      </div>
                     </>
                   ),
                 },

@@ -11,7 +11,7 @@ import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { assignFollowUp } from "@/lib/follow-up";
 import { checkField } from "@ccr/ui/src/validation";
-import { categoryFromTitle, mergeMembers } from "@/lib/members";
+import { attachChildToEcodim, categoryFromTitle, findDuplicates, mergeMembers, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 
 // Cases cochées + fonctions libres séparées par des virgules.
 function readFunctions(formData: FormData) {
@@ -47,36 +47,64 @@ export async function saveMember(formData: FormData) {
   const user = await requireAccess("membres", "edit");
   const id = text(formData, "id");
   const status = (text(formData, "membershipStatus") ?? "ACTIVE") as MembershipStatus;
+  const rawCategory = text(formData, "category");
+  const category = (rawCategory && ["MAN", "WOMAN", "CHILD"].includes(rawCategory) ? rawCategory : null) as MemberCategory | null;
+  const title = text(formData, "title");
+  // Le titre fixe le sexe : Mme, Maman, Sœur = femme ; M., Papa, Frère = homme.
+  const fromTitle = categoryFromTitle(title);
+  const finalCategory = fromTitle && category !== "CHILD" ? fromTitle : category;
+  const isChild = finalCategory === "CHILD";
+  const rawPhone = text(formData, "phone");
+  const rawEmail = text(formData, "email")?.toLowerCase() ?? null;
+  const rawGuardianPhone = text(formData, "guardianPhone");
+  const guardianId = isChild ? text(formData, "guardianId") : null;
+
+  const back = `/membres/${id ?? "nouveau"}?erreur=`;
+  // Mêmes règles que l'ajout express et la validation des fiches : prénom
+  // obligatoire ; nom, téléphone et e-mail facultatifs mais vérifiés s'ils
+  // sont remplis. Un enfant n'a ni téléphone ni e-mail : son parent, oui.
+  const firstName = storeFirstName(text(formData, "firstName"));
+  const lastName = storeLastName(text(formData, "lastName"));
+  if (checkField("name", firstName) || (lastName && checkField("name", lastName))) redirect(`${back}nom`);
+  if (!isChild && rawPhone && checkField("phone", rawPhone)) redirect(`${back}telephone`);
+  if (!isChild && rawEmail && checkField("email", rawEmail)) redirect(`${back}email`);
+  if (isChild && rawGuardianPhone && checkField("phone", rawGuardianPhone)) redirect(`${back}telephone`);
+  if (guardianId && (guardianId === id || !(await prisma.member.findUnique({ where: { id: guardianId }, select: { id: true } })))) redirect(`${back}parent`);
+
   const data = {
-    firstName: text(formData, "firstName") ?? "",
-    title: text(formData, "title"),
-    lastName: text(formData, "lastName") ?? "",
-    phone: text(formData, "phone"),
-    email: text(formData, "email"),
+    firstName,
+    title,
+    lastName,
+    phone: isChild ? null : storePhone(rawPhone),
+    email: isChild ? null : rawEmail,
     neighborhood: text(formData, "neighborhood"),
-    category: text(formData, "category") as MemberCategory | null,
+    category: finalCategory,
     birthDate: date(formData, "birthDate"),
-    professionalStatus: text(formData, "professionalStatus") as ProfessionalStatus | null,
+    professionalStatus: isChild ? null : (text(formData, "professionalStatus") as ProfessionalStatus | null),
     membershipStatus: status,
     departedAt: status === "DEPARTED" ? date(formData, "departedAt") : null,
     departureReason: status === "DEPARTED" ? text(formData, "departureReason") : null,
-    groupId: text(formData, "groupId"),
+    groupId: isChild ? null : text(formData, "groupId"),
     notes: text(formData, "notes"),
-    functions: readFunctions(formData),
+    functions: isChild ? [] : readFunctions(formData),
+    guardianId,
+    guardianName: isChild && !guardianId ? text(formData, "guardianName") : null,
+    guardianPhone: isChild && !guardianId ? storePhone(rawGuardianPhone) : null,
   };
-  // Le titre fixe le sexe : Mme, Maman, Sœur = femme ; M., Papa, Frère = homme.
-  const fromTitle = categoryFromTitle(data.title);
-  if (fromTitle && data.category !== "CHILD") data.category = fromTitle;
-  const back = `/membres/${id ?? "nouveau"}?erreur=`;
-  if (checkField("name", data.lastName) || checkField("name", data.firstName)) redirect(`${back}nom`);
-  if (checkField("phone", data.phone)) redirect(`${back}telephone`);
-  if (checkField("email", data.email)) redirect(`${back}email`);
+
+  // Nouvelle fiche : si la personne existe déjà (même téléphone ou e-mail),
+  // on ouvre sa fiche au lieu de créer un doublon.
+  if (!id && formData.get("forcer") !== "1") {
+    const dup = (await findDuplicates({ firstName, lastName, phone: data.phone, email: data.email }, undefined, 1)).find((d) => d.score >= 10);
+    if (dup) redirect(`/membres/${dup.member.id}?doublon=1`);
+  }
 
   const member = id
     ? await prisma.member.update({ where: { id }, data })
     : await prisma.member.create({ data });
-  // Un nouveau ajouté à la main sans groupe est confié automatiquement au suivi.
-  if (!id && !data.groupId && status === "ACTIVE") await assignFollowUp(member.id, user.id);
+  if (isChild) await attachChildToEcodim(member.id);
+  // Un nouvel adulte ajouté à la main sans groupe est confié au suivi.
+  else if (!id && !data.groupId && status === "ACTIVE") await assignFollowUp(member.id, user.id);
   revalidatePath("/membres");
   redirect(`/membres/${member.id}?enregistre=1`);
 }

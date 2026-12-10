@@ -1,3 +1,4 @@
+import { cronAuthorized } from "@/lib/cron-auth";
 import { prisma } from "@ccr/database";
 import { eventReport } from "@/lib/pastor-report";
 import { casablancaNow } from "@/lib/programme";
@@ -8,10 +9,7 @@ export const dynamic = "force-dynamic";
 // Appelé par la tâche planifiée de Vercel le dimanche (voir vercel.json) :
 // envoie au pasteur le rapport de présence du culte du jour, une seule fois.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  const auth = request.headers.get("authorization");
-  const fromVercel = (request.headers.get("user-agent") ?? "").startsWith("vercel-cron");
-  if (secret ? auth !== `Bearer ${secret}` : !fromVercel) return new Response("Accès refusé", { status: 401 });
+  if (!cronAuthorized(request)) return new Response("Accès refusé", { status: 401 });
 
   const now = casablancaNow();
   if (now.getUTCDay() !== 0) return Response.json({ envoye: false, raison: "pas dimanche" });

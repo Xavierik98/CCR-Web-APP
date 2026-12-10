@@ -22,7 +22,7 @@ export async function createSupabaseServerClient() {
       setAll: (toSet) => {
         try {
           for (const { name, value, options } of toSet) {
-            cookieStore.set(name, value, options);
+            cookieStore.set(name, value, { ...options, sameSite: "lax", secure: process.env.NODE_ENV === "production" && !!process.env.VERCEL, path: "/" });
           }
         } catch {
           // Appelé depuis un composant serveur : le middleware rafraîchit déjà

@@ -14,7 +14,7 @@ const MESSAGES: Record<string, string> = {
   champs: "Indiquez votre e-mail et votre mot de passe.",
   delai: "Le délai pour saisir le code est dépassé. Reconnectez-vous.",
   envoi: "Le code n'a pas pu être envoyé. Réessayez dans un instant.",
-  trop: "Trop d'e-mails envoyés en peu de temps. Patientez quelques minutes avant de réessayer.",
+  trop: "Trop de tentatives en peu de temps. Patientez un quart d'heure avant de réessayer.",
   session: "Votre session n'a pas été ouverte avec la procédure complète. Reconnectez-vous.",
   lien: "Ce lien a expiré ou a déjà servi. Reconnectez-vous.",
   navigateur: "Ouvrez le lien de connexion dans le navigateur où vous avez saisi votre mot de passe, juste après l'avoir saisi.",

@@ -6,14 +6,22 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { ACTIVITY_COOKIE } from "@/lib/activity";
 import { recordAuthEvent } from "@/lib/audit";
+import { rateLimit, securityEvent } from "@/lib/rate-limit";
+import { flash } from "@/lib/flash";
 import { ensureAuthAccount, findAuthAccount } from "@/lib/auth-accounts";
 import { markVerified } from "@/lib/login-verify";
 import { STEP_COOKIE, passwordProblem, readStep, signStep } from "@/lib/login-step";
 import { createSupabaseServerClient } from "@/lib/supabase";
 
+// Adresse de l'intranet pour les liens envoyés par e-mail : jamais déduite
+// d'un en-tête « Host » arbitraire (sinon un lien piégé pourrait partir).
+const KNOWN_HOSTS = ["ccr-famille-intranet.vercel.app", process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean);
 async function origin() {
   const h = await headers();
-  return `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
+  const host = h.get("host") ?? "";
+  if (KNOWN_HOSTS.includes(host)) return `https://${host}`;
+  if (/^localhost(:\d+)?$/.test(host)) return `http://${host}`;
+  return "https://ccr-famille-intranet.vercel.app";
 }
 
 // Étape 1 : e-mail et mot de passe. S'ils sont bons, la session n'est pas
@@ -22,6 +30,8 @@ export async function loginPassword(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) redirect("/login?erreur=champs");
+  // Limite : 10 essais par quart d'heure depuis une même adresse, 5 par compte.
+  if (!(await rateLimit("connexion", 10, 900)) || !(await rateLimit("connexion-compte", 5, 900, email))) redirect("/login?erreur=trop");
   const allowed = await prisma.user.findUnique({ where: { email } });
   const supabase = await createSupabaseServerClient();
   if (!supabase) redirect("/login");
@@ -58,11 +68,12 @@ export async function verifyCode(formData: FormData) {
   const jar = await cookies();
   const email = readStep(jar.get(STEP_COOKIE)?.value);
   if (!email) redirect("/login?erreur=delai");
-  const token = String(formData.get("code") ?? "").replace(/\s/g, "");
+  if (!(await rateLimit("code", 8, 900, email!))) redirect("/login/code?erreur=trop");
+  const token = String(formData.get("code") ?? "").replace(/\s/g, "").slice(0, 12);
   const supabase = await createSupabaseServerClient();
   const { data, error } = (await supabase?.auth.verifyOtp({ email: email!, token, type: "email" })) ?? { data: null, error: true };
   if (error || !data?.session) {
-    await recordAuthEvent("LOGIN_FAILED", email!);
+    await securityEvent("CODE_FAILED", email!);
     redirect("/login/code?erreur=code");
   }
   if (!(await markVerified(email!, data!.session!.access_token))) redirect("/login?erreur=acces");
@@ -73,6 +84,7 @@ export async function verifyCode(formData: FormData) {
 export async function resendCode() {
   const email = readStep((await cookies()).get(STEP_COOKIE)?.value);
   if (!email) redirect("/login?erreur=delai");
+  if (!(await rateLimit("renvoi-code", 3, 600, email!))) redirect("/login/code?erreur=trop");
   const supabase = await createSupabaseServerClient();
   const sent = await supabase?.auth.signInWithOtp({ email: email!, options: { shouldCreateUser: false, emailRedirectTo: `${await origin()}/auth/callback?etape=code` } });
   redirect(`/login/code?${sent?.error ? (sent.error.status === 429 ? "erreur=trop" : "erreur=envoi") : "renvoye=1"}`);
@@ -82,7 +94,8 @@ export async function resendCode() {
 // e-mail. La réponse est la même que l'adresse ait un accès ou non.
 export async function forgotPassword(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email) redirect("/login/mot-de-passe-oublie?erreur=email");
+  if (!email || email.length > 200) redirect("/login/mot-de-passe-oublie?erreur=email");
+  if (!(await rateLimit("oubli", 5, 3600)) || !(await rateLimit("oubli-compte", 3, 3600, email))) redirect("/login/mot-de-passe-oublie?erreur=trop");
   const allowed = await prisma.user.findUnique({ where: { email } });
   if (allowed) {
     // Première fois : le compte de connexion est créé pour que le lien
@@ -101,20 +114,21 @@ export async function forgotPassword(formData: FormData) {
 // Nouveau mot de passe, depuis le lien reçu par e-mail. On se reconnecte
 // ensuite normalement (mot de passe puis code).
 export async function setNewPassword(formData: FormData) {
+  if (!(await rateLimit("nouveau-mot-de-passe", 10, 3600))) redirect("/login/nouveau-mot-de-passe?erreur=trop");
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   const supabase = await createSupabaseServerClient();
   const { data: current } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
   const problem = passwordProblem(password, current.user?.email);
-  if (problem) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent(problem)}`);
-  if (password !== confirm) redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent("Les deux mots de passe ne sont pas identiques.")}`);
+  if (problem) redirect(`/login/nouveau-mot-de-passe?erreur=${flash(problem)}`);
+  if (password !== confirm) redirect(`/login/nouveau-mot-de-passe?erreur=${flash("Les deux mots de passe ne sont pas identiques.")}`);
   if (!current.user) redirect("/login/mot-de-passe-oublie?erreur=lien");
   const { error } = (await supabase?.auth.updateUser({ password })) ?? { error: { message: "service indisponible" } };
   if (error) {
     const detail = /same|different/i.test(error.message)
       ? "Choisissez un mot de passe différent de l'ancien."
       : `Le changement n'a pas abouti (${error.message}). Réessayez ou demandez un lien au super administrateur.`;
-    redirect(`/login/nouveau-mot-de-passe?erreur=${encodeURIComponent(detail)}`);
+    redirect(`/login/nouveau-mot-de-passe?erreur=${flash(detail)}`);
   }
   await supabase?.auth.signOut({ scope: "local" });
   redirect("/login?change=1");

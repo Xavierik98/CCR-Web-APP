@@ -11,6 +11,7 @@ import { waLink } from "@/lib/whatsapp";
 import { NEED_STATUS } from "@/lib/needs";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { canManageAnnouncements } from "@/lib/announcements";
+import { canEditChildren } from "@/lib/children";
 import { MediaField } from "@/components/media-field";
 import { supabaseEnv } from "@/lib/supabase";
 import {
@@ -83,6 +84,7 @@ export default async function DepartementPage({
   const enfants = dept.memberships.filter((m) => m.member.category === "CHILD" || m.role === "Enfant");
   const equipe = dept.memberships.filter((m) => !enfants.includes(m));
   const isCom = /communication|media/i.test(dept.name) && (await canManageAnnouncements(user));
+  const kidsEditable = /codim/i.test(dept.name) && (await canEditChildren(user));
 
   return (
     <>
@@ -364,7 +366,10 @@ export default async function DepartementPage({
           </ul>
           {enfants.length ? (
             <div className="mt-6 border-t border-ccr-ink/10 pt-4">
-              <h3 className="font-display text-base font-bold">Enfants ({enfants.length})</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-base font-bold">Enfants ({enfants.length})</h3>
+                {kidsEditable ? <Link href={`/departements/${dept.id}/enfants`} className="text-sm font-semibold text-ccr-magenta hover:underline">Noms, parents et présences</Link> : null}
+              </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {enfants.map((ms) =>
                   seeMembers ? (

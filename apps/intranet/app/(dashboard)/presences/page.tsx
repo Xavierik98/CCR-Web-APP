@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { isPastDay } from "@/lib/attendance-lock";
-import { canEdit, requireAccess } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
+import { attendanceScope } from "@/lib/children";
+import { redirect } from "next/navigation";
 import { formatDate } from "@/lib/labels";
 import { casablancaToday, formatDay, recentSundays } from "@/lib/programme";
 import { createEvent, openSunday } from "./actions";
@@ -20,8 +22,10 @@ export default async function PresencesPage({
 }: {
   searchParams: Promise<{ erreur?: string }>;
 }) {
-  const user = await requireAccess("presences");
-  const editable = canEdit(user.role, "presences");
+  const user = await requireUser();
+  const scope = await attendanceScope(user);
+  if (!scope.view) redirect("/tableau-de-bord?erreur=role");
+  const editable = scope.edit;
   const { erreur } = await searchParams;
 
   const checkinUrl = `${await siteOrigin()}/pointage`;
@@ -56,8 +60,8 @@ export default async function PresencesPage({
 
       <PageHeader
         title="Présences"
-        subtitle="Les cultes ont lieu le dimanche : les dates sont proposées automatiquement."
-        action={<ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
+        subtitle={scope.childrenOnly ? "Présences des enfants de l'Écodim : ouvrez le dimanche, puis cochez les enfants présents." : "Les cultes ont lieu le dimanche : les dates sont proposées automatiquement."}
+        action={scope.childrenOnly ? undefined : <ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
       />
 
       <Card className="mb-6">

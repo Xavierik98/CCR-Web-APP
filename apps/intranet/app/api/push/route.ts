@@ -1,3 +1,4 @@
+import { rejectRequest } from "@/lib/public-api";
 import { prisma } from "@ccr/database";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -5,6 +6,8 @@ type Body = { endpoint?: string; keys?: { p256dh?: string; auth?: string }; devi
 
 // Enregistre (ou retire) l'abonnement push de cet appareil pour la personne connectée.
 export async function POST(request: Request) {
+  const refused = rejectRequest(request);
+  if (refused) return refused;
   const user = await getCurrentUser();
   if (!user) return Response.json({ ok: false }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as Body;
@@ -22,6 +25,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const refused = rejectRequest(request);
+  if (refused) return refused;
   const user = await getCurrentUser();
   if (!user) return Response.json({ ok: false }, { status: 401 });
   const { endpoint } = (await request.json().catch(() => ({}))) as Body;
