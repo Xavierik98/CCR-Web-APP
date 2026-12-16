@@ -43,14 +43,20 @@ export async function submitFiche(formData: FormData) {
   const birth = text(formData, "birthDate", 10);
   const neighborhood = text(formData, "neighborhood", 80);
   // Fiche complète exigée pour mettre la base à jour.
-  // Enfant : pas de situation professionnelle, mais un parent responsable
-  // (le téléphone et l'e-mail de la fiche sont alors les siens).
-  const isChild = category === "CHILD";
-  const guardianName = isChild ? text(formData, "guardianName", 120) : null;
-  if (!category || !CATEGORIES.includes(category) || (!isChild && (!pro || !PRO.includes(pro))) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
+  // « Ma fiche » est remplie par un adulte (un enfant ne la remplit pas) ;
+  // un parent y déclare ses enfants, inscrits à l'Écodim à la validation.
+  if (!category || !["MAN", "WOMAN"].includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood) {
     redirect(`/ma-fiche?erreur=incomplet${keep}`);
   }
-  if (isChild && (!guardianName || checkField("name", guardianName))) redirect(`/ma-fiche?erreur=parent${keep}`);
+  const children: { firstName: string; lastName: string; birthDate: string | null }[] = [];
+  for (let i = 0; i < 4; i++) {
+    const first = text(formData, `enfant${i}_prenom`, 80);
+    if (!first) continue;
+    const last = text(formData, `enfant${i}_nom`, 80);
+    const born = text(formData, `enfant${i}_naissance`, 10);
+    if (checkField("name", first) || (last && checkField("name", last))) redirect(`/ma-fiche?erreur=enfant${keep}`);
+    children.push({ firstName: first, lastName: last ?? "", birthDate: born && /^\d{4}-\d{2}-\d{2}$/.test(born) ? born : null });
+  }
   // « En attente de dérogation » n'est pas un statut en base : il est gardé
   // dans la note du titre de séjour, comme le numéro de carte.
   const rawStatus = text(formData, "residencyStatus");
@@ -101,8 +107,8 @@ export async function submitFiche(formData: FormData) {
       residencyMissing: formData.getAll("residencyMissing").map(String).filter((d) => docs.has(d)),
       residencyNote,
       category: category && CATEGORIES.includes(category) ? (category as MemberCategory) : null,
-      professionalStatus: !isChild && pro && PRO.includes(pro) ? (pro as ProfessionalStatus) : null,
-      guardianName,
+      professionalStatus: pro && PRO.includes(pro) ? (pro as ProfessionalStatus) : null,
+      children,
       functions: [...new Set(functions)],
       departments,
       message,

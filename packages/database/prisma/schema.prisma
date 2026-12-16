@@ -549,6 +549,8 @@ model MemberSubmission {
   // Fiche d'un enfant remplie par un parent : nom du parent responsable
   // (téléphone et e-mail de la fiche sont alors ceux du parent).
   guardianName       String?
+  // Enfants déclarés par le parent : [{ firstName, lastName, birthDate }].
+  children           Json                @default("[]")
   message            String?
   status             SubmissionStatus    @default(PENDING)
   memberId           String?
@@ -876,4 +878,12 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// Réglages simples de l'application (campagne de mise à jour des fiches…).
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String?
 }

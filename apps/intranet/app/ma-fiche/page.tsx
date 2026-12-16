@@ -25,7 +25,7 @@ const ERREURS: Record<string, string> = {
   email: "L'adresse e-mail n'est pas valide.",
   incomplet: "Il manque une information obligatoire : catégorie, date de naissance, situation professionnelle ou quartier.",
   trop: "Trop de fiches envoyées depuis cet appareil en peu de temps. Réessayez dans une heure.",
-  parent: "Fiche d'un enfant : indiquez le prénom et le NOM du parent responsable.",
+  enfant: "Le prénom (et le nom) de chaque enfant doit contenir au moins 2 lettres, sans chiffres.",
 };
 
 const field = "mt-1.5 w-full rounded-2xl border border-ccr-ink/10 bg-ccr-cream/60 px-4 py-3 text-base outline-none transition focus:border-ccr-gold focus:bg-white focus:ring-2 focus:ring-ccr-gold/30 sm:text-sm";
@@ -97,7 +97,6 @@ export default async function MaFichePage({
                       </div>
                       <Champ label="Téléphone *"><input name="phone" type="tel" required autoComplete="tel" placeholder="06 12 34 56 78" className={field} /></Champ>
                       <Champ label="E-mail *"><input name="email" type="email" required autoComplete="email" className={field} /></Champ>
-                      <p className="-mt-1 text-xs text-ccr-ink/55">Fiche d&rsquo;un enfant : indiquez le téléphone et l&rsquo;e-mail du parent qui en est responsable.</p>
                       <Champ label="Quartier *"><QuartierField required className={field} /></Champ>
                     </>
                   ),
@@ -111,7 +110,6 @@ export default async function MaFichePage({
                           <option value="" disabled>Choisir…</option>
                           <option value="MAN">Un homme</option>
                           <option value="WOMAN">Une femme</option>
-                          <option value="CHILD">Un enfant</option>
                         </select>
                       </Champ>
                       <Champ label="Date de naissance *"><input name="birthDate" type="date" required className={field} /></Champ>
@@ -123,10 +121,6 @@ export default async function MaFichePage({
                           ))}
                         </select>
                       </Champ>
-                      <div className="si-enfant">
-                        <Champ label="Nom du parent responsable *"><input name="guardianName" autoComplete="name" placeholder="Prénom et NOM du parent" className={field} /></Champ>
-                      </div>
-                      <div className="si-adulte">
                       <Champ label="Situation professionnelle *">
                         <select name="professionalStatus" className={field} defaultValue="">
                           <option value="" disabled>Choisir…</option>
@@ -135,6 +129,18 @@ export default async function MaFichePage({
                           ))}
                         </select>
                       </Champ>
+                      <div className="rounded-2xl bg-ccr-sky/10 p-4">
+                        <p className="text-sm font-semibold">Vos enfants (facultatif)</p>
+                        <p className="text-xs text-ccr-ink/55">Un enfant ne remplit pas cette fiche : c&rsquo;est vous, parent, qui l&rsquo;inscrivez ici. Il rejoindra l&rsquo;Écodim.</p>
+                        <div className="mt-3 space-y-2">
+                          {[0, 1, 2, 3].map((i) => (
+                            <div key={i} className="grid grid-cols-[1fr_1fr] gap-2 sm:grid-cols-[1fr_1fr_9.5rem]">
+                              <input name={`enfant${i}_prenom`} placeholder={`Prénom de l'enfant ${i + 1}`} autoComplete="off" className={field} />
+                              <input name={`enfant${i}_nom`} placeholder="NOM" autoComplete="off" className={field} />
+                              <input name={`enfant${i}_naissance`} type="date" aria-label={`Date de naissance de l'enfant ${i + 1}`} className={`col-span-2 sm:col-span-1 ${field}`} />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </>
                   ),

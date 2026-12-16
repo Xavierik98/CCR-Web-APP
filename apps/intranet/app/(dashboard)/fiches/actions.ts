@@ -4,7 +4,7 @@ import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { attachChildToEcodim, categoryFromTitle, storeFirstName, storeLastName, storePhone } from "@/lib/members";
+import { addDeclaredChildren, attachChildToEcodim, categoryFromTitle, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { assignFollowUp } from "@/lib/follow-up";
 import { askSubgroupLeadersToIntegrate } from "@/lib/subgroups";
 
@@ -107,6 +107,7 @@ export async function mergeSubmission(formData: FormData) {
   await prisma.member.update({ where: { id: memberId }, data });
   if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
   await applyResidency(memberId, sub);
+  await addDeclaredChildren({ id: memberId, lastName: (data.lastName as string | undefined) ?? member.lastName }, sub.children);
   await prisma.memberSubmission.update({
     where: { id },
     data: { status: "MERGED", memberId, reviewedBy: user.email, reviewedAt: new Date() },
@@ -148,6 +149,7 @@ export async function createFromSubmission(formData: FormData) {
   });
   await applyDepartments(member.id, departmentsOf(sub.departments), user.id);
   await applyResidency(member.id, sub);
+  if (!isChild) await addDeclaredChildren(member, sub.children);
   await prisma.memberSubmission.update({
     where: { id },
     data: { status: "CREATED", memberId: member.id, reviewedBy: user.email, reviewedAt: new Date() },

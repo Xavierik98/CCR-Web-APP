@@ -71,7 +71,14 @@ export default async function MembresPage({
       <PageHeader
         title="Membres"
         subtitle={`${total} fiche${total > 1 ? "s" : ""}`}
-        action={editable ? <ButtonLink href="/membres/nouveau">Ajouter un membre</ButtonLink> : undefined}
+        action={
+          editable ? (
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href="/membres/mise-a-jour" variant="secondary">Mise à jour des fiches</ButtonLink>
+              <ButtonLink href="/membres/nouveau">Ajouter un membre</ButtonLink>
+            </div>
+          ) : undefined
+        }
       />
       {params.supprime ? <Notice>Fiche supprimée.</Notice> : null}
 

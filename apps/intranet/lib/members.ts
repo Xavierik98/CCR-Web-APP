@@ -198,3 +198,30 @@ export async function attachChildToEcodim(memberId: string) {
     update: {},
   });
 }
+
+// Enfants déclarés par un parent dans « Ma fiche » : créés (ou complétés)
+// à la validation, rattachés au parent et à l'Écodim. Un enfant déjà connu
+// sous ce parent avec le même prénom n'est pas recréé.
+export async function addDeclaredChildren(parent: { id: string; lastName: string }, raw: unknown) {
+  const list = (Array.isArray(raw) ? raw : []) as { firstName?: string; lastName?: string; birthDate?: string | null }[];
+  const key = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  let added = 0;
+  for (const c of list.slice(0, 6)) {
+    const firstName = storeFirstName(c.firstName);
+    if (firstName.length < 2) continue;
+    const lastName = storeLastName(c.lastName || parent.lastName);
+    const birthDate = c.birthDate && /^\d{4}-\d{2}-\d{2}$/.test(c.birthDate) ? new Date(`${c.birthDate}T00:00:00Z`) : null;
+    const siblings = await prisma.member.findMany({ where: { guardianId: parent.id, category: "CHILD" }, select: { id: true, firstName: true, birthDate: true } });
+    const known = siblings.find((s) => key(s.firstName) === key(firstName));
+    if (known) {
+      if (!known.birthDate && birthDate) await prisma.member.update({ where: { id: known.id }, data: { birthDate } });
+      continue;
+    }
+    const child = await prisma.member.create({
+      data: { firstName, lastName, birthDate, category: "CHILD", membershipStatus: "ACTIVE", guardianId: parent.id, notes: `Déclaré(e) par son parent dans « Ma fiche » le ${new Date().toLocaleDateString("fr-FR")}.` },
+    });
+    await attachChildToEcodim(child.id);
+    added++;
+  }
+  return added;
+}

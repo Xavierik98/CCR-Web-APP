@@ -69,6 +69,17 @@ export default async function FichePage({
       />
       {erreur === "membre" ? <Notice tone="magenta">Choisissez le membre à mettre à jour.</Notice> : null}
       {!pending ? <Notice>Cette fiche a déjà été traitée.</Notice> : null}
+      {Array.isArray(sub.children) && sub.children.length ? (
+        <Card className="mb-6">
+          <h2 className="font-display text-lg font-bold">Enfants déclarés</h2>
+          <p className="text-sm text-ccr-ink/60">Ils seront inscrits à l&rsquo;Écodim, avec ce parent comme responsable, à la validation.</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {(sub.children as { firstName?: string; lastName?: string; birthDate?: string | null }[]).map((c, i) => (
+              <li key={i}><span className="font-semibold">{c.firstName} {c.lastName}</span>{c.birthDate ? ` · né(e) le ${new Date(`${c.birthDate}T12:00:00Z`).toLocaleDateString("fr-FR")}` : ""}</li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       {sub.photoUrl ? (
         <Card className="mb-6 flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
