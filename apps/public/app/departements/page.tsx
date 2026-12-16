@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { YoutubeBackground } from "../_components/youtube-background";
 import { DEPARTEMENTS } from "../_data/departements";
 import { DepartementsBrowser } from "./_components/browser";
-import Image from "next/image";
+import { DepartementsShowcase } from "./_components/showcase";
 
 export const metadata: Metadata = {
   title: "Départements",
@@ -14,23 +13,18 @@ export const metadata: Metadata = {
 export default function DepartementsPage() {
   return (
     <main>
-      <section className="relative isolate min-h-[240px] overflow-hidden bg-ccr-ink py-12 md:min-h-[380px] md:py-16">
-        <Image src="/images/galerie/photo-22.jpg" alt="" fill priority sizes="100vw" className="animate-slow-zoom object-cover" />
-        <YoutubeBackground videoId="_8GzXCXd1GI" />
-        <div className="absolute inset-0 bg-ccr-ink/70" />
-        <div className="relative mx-auto max-w-5xl px-6">
-          <h1 className="font-display text-4xl font-black text-ccr-cream">
-            Nos départements
-          </h1>
-          <p className="mt-3 max-w-2xl text-ccr-cream/80">
-            Des ministères et des pôles de compétences où chacun peut servir,
-            apprendre et mettre son savoir-faire au service des autres.
-          </p>
-        </div>
-      </section>
+      <DepartementsShowcase departements={DEPARTEMENTS} />
 
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-        <DepartementsBrowser departements={DEPARTEMENTS} />
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <h2 className="font-display text-3xl font-black md:text-4xl">Tous nos départements</h2>
+        <span aria-hidden="true" className="mt-3 block h-1 w-14 rounded-full bg-ccr-spectrum" />
+        <p className="mt-3 max-w-2xl text-ccr-ink/70">
+          Des ministères et des pôles de compétences où chacun peut servir,
+          apprendre et mettre son savoir-faire au service des autres.
+        </p>
+        <div className="mt-8">
+          <DepartementsBrowser departements={DEPARTEMENTS} />
+        </div>
 
         <div className="mt-16 rounded-2xl bg-ccr-ink px-8 py-10 text-center text-ccr-cream">
           <h2 className="font-display text-2xl font-bold">

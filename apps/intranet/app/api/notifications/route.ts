@@ -1,5 +1,7 @@
 import { prisma } from "@ccr/database";
 import { canEdit, canView, getCurrentUser } from "@/lib/auth";
+import { birthdayNames, todaysBirthdays } from "@/lib/birthdays";
+import { casablancaNow, casablancaToUtc } from "@/lib/programme";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ export async function GET() {
   if (!user) return Response.json({ items: [] }, { status: 401 });
   const since = new Date(Date.now() - DAYS * 86400000);
   const take = 20;
-  const [messages, fiches, soutiens, besoins, taches] = await Promise.all([
+  const [messages, fiches, soutiens, besoins, taches, anniversaires] = await Promise.all([
     canView(user.role, "messages")
       ? prisma.contactMessage.findMany({ where: { status: "NEW", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, kind: true, firstName: true, lastName: true, subject: true, createdAt: true } })
       : [],
@@ -30,7 +32,10 @@ export async function GET() {
       ? prisma.needsStatement.findMany({ where: { status: "SUBMITTED", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, title: true, createdAt: true, department: { select: { name: true } } } })
       : [],
     prisma.task.findMany({ where: { assigneeId: user.id, doneAt: null, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, title: true, createdAt: true } }),
+    todaysBirthdays().catch(() => []),
   ]);
+  // Anniversaires du jour : une seule alerte par jour, pour tout le monde.
+  const day = casablancaNow().toISOString().slice(0, 10);
 
   const items: LiveItem[] = [
     ...messages.map((m) => ({
@@ -44,6 +49,17 @@ export async function GET() {
     ...soutiens.map((s) => ({ id: `soutien:${s.id}`, title: "Nouvelle demande de soutien", body: `${s.firstName} ${s.lastName}`, href: `/accompagnement-social/demandes/${s.id}`, at: s.createdAt.toISOString() })),
     ...besoins.map((b) => ({ id: `besoin:${b.id}`, title: "État de besoin à valider", body: `${b.department.name} : ${b.title}`, href: `/besoins/${b.id}`, at: b.createdAt.toISOString() })),
     ...taches.map((t) => ({ id: `tache:${t.id}`, title: "Nouvelle tâche pour vous", body: t.title, href: "/mes-taches", at: t.createdAt.toISOString() })),
+    ...(anniversaires.length
+      ? [
+          {
+            id: `anniversaires:${day}`,
+            title: anniversaires.length > 1 ? `${anniversaires.length} anniversaires aujourd'hui` : "Anniversaire aujourd'hui",
+            body: `${birthdayNames(anniversaires).join(", ")} : on fête !`,
+            href: "/anniversaires",
+            at: casablancaToUtc(day, "00:00").toISOString(),
+          },
+        ]
+      : []),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
   return Response.json({ items }, { headers: { "Cache-Control": "no-store" } });

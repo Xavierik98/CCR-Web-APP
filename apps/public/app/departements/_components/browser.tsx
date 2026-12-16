@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Reveal } from "../../_components/reveal";
 import { DepartmentIcon } from "./department-icon";
 import type { Departement } from "../../_data/departements";
 import { buildWhatsAppLink } from "../../_data/whatsapp";
 
-function joinLink(nom: string) {
+export function joinLink(nom: string) {
   const message = `Bonjour, je souhaite rejoindre le département "${nom}". Pouvez-vous me recontacter ?`;
   return (
     buildWhatsAppLink(message) ??
@@ -15,7 +15,7 @@ function joinLink(nom: string) {
 }
 
 // Teintes de chaque ministère (fond du visuel, halo animé, pictogramme).
-const COULEURS: Record<Departement["couleur"], { panel: string; blob: string; icon: string; chip: string; link: string; bar: string }> = {
+export const COULEURS: Record<Departement["couleur"], { panel: string; blob: string; icon: string; chip: string; link: string; bar: string }> = {
   gold: { panel: "bg-gradient-to-br from-[#fff4dc] to-[#fde7b8]", blob: "bg-ccr-gold/35", icon: "text-[#9a6a0c]", chip: "bg-ccr-gold/15 text-[#9a6a0c]", link: "text-[#9a6a0c]", bar: "bg-ccr-gold" },
   blue: { panel: "bg-gradient-to-br from-[#e6effb] to-[#cfe0f6]", blob: "bg-ccr-blue/25", icon: "text-ccr-blue", chip: "bg-ccr-blue/10 text-ccr-blue", link: "text-ccr-blue", bar: "bg-ccr-blue" },
   // Ciel (le personnage bleu clair du logo).
@@ -35,7 +35,7 @@ export function DepartementsBrowser({
 }: {
   departements: Departement[];
 }) {
-  const [query, setQuery] = useState("");
+  const query = "";
   // Une seule catégorie (Ministère) pour l'instant : seul le nom est filtré.
   const categorie: "Toutes" | Departement["categorie"] = "Toutes";
 
@@ -49,23 +49,12 @@ export function DepartementsBrowser({
 
   return (
     <div>
-      <div className="flex rounded-2xl border border-ccr-ink/10 bg-white p-2 shadow-sm">
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Rechercher un département"
-          className="flex-1 rounded-xl border-0 bg-ccr-ink/[0.04] px-4 py-3 text-[15px] outline-none focus:border-ccr-gold focus:ring-2 focus:ring-ccr-gold/30"
-          aria-label="Rechercher un département"
-        />
-      </div>
-
       {resultats.length === 0 ? (
         <p className="mt-10 text-sm text-ccr-ink/50">
           Aucun département ne correspond à votre recherche.
         </p>
       ) : (
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {resultats.map((pole, i) => {
             const c = COULEURS[pole.couleur];
             const href = joinLink(pole.nom);

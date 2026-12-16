@@ -15,6 +15,7 @@ import { lowStockItems } from "@/lib/appeal";
 import { NEED_STATUS, departmentsFor, mad as madNeed } from "@/lib/needs";
 import { qty } from "@/lib/stock";
 import { FOLLOW_UP, FOLLOW_UP_ORDER, seesFollowUp } from "@/lib/follow-up";
+import { birthdayLabel, upcomingBirthdays } from "@/lib/birthdays";
 
 const TONES = {
   gold: "bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 text-ccr-gold",
@@ -201,6 +202,10 @@ export default async function TableauDeBordPage({
   const chiffresEglise = see.membres || see.presences;
   const today = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Casablanca" });
   const maxPresents = Math.max(...resumes.map((r) => r.summary.total), 1);
+  // Anniversaires du jour et des 7 prochains jours : un bandeau pour fêter.
+  const anniversaires = await upcomingBirthdays(7).catch(() => []);
+  const fetes = anniversaires.filter((b) => b.inDays === 0);
+  const bientot = anniversaires.filter((b) => b.inDays > 0);
 
   return (
     <>
@@ -223,6 +228,38 @@ export default async function TableauDeBordPage({
       </div>
 
       {erreur === "role" ? <Notice tone="magenta">Votre rôle ne donne pas accès à cette rubrique.</Notice> : null}
+
+      {anniversaires.length ? (
+        <Link
+          href="/anniversaires"
+          className="group relative mb-5 flex items-center gap-4 overflow-hidden rounded-3xl bg-ccr-ink p-4 text-ccr-cream shadow-lg transition-transform hover:-translate-y-0.5 md:mb-8 md:p-5"
+        >
+          <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-ccr-spectrum" />
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-ccr-magenta/30 blur-3xl" />
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ccr-gold to-ccr-orange text-white">
+            <Icon name="cake" className="h-6 w-6" />
+          </span>
+          <div className="relative min-w-0 flex-1">
+            {fetes.length ? (
+              <>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-gold-light">Anniversaire{fetes.length > 1 ? "s" : ""} aujourd&rsquo;hui</p>
+                <p className="truncate font-display text-lg font-bold">{fetes.map((b) => b.firstName).join(", ")} : on fête !</p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-gold-light">Anniversaires cette semaine</p>
+                <p className="truncate font-display text-lg font-bold">
+                  {bientot.map((b) => `${b.firstName} (${birthdayLabel(b)})`).join(", ")}
+                </p>
+              </>
+            )}
+            {fetes.length && bientot.length ? (
+              <p className="truncate text-xs text-ccr-cream/60">Puis cette semaine : {bientot.map((b) => b.firstName).join(", ")}</p>
+            ) : null}
+          </div>
+          <Icon name="arrow" className="relative h-5 w-5 shrink-0 text-ccr-cream/60 transition-transform group-hover:translate-x-1" />
+        </Link>
+      ) : null}
 
       {rapportPasteur ? (
         <section className="mb-6 grid gap-5 rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 md:grid-cols-[1fr_1.2fr] md:p-6">

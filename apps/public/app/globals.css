@@ -477,3 +477,20 @@ html {
     animation: none;
   }
 }
+
+/* Départements : barre de recherche lumineuse, halos et curseur. */
+@keyframes dept-glow {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(79, 185, 237, 0.28), 0 0 38px 6px rgba(79, 185, 237, 0.45), 0 20px 50px -20px rgba(32, 28, 22, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(79, 185, 237, 0.38), 0 0 56px 12px rgba(218, 41, 121, 0.22), 0 20px 50px -20px rgba(32, 28, 22, 0.45); }
+}
+.dept-glow { animation: dept-glow 5s ease-in-out infinite; }
+@keyframes dept-halo {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(40px, -30px, 0) scale(1.12); }
+}
+.dept-halo { animation: dept-halo 16s ease-in-out infinite; }
+@keyframes dept-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.dept-caret { animation: dept-caret 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .dept-glow, .dept-halo, .dept-caret { animation: none; }
+}
