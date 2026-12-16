@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Departement } from "../../_data/departements";
-import { COULEURS, joinLink } from "./browser";
+import { COULEURS, joinLink } from "./theme";
 import { DepartmentIcon } from "./department-icon";
 
 // Vitrine des départements : une grande barre où l'on décrit ce que l'on
@@ -186,7 +186,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
           Trouvez <span className="bg-ccr-spectrum bg-clip-text text-transparent">votre place</span> pour servir
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-[15px] text-ccr-ink/70 md:text-lg">
-          Dites-nous ce que vous aimez faire : nous vous montrons le département qui vous attend.
+          {n} équipes, une place pour chacun. Écrivez ce qui vous passionne, nous vous orientons.
         </p>
 
         <form
@@ -198,7 +198,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
         >
           <div className="dept-glow relative flex items-center gap-2 rounded-full border-[3px] border-[#24406f] bg-white py-2 pl-5 pr-2 sm:pl-8">
             <label htmlFor="dept-q" className="sr-only">
-              Ce que vous aimez faire
+              Ce qui vous passionne
             </label>
             <div className="relative min-w-0 flex-1">
               <input
@@ -215,7 +215,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
               />
               {query === "" ? (
                 <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-base text-ccr-ink/55 sm:text-xl">
-                  {focus ? "Décrivez ce que vous aimez faire" : exemple}
+                  {focus ? "Par exemple : je joue de la guitare" : exemple}
                   {!focus ? <span className="dept-caret ml-0.5 inline-block h-6 w-[2px] bg-ccr-ink/60" /> : null}
                 </span>
               ) : null}
@@ -319,7 +319,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
                 }
               }}
             >
-              <CarteSite d={d} actif={o === 0} />
+              <CarteSite d={d} actif={o === 0} numero={i + 1} total={n} />
             </div>
           );
         })}
@@ -370,7 +370,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
 
 // Une carte qui ressemble à la page d'accueil du département : barre de
 // navigation, photo avec un grand mot posé dessus, titre et bouton.
-function CarteSite({ d, actif }: { d: Departement; actif: boolean }) {
+function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean; numero: number; total: number }) {
   const c = COULEURS[d.couleur];
   const href = joinLink(d.nom);
   const external = href.startsWith("http");
@@ -383,11 +383,9 @@ function CarteSite({ d, actif }: { d: Departement; actif: boolean }) {
           </span>
           <span className="font-display text-sm font-black tracking-tight">{d.nom}</span>
         </div>
-        <nav aria-hidden="true" className="hidden items-center gap-5 text-[10px] font-bold uppercase tracking-[0.18em] text-ccr-ink/45 sm:flex">
-          <span>Mission</span>
-          <span>Équipe</span>
-          <span className={c.link}>Rejoindre</span>
-        </nav>
+        <span aria-hidden="true" className="font-display text-xs font-black tabular-nums text-ccr-ink/35">
+          {String(numero).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </span>
       </header>
       <div className="grid gap-0 sm:grid-cols-[1.05fr_1fr]">
         <div className="relative h-52 overflow-hidden sm:h-[400px]">
@@ -396,22 +394,18 @@ function CarteSite({ d, actif }: { d: Departement; actif: boolean }) {
           {/* Grand mot qui déborde de la photo sur le texte. */}
           <span
             aria-hidden="true"
-            className="absolute -bottom-2 left-4 whitespace-nowrap font-display text-[4.25rem] font-black leading-none tracking-tighter text-ccr-cream drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:-bottom-4 sm:text-[7.5rem]"
+            className={`absolute -bottom-2 left-4 whitespace-nowrap font-display font-black leading-none tracking-tighter text-ccr-cream drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:-bottom-4 ${d.accroche.length > 8 ? "text-[3.1rem] sm:text-[5.4rem]" : "text-[4.25rem] sm:text-[7.5rem]"}`}
           >
             {d.accroche}
           </span>
         </div>
         <div className="flex flex-col justify-between p-5 text-left sm:p-8">
           <div>
-            <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] ${c.chip}`}>{d.categorie}</span>
-            <h2 className="mt-3 font-display text-2xl font-black italic leading-tight sm:text-[2.1rem]">Servir avec {d.nom.replace(/ \(.*\)$/, "")}</h2>
+            <span aria-hidden="true" className={`block h-1 w-12 rounded-full ${c.bar}`} />
+            <h2 className="mt-4 font-display text-2xl font-black italic leading-tight sm:text-[2.1rem]">{d.titre}</h2>
             <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ccr-ink/70 sm:line-clamp-none sm:text-[15px]">{d.description}</p>
           </div>
           <div className="mt-5 space-y-3">
-            <div className="hidden rounded-2xl bg-ccr-ink/[0.04] p-4 sm:block">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ccr-ink/45">On cherche</p>
-              <p className="mt-1 text-sm text-ccr-ink/75">{d.profil.charAt(0).toUpperCase() + d.profil.slice(1)}.</p>
-            </div>
             <a
               href={href}
               target={external ? "_blank" : undefined}
