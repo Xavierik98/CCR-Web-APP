@@ -12,7 +12,7 @@ import { buildWhatsAppLink } from "../_data/whatsapp";
 
 export const metadata: Metadata = {
   title: "Faire un don",
-  description: "Soutenir l'œuvre de CCR Famille Casablanca : offrandes aux cultes, virement, engagement mensuel ou ponctuel, dons en nature.",
+  description: "Soutenir l'œuvre de CCR Famille Casablanca : offrandes aux rassemblements, virement, engagement mensuel ou ponctuel, dons en nature.",
 };
 
 const CULTES = PROGRAMME.filter((p) => ["Dimanche", "Mardi", "Vendredi"].includes(p.jour)).sort((a, b) =>
@@ -20,7 +20,7 @@ const CULTES = PROGRAMME.filter((p) => ["Dimanche", "Mardi", "Vendredi"].include
 );
 const RIB_WHATSAPP = buildWhatsAppLink("Bonjour, je souhaite recevoir les coordonnées bancaires (RIB) de CCR Famille pour faire un don.");
 
-// Toutes les façons de donner, réunies sur une page : aux cultes, par
+// Toutes les façons de donner, réunies sur une page : aux rassemblements, par
 // virement, par un engagement (à tout moment) et en nature pour le social.
 export default async function FaireUnDonPage() {
   const campagnes = await getCampagnes();
@@ -35,7 +35,7 @@ export default async function FaireUnDonPage() {
           <RevealText as="h1" text="Faire un don" className="mt-2 font-display text-5xl font-black md:text-6xl" />
           <Reveal delay={250}>
             <p className="mt-4 max-w-xl text-ccr-cream/80">
-              Dîmes, offrandes, engagements et dons en nature font vivre l&rsquo;église et son action auprès des familles. Choisissez la façon qui vous convient.
+              Dîmes, offrandes, engagements et dons en nature font vivre la communauté et son action auprès des familles. Choisissez la façon qui vous convient.
             </p>
           </Reveal>
         </div>
@@ -54,10 +54,10 @@ export default async function FaireUnDonPage() {
           {
             icon: "clock" as const,
             color: "bg-ccr-gold text-ccr-ink",
-            titre: "Aux cultes",
+            titre: "Aux rassemblements",
             texte: (
               <>
-                Dîmes et offrandes pendant les cultes.
+                Dîmes et offrandes pendant les rassemblements.
                 {CULTES.map((c) => (
                   <span key={c.titre} className="mt-1 block">
                     <b className="font-semibold text-ccr-ink">{c.jour}</b> {c.horaire.replace(" - ", "-")}
@@ -78,7 +78,7 @@ export default async function FaireUnDonPage() {
                 <span className="mt-1 block break-all font-mono text-ccr-ink">{RIB.numero}</span>
               </>
             ) : (
-              "Le RIB de l'église vous est envoyé sur demande."
+              "Le RIB de la communauté vous est envoyé sur demande."
             ),
             action: RIB_DISPONIBLE ? null : { href: RIB_WHATSAPP ?? "/contact", label: "Demander le RIB", external: !!RIB_WHATSAPP },
           },

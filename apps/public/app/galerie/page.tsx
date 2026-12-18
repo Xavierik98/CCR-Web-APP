@@ -6,7 +6,7 @@ import { PageHero } from "../_components/page-hero";
 export const metadata: Metadata = {
   title: "Galerie",
   description:
-    "Photos et vidéos des cultes et événements de CCR Famille Casablanca.",
+    "Photos et vidéos des rassemblements et événements de CCR Famille Casablanca.",
 };
 
 // Section 1.F du cahier des charges. D'autres photos et vidéos seront
@@ -19,7 +19,7 @@ export default function GaleriePage() {
 
   return (
     <main className="bg-ccr-cream">
-      <PageHero image="/images/galerie/photo-12.jpg" tint="sky" eyebrow="En images" title="Galerie" subtitle="La vie de l’église, portée par une jeunesse qui loue, sert et grandit dans la foi. Touchez une photo pour l’agrandir." />
+      <PageHero image="/images/galerie/photo-12.jpg" tint="sky" eyebrow="En images" title="Galerie" subtitle="La vie de la communauté, portée par une jeunesse qui loue, sert et grandit dans la foi. Touchez une photo pour l’agrandir." />
       <div className="relative mx-auto -mt-12 max-w-5xl px-4 pb-16 sm:px-6">
         <GalleryGrid photos={photos} />
       </div>

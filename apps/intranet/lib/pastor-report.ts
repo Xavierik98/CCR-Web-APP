@@ -1,6 +1,6 @@
 import { prisma } from "@ccr/database";
 
-// Message de présence envoyé au pasteur après le culte du dimanche.
+// Message de présence envoyé au pasteur après le rassemblement dominical.
 export function pastorMessage(input: {
   date: Date;
   total: number;
@@ -22,9 +22,9 @@ export function pastorMessage(input: {
   const lines = [
     "Bonjour Papa !",
     "",
-    `Voici le rapport de présence du culte du *${day}*.`,
+    `Voici le rapport de présence du rassemblement du *${day}*.`,
     "",
-    `Au total, *${n(input.total, "personne", "personnes")}* ${input.total > 1 ? "étaient présentes" : "était présente"} à l'église :`,
+    `Au total, *${n(input.total, "personne", "personnes")}* ${input.total > 1 ? "étaient présentes" : "était présente"} au rassemblement :`,
     `- *${input.man}* ${input.man > 1 ? "hommes" : "homme"}`,
     `- *${input.woman}* ${input.woman > 1 ? "femmes" : "femme"}`,
     `- *${input.child}* ${input.child > 1 ? "enfants" : "enfant"}`,
@@ -61,7 +61,7 @@ export async function eventReport(eventId: string) {
   }
   const onSite = event.attendances.length - onlineNamed;
   const online = onlineNamed + (event.onlineCount ?? 0);
-  // Dimanche (culte) précédent, pour la comparaison des présents sur place.
+  // Dimanche (rassemblement) précédent, pour la comparaison des présents sur place.
   const prev = await prisma.serviceEvent.findFirst({
     where: { type: "SERVICE", startAt: { lt: event.startAt } },
     orderBy: { startAt: "desc" },

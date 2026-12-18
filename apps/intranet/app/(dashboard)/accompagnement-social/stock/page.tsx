@@ -208,7 +208,7 @@ export default async function StockPage({
             <form action={distributeStock} className="mt-4 space-y-4">
               {qtyInputs("out")}
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Membre de l'église">
+                <Field label="Membre de la communauté">
                   <Select name="memberId" empty="Choisir…" options={members.map((m) => [m.id, fullName(m)])} />
                 </Field>
                 <Field label="ou personne extérieure">

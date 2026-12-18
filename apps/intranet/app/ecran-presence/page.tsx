@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 // Écran plein format pour le protocole (tablette ou téléphone à l'entrée) :
 // le QR code de présence en grand et le nombre de personnes déjà pointées.
 // Avec ?type=nouveau : QR code « Ma fiche » des nouveaux venus, montré en fin
-// de culte pendant l'entretien d'accueil.
+// de rassemblement pendant l'entretien d'accueil.
 export default async function EcranPresencePage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams;
   const nouveau = type === "nouveau";
@@ -48,7 +48,7 @@ export default async function EcranPresencePage({ searchParams }: { searchParams
       </div>
       <p className="relative max-w-md text-sm text-ccr-cream/70 sm:text-base">
         {nouveau
-          ? "Ouvrez l'appareil photo, visez le code et remplissez votre fiche en 2 minutes : une personne de l'église vous recontactera."
+          ? "Ouvrez l'appareil photo, visez le code et remplissez votre fiche en 2 minutes : une personne de la communauté vous recontactera."
           : "Ouvrez l'appareil photo, visez le code, puis retrouvez votre nom et touchez « Je confirme ma présence »."}
       </p>
       {nouveau ? null : <p className="relative rounded-full bg-ccr-cream/10 px-5 py-2 text-sm">

@@ -15,7 +15,7 @@ const INTRANET_URL =
 
 const NAV = [
   { href: "/a-propos", label: "À propos" },
-  { href: "/cultes-et-programmes", label: "Cultes et programmes" },
+  { href: "/cultes-et-programmes", label: "Rassemblements et programmes" },
   { href: "/departements", label: "Départements" },
   { href: "/actualites", label: "Actualités" },
   { href: "/galerie", label: "Galerie" },

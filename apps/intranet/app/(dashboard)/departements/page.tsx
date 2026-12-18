@@ -60,7 +60,7 @@ export default async function DepartementsPage() {
     <>
       <PageHeader
         title={all ? "Départements et groupes" : departments.length > 1 ? "Mes départements" : "Mon département"}
-        action={all ? <ButtonLink href="/departements/eglises-de-maison" variant="secondary">Églises de maison</ButtonLink> : undefined}
+        action={all ? <ButtonLink href="/departements/eglises-de-maison" variant="secondary">Rassemblements de maison</ButtonLink> : undefined}
       />
       {!all && departments.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">

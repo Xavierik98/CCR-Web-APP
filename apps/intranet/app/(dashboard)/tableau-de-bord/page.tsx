@@ -95,7 +95,7 @@ export default async function TableauDeBordPage({
   };
 
   const suiviVisible = await seesFollowUp(user);
-  const [actifs, parCategorie, cultes, departements, fichesEnAttente, promesses, contenus, suivi] = await Promise.all([
+  const [actifs, parCategorie, rassemblements, departements, fichesEnAttente, promesses, contenus, suivi] = await Promise.all([
     prisma.member.count({ where: { membershipStatus: "ACTIVE" } }),
     prisma.member.groupBy({ by: ["category"], where: { membershipStatus: "ACTIVE" }, _count: true }),
     prisma.serviceEvent.findMany({ where: { startAt: { lte: new Date() } }, orderBy: { startAt: "desc" }, take: 8 }),
@@ -120,7 +120,7 @@ export default async function TableauDeBordPage({
   ]);
   const suiviTotal = suivi.reduce((n, r) => n + r._count, 0);
   const suiviDe = (s: string | null) => suivi.find((r) => r.followUpStatus === s)?._count ?? 0;
-  // Pasteur (et super administrateur) : le rapport du dernier culte.
+  // Pasteur (et super administrateur) : le rapport du dernier rassemblement.
   const dernierCulte =
     user.role === "PASTOR" || user.role === "SUPER_ADMIN"
       ? await prisma.serviceEvent.findFirst({ where: { type: "SERVICE", startAt: { lte: new Date() } }, orderBy: { startAt: "desc" } })
@@ -149,13 +149,13 @@ export default async function TableauDeBordPage({
   });
   const compte = (c: string | null) => parCategorie.find((g) => g.category === c)?._count ?? 0;
 
-  // Une seule requête pour les présences des derniers cultes (au lieu d'une
-  // par culte), regroupées ensuite par culte et par catégorie.
+  // Une seule requête pour les présences des derniers rassemblements (au lieu d'une
+  // par rassemblement), regroupées ensuite par rassemblement et par catégorie.
   const pointages = await prisma.attendance.findMany({
-    where: { eventId: { in: cultes.map((c) => c.id) }, present: true },
+    where: { eventId: { in: rassemblements.map((c) => c.id) }, present: true },
     select: { eventId: true, member: { select: { category: true } } },
   });
-  const resumes = cultes.map((event) => {
+  const resumes = rassemblements.map((event) => {
     const byCategory = { MAN: 0, WOMAN: 0, CHILD: 0, UNKNOWN: 0 };
     let total = 0;
     for (const p of pointages) {
@@ -168,12 +168,12 @@ export default async function TableauDeBordPage({
   const [dernier, precedent] = resumes;
   const ecart = dernier && precedent ? dernier.summary.total - precedent.summary.total : null;
 
-  // Suivi pastoral : membres actifs venus à au moins un des cultes plus
-  // anciens, mais absents des trois derniers cultes enregistrés.
+  // Suivi pastoral : membres actifs venus à au moins un des rassemblements plus
+  // anciens, mais absents des trois derniers rassemblements enregistrés.
   let aSuivre: { id: string; firstName: string; lastName: string; vu: Date }[] = [];
-  if (see.membres && cultes.length >= 4) {
-    const recents = cultes.slice(0, 3).map((c) => c.id);
-    const anciens = cultes.slice(3).map((c) => c.id);
+  if (see.membres && rassemblements.length >= 4) {
+    const recents = rassemblements.slice(0, 3).map((c) => c.id);
+    const anciens = rassemblements.slice(3).map((c) => c.id);
     const rows = await prisma.member.findMany({
       where: {
         membershipStatus: "ACTIVE",
@@ -191,8 +191,8 @@ export default async function TableauDeBordPage({
       .sort((a, b) => +b.vu - +a.vu);
   }
 
-  const culte = nextCulte();
-  const semaine = upcoming(5).filter((o) => +o.date !== +culte.date).slice(0, 4);
+  const rassemblement = nextCulte();
+  const semaine = upcoming(5).filter((o) => +o.date !== +rassemblement.date).slice(0, 4);
   // Responsables de département : seulement leur(s) département(s).
   const visibles = await visibleDepartmentIds(user);
   const equipes = [...departements]
@@ -215,7 +215,7 @@ export default async function TableauDeBordPage({
           <p className="text-sm capitalize text-ccr-ink/50">{today}</p>
           <h1 className="mt-1 font-display text-2xl font-black md:text-4xl">Bonjour {(await getDisplayName(user)).first} !</h1>
           <span aria-hidden="true" className="mt-2 block h-1 w-14 rounded-full bg-ccr-spectrum" />
-          <p className="mt-1 text-sm text-ccr-ink/60">Votre tableau de bord : la vie de l&rsquo;église en un coup d&rsquo;œil, calculée en direct.</p>
+          <p className="mt-1 text-sm text-ccr-ink/60">Votre tableau de bord : la vie de la communauté en un coup d&rsquo;œil, calculée en direct.</p>
         </div>
         {canEdit(user.role, "actualites") ? (
           <Link
@@ -264,7 +264,7 @@ export default async function TableauDeBordPage({
       {rapportPasteur ? (
         <section className="mb-6 grid gap-5 rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 md:grid-cols-[1fr_1.2fr] md:p-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold">Rapport du dernier culte</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold">Rapport du dernier rassemblement</p>
             <p className="mt-1 font-display text-2xl font-bold">{formatDate(rapportPasteur.event.startAt)}</p>
             <div className="mt-4 grid grid-cols-5 gap-2 text-center">
               {[
@@ -304,7 +304,7 @@ export default async function TableauDeBordPage({
               <span className="block font-semibold">
                 {demandesSoutien} demande{demandesSoutien > 1 ? "s" : ""} de soutien à traiter
               </span>
-              <span className="block text-xs text-ccr-ink/60">Envoyée(s) depuis le site de l&rsquo;église</span>
+              <span className="block text-xs text-ccr-ink/60">Envoyée(s) depuis le site de la communauté</span>
             </span>
           </span>
           <Icon name="arrow" className="h-5 w-5 text-ccr-magenta" />
@@ -450,7 +450,7 @@ export default async function TableauDeBordPage({
         <StatCard
           icon="check"
           tone="blue"
-          label="Présents au dernier culte"
+          label="Présents au dernier rassemblement"
           value={dernier?.summary.total ?? 0}
           hint={
             dernier ? (
@@ -465,7 +465,7 @@ export default async function TableauDeBordPage({
                 ) : null}
               </>
             ) : (
-              "aucun culte enregistré"
+              "aucun rassemblement enregistré"
             )
           }
           href={see.presences ? "/presences/statistiques" : undefined}
@@ -492,16 +492,16 @@ export default async function TableauDeBordPage({
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Panel
-          title="Prochain culte"
+          title="Prochain rassemblement"
           className="xl:col-span-2"
           action={see.presences ? <MoreLink href="/presences">Présences &rarr;</MoreLink> : null}
         >
           <div className="grid gap-6 md:grid-cols-[1.1fr_1fr]">
             <div className="rounded-2xl bg-ccr-ink p-5 text-ccr-cream">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold-light">{formatOccurrence(culte.date)}</p>
-              <p className="mt-2 font-display text-2xl font-bold">{culte.titre}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold-light">{formatOccurrence(rassemblement.date)}</p>
+              <p className="mt-2 font-display text-2xl font-bold">{rassemblement.titre}</p>
               <p className="mt-1 flex items-center gap-2 text-sm text-ccr-cream/70">
-                <Icon name="clock" className="h-4 w-4" /> {culte.horaire}
+                <Icon name="clock" className="h-4 w-4" /> {rassemblement.horaire}
               </p>
               <div className="mt-5 border-t border-ccr-cream/10 pt-4">
                 <p className="text-xs font-semibold uppercase tracking-wide text-ccr-cream/50">Cette semaine aussi</p>
@@ -547,7 +547,7 @@ export default async function TableauDeBordPage({
 
         {see.membres ? (
           <Panel title="Suivi pastoral" action={<span className="text-xs text-ccr-ink/50">{aSuivre.length} à appeler</span>}>
-            <p className="-mt-2 mb-3 text-xs text-ccr-ink/50">Absents des trois derniers cultes, présents avant.</p>
+            <p className="-mt-2 mb-3 text-xs text-ccr-ink/50">Absents des trois derniers rassemblements, présents avant.</p>
             {aSuivre.length === 0 ? (
               <p className="text-sm text-ccr-ink/60">Personne à relancer pour l&rsquo;instant.</p>
             ) : (
@@ -574,7 +574,7 @@ export default async function TableauDeBordPage({
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         {see.presences ? (
-          <Panel title="Présences des derniers cultes" className="xl:col-span-2" action={<MoreLink href="/presences">Tout voir &rarr;</MoreLink>}>
+          <Panel title="Présences des derniers rassemblements" className="xl:col-span-2" action={<MoreLink href="/presences">Tout voir &rarr;</MoreLink>}>
             <div className="space-y-3">
               {resumes.slice(0, 6).map(({ event, summary }) => (
                 <Link key={event.id} href={`/presences/${event.id}`} className="block">
@@ -592,7 +592,7 @@ export default async function TableauDeBordPage({
                   </div>
                 </Link>
               ))}
-              {resumes.length === 0 ? <p className="text-sm text-ccr-ink/60">Aucun culte enregistré.</p> : null}
+              {resumes.length === 0 ? <p className="text-sm text-ccr-ink/60">Aucun rassemblement enregistré.</p> : null}
             </div>
           </Panel>
         ) : null}

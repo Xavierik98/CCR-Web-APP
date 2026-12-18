@@ -75,7 +75,7 @@ export default async function PointagePage({
       />
       {kids ? <Notice>Vous pointez les enfants de l&rsquo;Écodim. Un nouvel enfant ? Ajoutez-le ci-dessous, il rejoint l&rsquo;Écodim automatiquement.</Notice> : null}
       {locked && scope.edit ? (
-        <Notice tone="magenta">Pointage clôturé : la date du culte est passée, il ne peut plus être modifié. Seul le super administrateur peut le corriger.</Notice>
+        <Notice tone="magenta">Pointage clôturé : la date du rassemblement est passée, il ne peut plus être modifié. Seul le super administrateur peut le corriger.</Notice>
       ) : null}
 
       {editable || nouveau ? <NewcomerCard eventId={event.id} editable={editable} added={nouveau} known={!!connu} error={nouveau_erreur} childrenOnly={kids} /> : null}
@@ -142,9 +142,9 @@ export default async function PointagePage({
           <input type="hidden" name="id" value={event.id} />
           <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
             <input type="checkbox" name="confirm" required />
-            Je confirme la suppression de ce culte et de son pointage
+            Je confirme la suppression de ce rassemblement et de son pointage
           </label>
-          <Button type="submit" variant="danger">Supprimer ce culte</Button>
+          <Button type="submit" variant="danger">Supprimer ce rassemblement</Button>
         </form>
       ) : null}
     </>
@@ -157,7 +157,7 @@ const NEWCOMER_ERRORS: Record<string, string> = {
   categorie: "Choisissez homme, femme ou enfant.",
 };
 
-// Nouveau venu : ajout express pendant le culte, suivi attribué
+// Nouveau venu : ajout express pendant le rassemblement, suivi attribué
 // automatiquement, puis lien « Ma fiche » à lui envoyer.
 async function NewcomerCard({ eventId, editable, added, known, error, childrenOnly = false }: { eventId: string; editable: boolean; added?: string; known: boolean; error?: string; childrenOnly?: boolean }) {
   const m = added

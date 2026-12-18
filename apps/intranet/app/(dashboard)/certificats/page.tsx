@@ -47,7 +47,7 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-orange">Gospel Culture Day 2026</p>
             <h2 className="mt-1 font-display text-xl font-bold">Montrer aux certifiés qu&rsquo;ils peuvent vérifier</h2>
             <p className="mt-1 text-sm text-ccr-ink/60">
-              Les certificats du Gospel Culture Day (numéros GCD26-XXXX-XXXX) se vérifient sur l&rsquo;interface officielle de certification. Le site de l&rsquo;église y renvoie par un bouton « Vérifier mon certificat ». Envoyez ce message dans le groupe des participants, ou affichez ce QR code.
+              Les certificats du Gospel Culture Day (numéros GCD26-XXXX-XXXX) se vérifient sur l&rsquo;interface officielle de certification. Le site de la communauté y renvoie par un bouton « Vérifier mon certificat ». Envoyez ce message dans le groupe des participants, ou affichez ce QR code.
             </p>
             <div className="mt-3 max-w-xl"><ShareLink url={verifyPage} message={gcdMessage} /></div>
           </div>

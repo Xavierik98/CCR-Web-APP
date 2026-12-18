@@ -7,7 +7,7 @@ import { autoSendAvailable, sendWhatsApp } from "@/lib/whatsapp";
 export const dynamic = "force-dynamic";
 
 // Appelé par la tâche planifiée de Vercel le dimanche (voir vercel.json) :
-// envoie au pasteur le rapport de présence du culte du jour, une seule fois.
+// envoie au pasteur le rapport de présence du rassemblement du jour, une seule fois.
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response("Accès refusé", { status: 401 });
 
@@ -21,11 +21,11 @@ export async function GET(request: Request) {
     where: { type: "SERVICE", startAt: { gte: new Date(`${day}T00:00:00Z`), lt: new Date(new Date(`${day}T00:00:00Z`).getTime() + 2 * 86400000) } },
   });
   const event = events.find((e) => e.startAt.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" }) === day);
-  if (!event) return Response.json({ envoye: false, raison: "aucun culte pointé aujourd'hui" });
+  if (!event) return Response.json({ envoye: false, raison: "aucun rassemblement pointé aujourd'hui" });
   if (event.attendanceReportSentAt) return Response.json({ envoye: false, raison: "déjà envoyé" });
 
   const report = await eventReport(event.id);
-  if (!report) return Response.json({ envoye: false, raison: "culte introuvable" });
+  if (!report) return Response.json({ envoye: false, raison: "rassemblement introuvable" });
   const result = await sendWhatsApp("pasteur", report.text);
   if (result.ok) await prisma.serviceEvent.update({ where: { id: event.id }, data: { attendanceReportSentAt: new Date() } });
   return Response.json({ envoye: result.ok, erreur: result.error });

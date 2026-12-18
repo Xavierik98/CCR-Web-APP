@@ -22,7 +22,7 @@ export async function appealDraft() {
     low,
     title: `Appel aux dons en nature : ${monthLabel(now)}`,
     body: [
-      `L'accompagnement social de l'église soutient chaque mois des familles dans le besoin. Pour ${monthLabel(now)}, nous faisons appel à votre générosité.`,
+      `L'accompagnement social de la communauté soutient chaque mois des familles dans le besoin. Pour ${monthLabel(now)}, nous faisons appel à votre générosité.`,
       low.length ? `Nous avons particulièrement besoin de : ${list}.` : `Les dons les plus utiles : ${list}.`,
       "Vos dons en nature peuvent être remis à l'équipe de l'accompagnement social. Merci pour votre soutien !",
     ].join("\n\n"),

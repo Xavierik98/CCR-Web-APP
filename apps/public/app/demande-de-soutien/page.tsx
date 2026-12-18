@@ -42,7 +42,7 @@ export default function DemandeDeSoutienPage() {
           </Reveal>
           <Reveal delay={250}>
             <p className="mt-4 max-w-xl text-ccr-cream/80">
-              Vous traversez une période difficile ? L&rsquo;accompagnement social de l&rsquo;église peut vous aider avec
+              Vous traversez une période difficile ? L&rsquo;accompagnement social de la communauté peut vous aider avec
               des denrées alimentaires et des produits de première nécessité. Remplissez ce formulaire, nous vous recontactons.
             </p>
           </Reveal>

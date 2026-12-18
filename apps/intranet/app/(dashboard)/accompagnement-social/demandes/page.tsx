@@ -53,7 +53,7 @@ export default async function DemandesPage({
 
   return (
     <>
-      <PageHeader title="Accompagnement social" subtitle="Demandes de soutien envoyées depuis le site de l'église." />
+      <PageHeader title="Accompagnement social" subtitle="Demandes de soutien envoyées depuis le site de la communauté." />
       <SocialTabs current="demandes" demandes={count("NEW")} />
       {sp.effectue ? <Notice>Soutien enregistré : le stock a été mis à jour et la demande est close.</Notice> : null}
       {sp.decision && DECISIONS[sp.decision] ? <Notice>{DECISIONS[sp.decision]}</Notice> : null}

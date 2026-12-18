@@ -56,7 +56,7 @@ export default async function MembrePage({
         }),
     prisma.group.findMany({ orderBy: { name: "asc" } }),
     prisma.department.findMany({ orderBy: { name: "asc" } }),
-    // Parents possibles d'un enfant : les adultes de l'église.
+    // Parents possibles d'un enfant : les adultes de la communauté.
     prisma.member.findMany({ where: { OR: [{ category: null }, { category: { not: "CHILD" } }], membershipStatus: "ACTIVE" }, orderBy: [{ lastName: "asc" }, { firstName: "asc" }], select: { id: true, firstName: true, lastName: true } }),
   ]);
   if (!isNew && !member) notFound();
@@ -107,7 +107,7 @@ export default async function MembrePage({
                 <p className="text-sm font-semibold">Parent responsable</p>
                 <p className="text-xs text-ccr-ink/55">Un enfant n&rsquo;a ni téléphone ni e-mail : on joint son parent. Choisissez-le s&rsquo;il est membre, sinon indiquez son nom et son téléphone.</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label="Parent membre de l'église">
+                  <Field label="Parent membre de la communauté">
                     <Select name="guardianId" defaultValue={member?.guardianId ?? ""} empty="Aucun / pas membre" options={adults.filter((a) => a.id !== member?.id).map((a) => [a.id, fullName(a)])} />
                   </Field>
                   <div />

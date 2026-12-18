@@ -14,7 +14,7 @@ const str = (v: unknown, max = 200) => {
   return s === "" ? null : s;
 };
 
-// Formulaires « Contact » et « Mon église a un besoin » du site public :
+// Formulaires « Contact » et « Ma communauté a un besoin » du site public :
 // le message arrive dans la boîte de réception de l'intranet.
 export async function POST(request: Request) {
   const headers = cors(request);

@@ -123,7 +123,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
           ) : (
             <>
               <h2 className="font-display text-2xl font-bold">Lancer la campagne</h2>
-              <p className="mt-1 text-sm text-ccr-ink/60">{target.length} adulte(s) ont une fiche incomplète. Choisissez la date limite (une à deux semaines) : un dimanche permet de le rappeler au culte.</p>
+              <p className="mt-1 text-sm text-ccr-ink/60">{target.length} adulte(s) ont une fiche incomplète. Choisissez la date limite (une à deux semaines) : un dimanche permet de le rappeler au rassemblement.</p>
               <form action={saveCampaign} className="mt-4 flex flex-wrap items-end gap-2">
                 <label className="block text-sm font-semibold">Date limite<Input name="fin" type="date" required defaultValue={suggestedEnd()} className="mt-1" /></label>
                 <Button type="submit">Lancer la campagne</Button>
@@ -183,7 +183,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
       ) : (
         <Card className="mt-4">
           {vue === "sans-reponse" && end ? <p className="mb-3 text-sm text-ccr-ink/60">Touchez « Relancer » : WhatsApp s&rsquo;ouvre avec un message personnel, le lien et la date limite.</p> : null}
-          {vue === "sans-telephone" ? <p className="mb-3 text-sm text-ccr-ink/60">Pas de numéro : à prévenir de vive voix au culte, ou par une personne qui les connaît.</p> : null}
+          {vue === "sans-telephone" ? <p className="mb-3 text-sm text-ccr-ink/60">Pas de numéro : à prévenir de vive voix au rassemblement, ou par une personne qui les connaît.</p> : null}
           {list.length ? (
             <ul className="divide-y divide-ccr-ink/5">
               {list.map((r) => (

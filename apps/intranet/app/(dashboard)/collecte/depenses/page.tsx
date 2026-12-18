@@ -11,7 +11,7 @@ import { peopleNames } from "@/lib/people";
 import { supabaseEnv } from "@/lib/supabase";
 import { deleteExpense, saveExpense } from "../finance-actions";
 
-// Dépenses de l'église : achats et paiements, avec justificatif, rattachés
+// Dépenses de la communauté : achats et paiements, avec justificatif, rattachés
 // le cas échéant à un état de besoin validé (en tout ou en partie).
 export default async function DepensesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireAccess("collecte");

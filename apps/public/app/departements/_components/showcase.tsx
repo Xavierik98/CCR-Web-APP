@@ -16,7 +16,7 @@ const EXEMPLES = [
   "Je sais filmer, monter et faire des photos",
   "J'ai à cœur de prier pour les autres",
   "J'aime m'occuper des enfants",
-  "Je veux accueillir les gens au culte",
+  "Je veux accueillir les gens au rassemblement",
   "J'aimerais aider les familles dans le besoin",
 ];
 
@@ -24,7 +24,7 @@ const SUGGESTIONS = [
   { label: "Je chante ou je joue d'un instrument", texte: "Je chante et je joue d'un instrument" },
   { label: "J'aime les enfants", texte: "J'aime enseigner la Bible aux enfants" },
   { label: "L'image et le son, c'est mon truc", texte: "Je sais faire de la vidéo et gérer le son" },
-  { label: "Je veux accueillir", texte: "Je veux accueillir les gens et organiser le culte" },
+  { label: "Je veux accueillir", texte: "Je veux accueillir les gens et organiser le rassemblement" },
 ];
 
 const sansAccents = (s: string) =>
@@ -293,7 +293,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
           }
         }}
         aria-roledescription="carrousel"
-        aria-label="Départements de l'église"
+        aria-label="Départements de la communauté"
       >
         {departements.map((d, i) => {
           let o = i - active;

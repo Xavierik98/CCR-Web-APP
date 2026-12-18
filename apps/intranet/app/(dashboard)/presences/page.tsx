@@ -14,7 +14,7 @@ import { siteOrigin } from "@/lib/tasks";
 
 const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
 
-// Module Présences. Les cultes ont lieu le dimanche : les dates sont proposées
+// Module Présences. Les rassemblements ont lieu le dimanche : les dates sont proposées
 // automatiquement. Le nombre de présents n'est jamais stocké, il est recompté
 // à chaque affichage depuis les pointages réels.
 export default async function PresencesPage({
@@ -49,7 +49,7 @@ export default async function PresencesPage({
     counts.set(r.eventId, c);
   }
 
-  // Dimanche du jour (ou prochain) et les quatre précédents, avec leur culte
+  // Dimanche du jour (ou prochain) et les quatre précédents, avec leur rassemblement
   // s'il a déjà été ouvert.
   const today = casablancaToday();
   const byDay = new Map(events.filter((e) => e.type === "SERVICE").map((e) => [dayOf(e.startAt), e]));
@@ -60,7 +60,7 @@ export default async function PresencesPage({
 
       <PageHeader
         title="Présences"
-        subtitle={scope.childrenOnly ? "Présences des enfants de l'Écodim : ouvrez le dimanche, puis cochez les enfants présents." : "Les cultes ont lieu le dimanche : les dates sont proposées automatiquement."}
+        subtitle={scope.childrenOnly ? "Présences des enfants de l'Écodim : ouvrez le dimanche, puis cochez les enfants présents." : "Les rassemblements ont lieu le dimanche : les dates sont proposées automatiquement."}
         action={scope.childrenOnly ? undefined : <ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
       />
 
@@ -74,7 +74,7 @@ export default async function PresencesPage({
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-lg font-bold">QR code de présence (accueil, protocole)</h2>
             <p className="mt-1 text-sm text-ccr-ink/70">
-              Le protocole le présente à l&rsquo;entrée : chaque membre le scanne, retrouve son nom et valide sa présence, sans compte ni mot de passe. Ouvert le dimanche de 8h30 à 14h30 (et pendant les cultes enregistrés ici). Les présences s&rsquo;ajoutent au pointage du jour.
+              Le protocole le présente à l&rsquo;entrée : chaque membre le scanne, retrouve son nom et valide sa présence, sans compte ni mot de passe. Ouvert le dimanche de 8h30 à 14h30 (et pendant les rassemblements enregistrés ici). Les présences s&rsquo;ajoutent au pointage du jour.
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
               <a href="/ecran-presence" className="rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange px-4 py-2 text-ccr-ink shadow">Afficher en grand (tablette)</a>
@@ -138,7 +138,7 @@ export default async function PresencesPage({
       </div>
 
       <div className={`grid gap-6 ${editable ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
-        <Table head={["Culte", "Date", "Présents", "Hommes", "Femmes", "Enfants"]}>
+        <Table head={["Rassemblement", "Date", "Présents", "Hommes", "Femmes", "Enfants"]}>
           {events.map((e) => {
             const c = counts.get(e.id) ?? { total: 0, MAN: 0, WOMAN: 0, CHILD: 0 };
             return (
@@ -161,7 +161,7 @@ export default async function PresencesPage({
         {editable ? (
           <Card className="self-start">
             <details>
-              <summary className="cursor-pointer font-display text-lg font-bold">Culte exceptionnel</summary>
+              <summary className="cursor-pointer font-display text-lg font-bold">Rassemblement exceptionnel</summary>
               <p className="mt-2 text-sm text-ccr-ink/60">Seulement pour un événement en dehors du dimanche.</p>
               <form action={createEvent} className="mt-4 space-y-4">
                 <Field label="Intitulé">
@@ -177,7 +177,7 @@ export default async function PresencesPage({
                   <Select
                     name="type"
                     defaultValue="OTHER"
-                    options={{ SERVICE: "Culte", MEETING: "Réunion", CONFERENCE: "Conférence", OTHER: "Autre" }}
+                    options={{ SERVICE: "Rassemblement", MEETING: "Réunion", CONFERENCE: "Conférence", OTHER: "Autre" }}
                   />
                 </Field>
                 <Button type="submit">Créer et pointer</Button>

@@ -38,7 +38,7 @@ const WHATSAPP_URL = buildWhatsAppLink(
 );
 
 const RIB_WHATSAPP_URL = buildWhatsAppLink(
-  "Bonjour, je souhaite participer à la collecte par virement. Pouvez-vous m'envoyer le RIB de l'église ?",
+  "Bonjour, je souhaite participer à la collecte par virement. Pouvez-vous m'envoyer le RIB de la communauté ?",
 );
 
 export default async function HomePage() {
@@ -72,7 +72,7 @@ export default async function HomePage() {
             className="animate-fade-in-up mt-6 max-w-md text-lg text-ccr-cream/80"
             style={{ animationDelay: "150ms" }}
           >
-            Une église qui accueille, qui forme et qui envoie, en plein cœur
+            Une communauté qui accueille, qui forme et qui envoie, en plein cœur
             de Casablanca.
           </p>
           <div
@@ -83,13 +83,13 @@ export default async function HomePage() {
               href="/a-propos"
               className="order-2 rounded-2xl border border-ccr-cream/40 bg-ccr-cream/10 px-6 py-3.5 text-center text-[15px] font-semibold text-ccr-cream backdrop-blur-md transition-colors hover:bg-ccr-cream/15 active:scale-[0.98] sm:order-none sm:rounded-full sm:py-3 sm:text-sm"
             >
-              Découvrir l&rsquo;église
+              Découvrir la communauté
             </Link>
             <Link
               href="/cultes-et-programmes"
               className="order-1 rounded-2xl bg-ccr-gold px-6 py-3.5 text-center text-[15px] font-semibold text-ccr-ink shadow-[0_10px_24px_-12px_rgba(227,166,56,0.9)] transition-transform hover:scale-105 hover:bg-ccr-gold-light active:scale-[0.98] sm:order-none sm:rounded-full sm:py-3 sm:text-sm"
             >
-              Participer à un culte
+              Participer à un rassemblement
             </Link>
             <a
               href={WHATSAPP_URL ?? "/contact"}
@@ -189,7 +189,7 @@ export default async function HomePage() {
               <TypewriterWords words={["Intercession", "Prière", "Adoration", "Louange"]} />
             </h2>
             <p className="mx-auto mt-4 max-w-md text-ccr-cream/70">
-              Ce que nous vivons dans nos cultes et nos réunions, porté par
+              Ce que nous vivons dans nos rassemblements et nos réunions, porté par
               nos départements.
             </p>
             <Link
@@ -215,7 +215,7 @@ export default async function HomePage() {
               <p className="mt-3 max-w-2xl text-ccr-ink/70">
                 Avec la JCCR, nos jeunes louent, servent, se forment et
                 partagent de vrais moments de famille. Ils portent
-                l&rsquo;église d&rsquo;aujourd&rsquo;hui et celle de demain.
+                la communauté d&rsquo;aujourd&rsquo;hui et celle de demain.
               </p>
             </Reveal>
           </div>
@@ -323,7 +323,7 @@ export default async function HomePage() {
             <span className="relative min-w-0 flex-1">
               <span className="block font-display text-lg font-bold leading-tight sm:text-2xl">Vous traversez une période difficile ?</span>
               <span className="mt-1 block text-xs text-ccr-ink/70 sm:text-sm">
-                L&rsquo;accompagnement social de l&rsquo;église peut vous aider (denrées alimentaires, produits de première nécessité). Faites une demande en toute discrétion.
+                L&rsquo;accompagnement social de la communauté peut vous aider (denrées alimentaires, produits de première nécessité). Faites une demande en toute discrétion.
               </span>
             </span>
             <span className="btn-aide relative hidden shrink-0 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream transition-colors group-hover:bg-ccr-magenta sm:inline-block">
@@ -376,7 +376,7 @@ export default async function HomePage() {
                       <Icon name="home" className="h-5 w-5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">Pendant le culte</span>
+                      <span className="block font-semibold">Pendant le rassemblement</span>
                       <span className="block text-xs text-ccr-cream/60">Dîmes et offrandes, chaque dimanche</span>
                     </span>
                   </li>
@@ -455,7 +455,7 @@ export default async function HomePage() {
                 href="/departements"
                 className="rounded-2xl border border-ccr-cream/40 px-4 py-3 text-center text-sm font-semibold transition-colors hover:border-ccr-cream sm:rounded-full sm:px-6"
               >
-                Servir à l&rsquo;église
+                Servir dans la communauté
               </Link>
             </div>
           </div>

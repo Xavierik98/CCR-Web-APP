@@ -5,7 +5,7 @@ import { BesoinForm } from "./_components/besoin-form";
 import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
-  title: "L'église a un besoin",
+  title: "La communauté a un besoin",
   description:
     "Proposez votre savoir-faire, votre disponibilité ou une solution à CCR Famille Casablanca.",
 };
@@ -22,7 +22,7 @@ export default function MonEgliseAUnBesoinPage() {
         image="/images/fonds/besoin.jpg"
         tint="sky"
         eyebrow="Servir ensemble"
-        title="L’église a un besoin"
+        title="La communauté a un besoin"
         subtitle="Vous avez un savoir-faire, une ressource ou une solution à proposer ? Pour rejoindre un département ou répondre à un besoin identifié, dites-le-nous : un responsable vous recontactera."
       />
       <div className="relative mx-auto -mt-16 max-w-2xl px-4 pb-16 sm:px-6">

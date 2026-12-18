@@ -28,7 +28,7 @@ export const PROGRAMME = [
   },
   {
     jour: "Mercredi",
-    titre: "Église de maison",
+    titre: "Rassemblement de maison",
     image: "/images/galerie/photo-1.jpg",
     horaire: "19h30 - 21h00",
     description:
@@ -39,7 +39,7 @@ export const PROGRAMME = [
   },
   {
     jour: "Vendredi",
-    titre: "Culte de délivrance",
+    titre: "Rassemblement de délivrance",
     image: "/images/hero-1.jpg",
     horaire: "19h30 - 21h30",
     icon: "bolt",

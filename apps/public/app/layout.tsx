@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     default: "CCR Famille Casablanca",
     template: "%s | CCR Famille Casablanca",
   },
-  description: "Site officiel de l'église CCR Famille à Casablanca.",
+  description: "Site officiel de la communauté CCR Famille à Casablanca.",
 };
 
 export default function RootLayout({

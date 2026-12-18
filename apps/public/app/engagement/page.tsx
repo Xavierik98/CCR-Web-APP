@@ -5,7 +5,7 @@ import { PageHero } from "../_components/page-hero";
 
 export const metadata: Metadata = {
   title: "Prendre un engagement",
-  description: "Campagnes de l'église CCR Famille Casablanca auxquelles vous pouvez vous engager.",
+  description: "Campagnes de la communauté CCR Famille Casablanca auxquelles vous pouvez vous engager.",
 };
 
 export default async function EngagementsPage() {

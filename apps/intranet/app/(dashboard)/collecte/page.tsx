@@ -44,7 +44,7 @@ export default async function CollectePage({
 
   return (
     <>
-      <PageHeader title="Trésorerie" subtitle="Campagnes, engagements, relances, offrandes des cultes, dépenses et bilan." />
+      <PageHeader title="Trésorerie" subtitle="Campagnes, engagements, relances, offrandes des rassemblements, dépenses et bilan." />
       <CollecteTabs current="engagements" />
       {erreur === "dates" ? (
         <Notice tone="magenta">La date de fin doit être après la date de début.</Notice>

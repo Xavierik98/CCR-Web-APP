@@ -175,7 +175,7 @@ export function Checklist({
 
       {editable ? (
         <p className="mb-4 text-xs text-ccr-ink/55">
-          Cochez les présents. Pour une personne qui a suivi le culte à distance, touchez ensuite <span className="font-semibold text-ccr-blue">En ligne</span> à côté de son nom.
+          Cochez les présents. Pour une personne qui a suivi le rassemblement à distance, touchez ensuite <span className="font-semibold text-ccr-blue">En ligne</span> à côté de son nom.
         </p>
       ) : null}
 
@@ -288,7 +288,7 @@ export function Checklist({
       </div>
 
       <section className="mt-8 rounded-2xl border border-ccr-ink/10 bg-white p-6">
-        <h2 className="font-display text-xl font-bold">Rapport du culte</h2>
+        <h2 className="font-display text-xl font-bold">Rapport du rassemblement</h2>
         <div className="mt-4 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
           <table className="w-full max-w-md text-sm">
             <tbody className="divide-y divide-ccr-ink/5">

@@ -26,7 +26,7 @@ export function CertificateSheet({ c }: { c: CertificateData }) {
         <p className="mt-1 font-display text-[48px] font-black leading-tight text-ccr-ink">{c.recipientName}</p>
         <span className="mt-2 block h-[3px] w-40 rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange" />
         <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ccr-ink/75">
-          pour sa participation à <strong className="text-ccr-ink">{c.eventName}</strong>, le {date}, organisé par l&rsquo;église CCR Casablanca.
+          pour sa participation à <strong className="text-ccr-ink">{c.eventName}</strong>, le {date}, organisé par la communauté CCR Casablanca.
         </p>
         <div className="mt-auto flex w-full items-end justify-between">
           <div className="w-56 text-left">

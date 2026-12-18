@@ -148,7 +148,7 @@ export async function deleteDepartmentEvent(formData: FormData) {
   redirect(`/departements/${event.departmentId}?enregistre=1`);
 }
 
-// Lead d'un culte : choisi par le responsable parmi l'équipe du département.
+// Lead d'un rassemblement : choisi par le responsable parmi l'équipe du département.
 export async function setServiceLead(formData: FormData) {
   const departmentId = String(formData.get("departmentId"));
   await requireManager(departmentId);
@@ -196,7 +196,7 @@ export async function setMemberSubgroup(formData: FormData) {
   redirect(`/departements/${ms.departmentId}?enregistre=1#groupes`);
 }
 
-// Lien de réunion du culte en ligne (Zoom), gardé pour les annonces.
+// Lien de réunion du rassemblement en ligne (Zoom), gardé pour les annonces.
 export async function saveMeetingUrl(formData: FormData) {
   const departmentId = String(formData.get("departmentId"));
   await requireManager(departmentId);
@@ -211,7 +211,7 @@ export async function saveMeetingUrl(formData: FormData) {
   redirect(`/departements/${departmentId}?enregistre=1`);
 }
 
-// Envoi immédiat du lien du culte dans le canal d'annonces WhatsApp.
+// Envoi immédiat du lien du rassemblement dans le canal d'annonces WhatsApp.
 export async function sendMeetingNow(formData: FormData) {
   const departmentId = String(formData.get("departmentId"));
   const user = await requireAccess("departements");
@@ -222,8 +222,8 @@ export async function sendMeetingNow(formData: FormData) {
   const a = await prisma.announcement.create({
     data: {
       images: /^https:\/\//.test(img) ? [img.slice(0, 600)] : [],
-      title: "Culte dominical en ligne",
-      body: `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : ${setting!.meetingUrl}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
+      title: "Rassemblement dominical en ligne",
+      body: `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre rassemblement : ${setting!.meetingUrl}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
       scheduledAt: new Date(),
       status: "REMINDED",
       remindedAt: new Date(),

@@ -16,7 +16,7 @@ export default async function ActualitesPage() {
   const ACTUALITES = await getActualites();
   return (
     <main className="bg-ccr-cream">
-      <PageHero image="/images/galerie/photo-18.jpg" tint="orange" eyebrow="La vie de l’église" title="Actualités" subtitle="Événements, annonces et temps forts de la famille CCR." position="object-[50%_30%]" />
+      <PageHero image="/images/galerie/photo-18.jpg" tint="orange" eyebrow="La vie de la communauté" title="Actualités" subtitle="Événements, annonces et temps forts de la famille CCR." position="object-[50%_30%]" />
       <div className="relative mx-auto -mt-16 max-w-3xl px-6 pb-16">
 
       {ACTUALITES.length === 0 ? (

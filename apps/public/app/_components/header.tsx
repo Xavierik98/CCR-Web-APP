@@ -7,7 +7,7 @@ import { MobileNav } from "./mobile-nav";
 // l'accueil, les pages complètes restent accessibles via "en savoir plus".
 const NAV_LINKS = [
   { href: "/a-propos", label: "À propos" },
-  { href: "/cultes-et-programmes", label: "Cultes et programmes" },
+  { href: "/cultes-et-programmes", label: "Rassemblements et programmes" },
   { href: "/departements", label: "Départements" },
   { href: "/contact", label: "Contact" },
 ];
@@ -55,7 +55,7 @@ export function Header() {
           >
             Espace membres
           </a>
-          {/* « Cultes et programmes » est déjà dans le menu : le bouton mène à l'aide. */}
+          {/* « Rassemblements et programmes » est déjà dans le menu : le bouton mène à l'aide. */}
           <Link
             href="/demande-de-soutien"
             className="btn-aide inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ccr-gold px-5 py-2 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light"

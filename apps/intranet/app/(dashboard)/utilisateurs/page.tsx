@@ -65,7 +65,7 @@ export default async function UtilisateursPage({
       orderBy: { firstName: "asc" },
       select: { id: true, firstName: true, lastName: true, email: true },
     }),
-    // Responsables : fonction d'église de responsabilité, titre de pasteur,
+    // Responsables : fonction de communauté de responsabilité, titre de pasteur,
     // ou responsable d'un département.
     prisma.member.findMany({
       where: {

@@ -1,19 +1,19 @@
 import { prisma } from "@ccr/database";
 import { casablancaToday } from "./programme";
 
-// Cultes où un lead dirige les chants : dimanche, mardi et vendredi.
+// Rassemblements où un lead dirige les chants : dimanche, mardi et vendredi.
 export const LEAD_SLOTS = [
-  { dow: 0, label: "Dimanche", time: "10:30", culte: "Rassemblement dominical" },
-  { dow: 2, label: "Mardi", time: "19:30", culte: "Culte du mardi" },
-  { dow: 5, label: "Vendredi", time: "19:30", culte: "Culte de délivrance" },
+  { dow: 0, label: "Dimanche", time: "10:30", rassemblement: "Rassemblement dominical" },
+  { dow: 2, label: "Mardi", time: "19:30", rassemblement: "Rassemblement du mardi" },
+  { dow: 5, label: "Vendredi", time: "19:30", rassemblement: "Rassemblement de délivrance" },
 ] as const;
 
-export type ServiceDay = { day: string; label: string; time: string; culte: string; date: string };
+export type ServiceDay = { day: string; label: string; time: string; rassemblement: string; date: string };
 
 const fmt = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
-// Prochains cultes à pourvoir, à partir d'aujourd'hui (heure de Casablanca).
+// Prochains rassemblements à pourvoir, à partir d'aujourd'hui (heure de Casablanca).
 export function upcomingServiceDays(count = 6): ServiceDay[] {
   const out: ServiceDay[] = [];
   const d = new Date(`${casablancaToday()}T12:00:00Z`);
@@ -21,7 +21,7 @@ export function upcomingServiceDays(count = 6): ServiceDay[] {
     const slot = LEAD_SLOTS.find((s) => s.dow === d.getUTCDay());
     if (slot) {
       const day = d.toISOString().slice(0, 10);
-      out.push({ day, label: slot.label, time: slot.time, culte: slot.culte, date: fmt(day) });
+      out.push({ day, label: slot.label, time: slot.time, rassemblement: slot.rassemblement, date: fmt(day) });
     }
     d.setUTCDate(d.getUTCDate() + 1);
   }
@@ -56,7 +56,7 @@ export function leadMessage(firstName: string, s: ServiceDay) {
   return [
     `Bonjour ${firstName} !`,
     "",
-    `Vous êtes lead pour le *${s.culte}* du *${s.date}* à ${heure(s.time)}.`,
+    `Vous êtes lead pour le *${s.rassemblement}* du *${s.date}* à ${heure(s.time)}.`,
     "Merci de préparer les chants et de confirmer en répondant à ce message.",
     "",
     "Que Dieu vous bénisse !",

@@ -17,7 +17,7 @@ export default function DepartementsPage() {
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
         <div className="rounded-2xl bg-ccr-ink px-8 py-10 text-center text-ccr-cream">
           <h2 className="font-display text-2xl font-bold">
-            L&rsquo;église a un besoin
+            La communauté a un besoin
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-sm text-ccr-cream/70">
             Vous voyez un besoin et une solution à apporter, en dehors des

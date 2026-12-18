@@ -166,7 +166,7 @@ function TimelineRow({
               <div className={`absolute inset-0 bg-gradient-to-t ${theme.overlay}`} />
               {featured ? (
                 <span className="absolute right-2 top-2 rounded-full bg-ccr-gold px-2 py-0.5 text-[9px] font-semibold text-ccr-ink md:right-4 md:top-4 md:px-3 md:py-1 md:text-xs">
-                  Culte principal
+                  Rassemblement principal
                 </span>
               ) : null}
               <div className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg md:left-4 md:top-4 md:h-10 md:w-10 md:rounded-xl ${accent.bg} ${accent.text} backdrop-blur`}>

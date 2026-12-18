@@ -14,7 +14,7 @@ import { assignFollowUp } from "@/lib/follow-up";
 import { attachChildToEcodim, findDuplicates, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { checkField } from "@ccr/ui/src/validation";
 
-// Refuse toute modification d'un pointage clôturé (jour du culte passé).
+// Refuse toute modification d'un pointage clôturé (jour du rassemblement passé).
 async function requireOpenEvent(eventId: string, memberId?: string) {
   const user = await requireUser();
   const scope = await attendanceScope(user);
@@ -26,17 +26,17 @@ async function requireOpenEvent(eventId: string, memberId?: string) {
     if (m?.category !== "CHILD") throw new Error("Vous pointez uniquement les enfants.");
   }
   const event = await prisma.serviceEvent.findUnique({ where: { id: eventId }, select: { startAt: true } });
-  if (!event) throw new Error("Culte introuvable");
+  if (!event) throw new Error("Rassemblement introuvable");
   if (isAttendanceLocked(event.startAt, user.role)) throw new Error("Pointage clôturé : seul le super administrateur peut le modifier.");
   return user;
 }
 
-// Date (AAAA-MM-JJ) d'un culte à Casablanca.
+// Date (AAAA-MM-JJ) d'un rassemblement à Casablanca.
 function dayOf(d: Date) {
   return d.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
 }
 
-// Ouvre le pointage d'un dimanche : réutilise le culte de ce jour s'il existe,
+// Ouvre le pointage d'un dimanche : réutilise le rassemblement de ce jour s'il existe,
 // sinon le crée (Rassemblement dominical, 10h30). Les dates ne sont donc plus
 // saisies à la main.
 export async function openSunday(formData: FormData) {
@@ -62,10 +62,10 @@ export async function openSunday(formData: FormData) {
   redirect(`/presences/${event.id}`);
 }
 
-// Culte ou événement exceptionnel, en dehors du dimanche.
+// Rassemblement ou événement exceptionnel, en dehors du dimanche.
 export async function createEvent(formData: FormData) {
   const user = await requireAccess("presences", "edit");
-  const title = String(formData.get("title") ?? "").trim() || "Culte exceptionnel";
+  const title = String(formData.get("title") ?? "").trim() || "Rassemblement exceptionnel";
   const day = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "19:30");
   if (!day) redirect("/presences?erreur=date");
@@ -158,7 +158,7 @@ export async function markReportSent(eventId: string) {
   revalidatePath(`/presences/${eventId}`);
 }
 
-// Nouveau venu au culte : fiche membre créée en quelques secondes, marqué
+// Nouveau venu au rassemblement : fiche membre créée en quelques secondes, marqué
 // présent, et confié aussitôt à un groupe de suivi. Il complétera sa fiche
 // plus tard avec le lien « Ma fiche ».
 export async function addNewcomer(formData: FormData) {

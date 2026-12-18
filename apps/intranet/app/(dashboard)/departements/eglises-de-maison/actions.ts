@@ -10,7 +10,7 @@ const text = (formData: FormData, key: string, max = 200) => {
   return v === "" ? null : v;
 };
 
-// Église de maison : quartier, responsable, à vérifier, jour et lieu.
+// Rassemblement de maison : quartier, responsable, à vérifier, jour et lieu.
 export async function saveHouseChurch(formData: FormData) {
   await requireAccess("departements", "edit");
   const id = text(formData, "id");
@@ -26,11 +26,11 @@ export async function saveHouseChurch(formData: FormData) {
   };
   if (id) await prisma.houseChurch.update({ where: { id }, data });
   else await prisma.houseChurch.upsert({ where: { neighborhood: data.neighborhood }, create: data, update: data });
-  // Le responsable porte la fonction « Responsable d'église de maison ».
+  // Le responsable porte la fonction « Responsable de rassemblement de maison ».
   if (leaderId) {
     const m = await prisma.member.findUnique({ where: { id: leaderId }, select: { functions: true } });
-    if (m && !m.functions.includes("Responsable d'église de maison")) {
-      await prisma.member.update({ where: { id: leaderId }, data: { functions: [...m.functions, "Responsable d'église de maison"] } });
+    if (m && !m.functions.includes("Responsable de rassemblement de maison")) {
+      await prisma.member.update({ where: { id: leaderId }, data: { functions: [...m.functions, "Responsable de rassemblement de maison"] } });
     }
   }
   revalidatePath("/departements/eglises-de-maison");

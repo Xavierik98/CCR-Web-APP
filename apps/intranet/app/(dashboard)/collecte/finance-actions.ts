@@ -27,7 +27,7 @@ function refresh() {
   revalidatePath("/besoins");
 }
 
-// Offrandes, dîmes et autres dons recueillis à un culte.
+// Offrandes, dîmes et autres dons recueillis à un rassemblement.
 export async function saveCollection(formData: FormData) {
   const user = await requireAccess("collecte", "edit");
   const id = text(formData, "id");

@@ -4,7 +4,7 @@ import Link from "next/link";
 export function CollecteTabs({ current }: { current: "engagements" | "offrandes" | "depenses" | "bilan" }) {
   const tabs = [
     { key: "engagements", href: "/collecte", label: "Campagnes et engagements" },
-    { key: "offrandes", href: "/collecte/offrandes", label: "Offrandes des cultes" },
+    { key: "offrandes", href: "/collecte/offrandes", label: "Offrandes des rassemblements" },
     { key: "depenses", href: "/collecte/depenses", label: "Dépenses" },
     { key: "bilan", href: "/collecte/bilan", label: "Bilan mensuel" },
   ] as const;

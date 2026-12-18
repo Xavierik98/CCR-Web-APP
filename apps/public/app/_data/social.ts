@@ -1,5 +1,5 @@
 // Liens réseaux sociaux : aucune URL inventée. Chaque lien reste vide tant
-// que le vrai compte n'est pas fourni par l'église ; définissez la variable
+// que le vrai compte n'est pas fourni par la communauté ; définissez la variable
 // d'environnement correspondante une fois le compte créé (ex. sur Vercel) :
 // NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_INSTAGRAM_URL,
 // NEXT_PUBLIC_TIKTOK_URL, NEXT_PUBLIC_YOUTUBE_URL.

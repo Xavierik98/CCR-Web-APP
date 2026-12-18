@@ -5,7 +5,7 @@ import { PageHeader, Table } from "@/components/ui";
 import { requireAccess } from "@/lib/auth";
 import { lastMonths, mad, monthLabel, monthRange } from "@/lib/finance";
 
-// Bilan mensuel : ce qui est entré (offrandes des cultes, engagements
+// Bilan mensuel : ce qui est entré (offrandes des rassemblements, engagements
 // mensuels reçus) et ce qui est sorti (dépenses), sur les six derniers mois.
 export default async function BilanPage() {
   await requireAccess("collecte");

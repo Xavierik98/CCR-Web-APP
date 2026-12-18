@@ -20,7 +20,7 @@ export function SupportForm({ endpoint }: { endpoint: string }) {
       <div className="rounded-3xl bg-white p-8 text-center shadow-[0_20px_50px_-25px_rgba(32,28,22,0.35)]">
         <p className="font-display text-2xl font-bold">Demande bien reçue</p>
         <p className="mt-2 text-sm text-ccr-ink/70">
-          L&rsquo;équipe sociale de l&rsquo;église vous recontactera rapidement au numéro indiqué. Que Dieu vous bénisse.
+          L&rsquo;équipe sociale de la communauté vous recontactera rapidement au numéro indiqué. Que Dieu vous bénisse.
         </p>
       </div>
     );

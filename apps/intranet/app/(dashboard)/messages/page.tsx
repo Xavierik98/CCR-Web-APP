@@ -7,7 +7,7 @@ import { toggleMessage } from "./actions";
 
 const when = (d: Date) => d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" });
 
-// Boîte de réception des formulaires du site (Contact, Mon église a un besoin).
+// Boîte de réception des formulaires du site (Contact, Ma communauté a un besoin).
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
   const user = await requireAccess("messages");
   const editable = canEdit(user.role, "messages");
@@ -22,7 +22,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Messages du site" subtitle="Formulaires Contact et « Mon église a un besoin » envoyés depuis le site public." />
+      <PageHeader title="Messages du site" subtitle="Formulaires Contact et « Ma communauté a un besoin » envoyés depuis le site public." />
       <div className="mb-4 flex gap-2">
         <Link href="/messages" className={tab(!traites)}>À traiter ({pending})</Link>
         <Link href="/messages?vue=traites" className={tab(traites)}>Traités</Link>
@@ -42,7 +42,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   </p>
                   <p className="text-xs text-ccr-ink/50">Reçu le {when(m.createdAt)}</p>
                 </div>
-                <Badge tone={m.kind === "BESOIN" ? "magenta" : "blue"}>{m.kind === "BESOIN" ? "L'église a un besoin" : "Contact"}</Badge>
+                <Badge tone={m.kind === "BESOIN" ? "magenta" : "blue"}>{m.kind === "BESOIN" ? "La communauté a un besoin" : "Contact"}</Badge>
               </div>
               {m.subject || m.department ? (
                 <p className="mt-2 text-sm font-semibold">{[m.subject, m.department].filter(Boolean).join(", ")}</p>

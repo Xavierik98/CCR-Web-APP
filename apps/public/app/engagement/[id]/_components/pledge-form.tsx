@@ -26,7 +26,7 @@ export function PledgeForm({ id, mensuel, nom }: { id: string; mensuel: boolean;
       success={
         <FormSuccess
           title="Merci pour votre engagement !"
-          text={`Votre engagement pour « ${nom} » est bien enregistré. La trésorerie de l'église pourra vous contacter sur WhatsApp${mensuel ? " chaque mois" : ""}.`}
+          text={`Votre engagement pour « ${nom} » est bien enregistré. La trésorerie de la communauté pourra vous contacter sur WhatsApp${mensuel ? " chaque mois" : ""}.`}
         />
       }
     >

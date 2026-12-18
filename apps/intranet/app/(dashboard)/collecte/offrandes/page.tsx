@@ -9,7 +9,7 @@ import { SERVICE_LABELS, lastMonths, mad, monthLabel, monthRange, serviceForDate
 import { peopleNames } from "@/lib/people";
 import { deleteCollection, saveCollection } from "../finance-actions";
 
-// Offrandes des cultes : chaque mardi, vendredi et dimanche, la trésorerie
+// Offrandes des rassemblements : chaque mardi, vendredi et dimanche, la trésorerie
 // enregistre ce qui a été recueilli (offrandes, dîmes, autres dons).
 export default async function OffrandesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireAccess("collecte");
@@ -29,7 +29,7 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title="Trésorerie" subtitle="Offrandes, dîmes et dons recueillis aux cultes du mardi, du vendredi et du dimanche." />
+      <PageHeader title="Trésorerie" subtitle="Offrandes, dîmes et dons recueillis aux rassemblements du mardi, du vendredi et du dimanche." />
       <CollecteTabs current="offrandes" />
       {sp.enregistre ? <Notice>Collecte enregistrée.</Notice> : null}
       {sp.supprime ? <Notice>Collecte supprimée.</Notice> : null}
@@ -59,7 +59,7 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
       </section>
 
       <div className={`grid gap-6 ${editable ? "xl:grid-cols-[1.6fr_1fr]" : ""}`}>
-        <Table head={editable ? ["Date", "Culte", "Offrandes", "Dîmes", "Autres", "Total", "Compté par", ""] : ["Date", "Culte", "Offrandes", "Dîmes", "Autres", "Total", "Compté par"]}>
+        <Table head={editable ? ["Date", "Rassemblement", "Offrandes", "Dîmes", "Autres", "Total", "Compté par", ""] : ["Date", "Rassemblement", "Offrandes", "Dîmes", "Autres", "Total", "Compté par"]}>
           {rows.map((r) => (
             <tr key={r.id}>
               <td className="whitespace-nowrap px-4 py-3">{formatDate(r.date)}</td>
@@ -93,9 +93,9 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
             <form action={saveCollection} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Date"><Input name="date" type="date" defaultValue={today} required /></Field>
-                <Field label="Culte"><Select name="service" defaultValue={serviceForDate()} options={SERVICE_LABELS} /></Field>
+                <Field label="Rassemblement"><Select name="service" defaultValue={serviceForDate()} options={SERVICE_LABELS} /></Field>
               </div>
-              <Field label="Précision (si autre culte)"><Input name="label" placeholder="Ex. Nuit de prière Traversée" /></Field>
+              <Field label="Précision (si autre rassemblement)"><Input name="label" placeholder="Ex. Nuit de prière Traversée" /></Field>
               <div className="grid grid-cols-3 gap-3">
                 <Field label="Offrandes"><Input name="offering" inputMode="decimal" placeholder="0" /></Field>
                 <Field label="Dîmes"><Input name="tithe" inputMode="decimal" placeholder="0" /></Field>

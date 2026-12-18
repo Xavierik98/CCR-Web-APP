@@ -27,7 +27,7 @@ export const PHOTOS = [
   { src: "/images/galerie/photo-22.jpg", alt: "Gospel Culture Day : la salle réunie" },
   { src: "/images/galerie/photo-23.jpg", alt: "Gospel Culture Day : les médailles" },
   { src: "/images/galerie/photo-24.jpg", alt: "Gospel Culture Day : le public" },
-  { src: "/images/galerie/photo-25.jpg", alt: "Recueillement pendant le culte" },
+  { src: "/images/galerie/photo-25.jpg", alt: "Recueillement pendant le rassemblement" },
   { src: "/images/galerie/photo-26.jpg", alt: "Gospel Culture Day : tenues traditionnelles" },
   { src: "/images/galerie/photo-27.jpg", alt: "Gospel Culture Day : photo de groupe avec le trophée" },
 ];

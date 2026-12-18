@@ -19,7 +19,7 @@ export type SundayStat = {
   delta: number | null; // écart du total avec le dimanche précédent
 };
 
-// Tous les cultes du dimanche pointés, du plus ancien au plus récent.
+// Tous les rassemblements dominicaux pointés, du plus ancien au plus récent.
 export async function sundayStats(): Promise<SundayStat[]> {
   const events = await prisma.serviceEvent.findMany({
     where: { type: "SERVICE" },

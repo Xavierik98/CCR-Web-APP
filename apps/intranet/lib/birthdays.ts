@@ -100,7 +100,7 @@ export function wishMessage(b: Birthday) {
   return `Joyeux anniversaire ${b.firstName} ! Toute la famille CCR Casablanca se réjouit avec vous aujourd'hui. Que le Seigneur vous bénisse, vous garde et fasse de cette nouvelle année une année de grâce, de paix et de joie. Bonne fête !`;
 }
 
-// Message pour le groupe de l'église, pour fêter ensemble.
+// Message pour le groupe de la communauté, pour fêter ensemble.
 export function groupMessage(list: Birthday[]) {
   if (!list.length) return "";
   const names = list.map(nameOf);

@@ -1,6 +1,6 @@
 // Rôles propres à chaque département (utilisable côté serveur et navigateur).
 // « Lead » n'est pas un rôle qu'on se donne : le responsable de la Louange
-// le désigne pour chaque culte depuis l'intranet.
+// le désigne pour chaque rassemblement depuis l'intranet.
 
 const key = (name: string) =>
   name

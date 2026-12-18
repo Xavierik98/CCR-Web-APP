@@ -9,7 +9,7 @@ export const MAPS_EMBED_SRC = `https://www.google.com/maps?q=${encodeURIComponen
   ADRESSE,
 )}&output=embed&z=16`;
 
-// Ouvre l'itinéraire vers l'église dans Google Maps (téléphone ou ordinateur).
+// Ouvre l'itinéraire vers la salle de réunion dans Google Maps (téléphone ou ordinateur).
 export const MAPS_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   ADRESSE,
 )}`;

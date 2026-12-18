@@ -33,7 +33,7 @@ export default async function VerificationPage({ params }: { params: Promise<{ c
             <div>
               <p className="font-display text-2xl font-black">{ok ? "Certificat authentique" : r === null ? "Vérification impossible pour le moment" : r.found ? "Certificat annulé" : "Certificat introuvable"}</p>
               <p className="text-sm text-white/85">
-                {ok ? (r.source === "gcd" ? "Délivré par la JCCR, jeunesse de CCR Casablanca." : "Délivré par l'église CCR Casablanca.") : r === null ? "Réessayez dans quelques instants." : r.found ? "Ce certificat a été annulé par l'église." : "Vérifiez le code : il figure sous le QR code du certificat."}
+                {ok ? (r.source === "gcd" ? "Délivré par la JCCR, jeunesse de CCR Casablanca." : "Délivré par la communauté CCR Casablanca.") : r === null ? "Réessayez dans quelques instants." : r.found ? "Ce certificat a été annulé par la communauté." : "Vérifiez le code : il figure sous le QR code du certificat."}
               </p>
             </div>
           </div>

@@ -11,7 +11,7 @@ export async function findMe(query: string) {
   return { closed: false as const, results: await searchMembers(String(query).slice(0, 60)) };
 }
 
-// Enregistre la présence au culte en cours (jamais un autre jour).
+// Enregistre la présence au rassemblement en cours (jamais un autre jour).
 export async function checkMeIn(memberId: string, via?: string | null) {
   if (!(await rateLimit("pointage", 15, 600))) return { ok: false as const, reason: "trop" };
   const event = await currentService();

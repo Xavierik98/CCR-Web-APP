@@ -120,7 +120,7 @@ export async function mergeMembers(keepId: string, removeId: string) {
     const qrToken = keep.qrToken ?? remove.qrToken;
     if (remove.qrToken) await tx.member.update({ where: { id: removeId }, data: { qrToken: null } });
 
-    // Présences : on garde une seule ligne par culte.
+    // Présences : on garde une seule ligne par rassemblement.
     const keptEvents = new Set(
       (await tx.attendance.findMany({ where: { memberId: keepId }, select: { eventId: true } })).map((a) => a.eventId),
     );

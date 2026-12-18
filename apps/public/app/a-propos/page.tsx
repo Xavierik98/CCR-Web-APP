@@ -57,9 +57,9 @@ const PILIERS = [
 ];
 
 const HISTOIRE = [
-  "Le Centre Chrétien de Restauration fait partie d’une famille d’églises née de la vision de l’apôtre Gel EBA GATSE. Au Maroc, l’histoire commence à la fin des années 1990, avec quelques croyants qui se retrouvaient chez eux pour prier, lire la Parole et partager leur foi. Dans chaque quartier, une « famille d’église » se formait autour d’un salon, d’une table, d’une Bible ouverte.",
-  "Avec les années, ces petites assemblées ont grandi. Les salons sont devenus trop étroits, et le désir de se réunir comme un seul corps est devenu une évidence. L’église a alors loué ses premières salles pour rassembler tous les frères et sœurs, pendant les réunions de la semaine comme au culte du dimanche.",
-  "Aujourd’hui, l’église est une association officiellement reconnue. Plus de vingt-cinq ans après les premières réunions de maison, l’esprit reste le même : être une famille avant d’être une institution.",
+  "Le Centre Chrétien de Restauration fait partie d’une famille de communautés née de la vision de l’apôtre Gel EBA GATSE. Au Maroc, l’histoire commence à la fin des années 1990, avec quelques croyants qui se retrouvaient chez eux pour prier, lire la Parole et partager leur foi. Dans chaque quartier, une « famille de communauté » se formait autour d’un salon, d’une table, d’une Bible ouverte.",
+  "Avec les années, ces petites assemblées ont grandi. Les salons sont devenus trop étroits, et le désir de se réunir comme un seul corps est devenu une évidence. La communauté a alors loué ses premières salles pour rassembler tous les frères et sœurs, pendant les réunions de la semaine comme au rassemblement dominical.",
+  "Aujourd’hui, la communauté est une association officiellement reconnue. Plus de vingt-cinq ans après les premières réunions de maison, l’esprit reste le même : être une famille avant d’être une institution.",
 ];
 
 // Photo de l'apôtre (recto) ; la photo avec son épouse s'ajoute au verso dès
@@ -92,7 +92,7 @@ export default function AProposPage() {
               <span className="text-ccr-blue">Envoyer</span>
             </p>
             <p className="mx-auto mt-4 max-w-2xl text-ccr-ink/70">
-              Une famille d&rsquo;églises où chaque vie peut être relevée,
+              Une famille de communautés où chaque vie peut être relevée,
               affermie et envoyée.
             </p>
           </Reveal>

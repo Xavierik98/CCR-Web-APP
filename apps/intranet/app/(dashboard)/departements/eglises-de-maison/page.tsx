@@ -9,7 +9,7 @@ import { deleteHouseChurch, saveHouseChurch } from "./actions";
 
 const norm = (s: string | null) => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
 
-// Églises de maison : une par quartier, avec son responsable et les membres
+// Rassemblements de maison : une par quartier, avec son responsable et les membres
 // qui habitent ce quartier (d'après leur fiche).
 export default async function EglisesDeMaisonPage({ searchParams }: { searchParams: Promise<{ enregistre?: string; erreur?: string }> }) {
   const user = await requireAccess("departements");
@@ -23,8 +23,8 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
 
   return (
     <>
-      <PageHeader title="Églises de maison" subtitle="Une église de maison par quartier, avec son responsable." back={{ href: "/departements", label: "Départements et groupes" }} />
-      {sp.enregistre ? <Notice>Église de maison enregistrée.</Notice> : null}
+      <PageHeader title="Rassemblements de maison" subtitle="Un rassemblement de maison par quartier, avec son responsable." back={{ href: "/departements", label: "Départements et groupes" }} />
+      {sp.enregistre ? <Notice>Rassemblement de maison enregistré.</Notice> : null}
       {sp.erreur ? <Notice tone="magenta">Choisissez le quartier.</Notice> : null}
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -64,7 +64,7 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
                     </label>
                     <div className="flex items-center gap-4">
                       <Button type="submit" variant="secondary">Enregistrer</Button>
-                      <ConfirmButton message={`Supprimer l'église de maison de ${c.neighborhood} ?`} formAction={deleteHouseChurch} className="text-xs font-semibold text-ccr-magenta hover:underline">
+                      <ConfirmButton message={`Supprimer le rassemblement de maison de ${c.neighborhood} ?`} formAction={deleteHouseChurch} className="text-xs font-semibold text-ccr-magenta hover:underline">
                         Supprimer
                       </ConfirmButton>
                     </div>
@@ -78,7 +78,7 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
 
       {editable ? (
         <Card className="mt-6 max-w-xl">
-          <h2 className="font-display text-lg font-bold">Ajouter une église de maison</h2>
+          <h2 className="font-display text-lg font-bold">Ajouter un rassemblement de maison</h2>
           <form action={saveHouseChurch} className="mt-3 space-y-3">
             <QuartierField className={fieldClass} required />
             <Select name="leaderId" empty="Responsable à désigner" options={options} className="mt-0" />

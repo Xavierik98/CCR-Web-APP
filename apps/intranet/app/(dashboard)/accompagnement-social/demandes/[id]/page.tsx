@@ -71,7 +71,7 @@ export default async function EffectuerSoutienPage({
           ) : null}
 
           <div className="mt-5 grid gap-3 border-t border-ccr-ink/10 pt-5 sm:grid-cols-2">
-            <Field label="Bénéficiaire : membre de l'église">
+            <Field label="Bénéficiaire : membre de la communauté">
               <Select name="memberId" defaultValue={request.memberId ?? ""} empty="Personne extérieure" options={members.map((m) => [m.id, fullName(m)])} />
             </Field>
             <Field label="ou nom de la personne">
@@ -79,7 +79,7 @@ export default async function EffectuerSoutienPage({
             </Field>
           </div>
           <Field label="Précision (facultatif)">
-            <Input name="note" placeholder="Ex. remis au domicile, à l'église" />
+            <Input name="note" placeholder="Ex. remis au domicile, dans la communauté" />
           </Field>
           <div className="mt-5">
             <Button type="submit">Valider le soutien et clore la demande</Button>

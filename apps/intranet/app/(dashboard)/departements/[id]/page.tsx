@@ -71,7 +71,7 @@ export default async function DepartementPage({
     (await prisma.member.findMany({ where: { id: { in: subgroups.map((g) => g.leaderMemberId).filter((x): x is string => !!x) } }, select: { id: true, firstName: true, lastName: true } })).map((m) => [m.id, fullName(m)]),
   );
   const isEcodim = /ecodim|écodim/i.test(dept.name);
-  // Leads des cultes : départements dont l'équipe compte des chantres ou leads.
+  // Leads des rassemblements : départements dont l'équipe compte des chantres ou leads.
   const hasLeads = /louange|glad/i.test(dept.name) || dept.memberships.some((m) => m.role === "Chantre" || m.role === "Lead");
   const serviceDays = hasLeads ? upcomingServiceDays(6) : [];
   const [{ byDay: leads, available: leadsAvailable }, groupUrl] = await Promise.all([
@@ -96,7 +96,7 @@ export default async function DepartementPage({
       />
       {enregistre ? <Notice>Modifications enregistrées.</Notice> : null}
       {erreur === "groupe" ? <Notice tone="magenta">Le lien doit être un lien d&rsquo;invitation WhatsApp (https://chat.whatsapp.com/…).</Notice> : null}
-      {erreur === "lien" ? <Notice tone="magenta">Collez un lien complet commençant par https:// (lien Zoom du culte), puis enregistrez-le.</Notice> : null}
+      {erreur === "lien" ? <Notice tone="magenta">Collez un lien complet commençant par https:// (lien Zoom du rassemblement), puis enregistrez-le.</Notice> : null}
       {erreur === "programme" ? <Notice tone="magenta">Événement incomplet : intitulé, jour et heure de début sont obligatoires.</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
@@ -109,7 +109,7 @@ export default async function DepartementPage({
             </div>
             <p className="mt-1 text-sm text-ccr-ink/60">Un message par annonce : une image ou un MP3, avec le texte en légende, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté. Réservé à la Communication.</p>
             <div className="mt-4 rounded-2xl bg-ccr-sky/10 p-4">
-              <p className="text-sm font-semibold">Lien Zoom du culte</p>
+              <p className="text-sm font-semibold">Lien Zoom du rassemblement</p>
               {manage ? (
                 <form action={saveMeetingUrl} className="mt-2 space-y-2">
                   <input type="hidden" name="departmentId" value={dept.id} />
@@ -126,22 +126,22 @@ export default async function DepartementPage({
                 <form action={sendMeetingNow} className="mt-3 space-y-3">
                   <input type="hidden" name="departmentId" value={dept.id} />
                   <div className="max-w-sm">
-                    <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Affiche du culte (facultatif) : elle part avec le message en légende</p>
+                    <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Affiche du rassemblement (facultatif) : elle part avec le message en légende</p>
                     <MediaField name="imageUrl" kind="image" defaultValue={null} supabaseUrl={supabaseEnv()?.url ?? null} supabaseKey={supabaseEnv()?.key ?? null} />
                   </div>
                   <button type="submit" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
-                    <WhatsAppGlyph /> Envoyer le lien du culte maintenant
+                    <WhatsAppGlyph /> Envoyer le lien du rassemblement maintenant
                   </button>
                 </form>
               ) : (
-                <p className="mt-2 text-xs text-ccr-ink/55">Enregistrez le lien une fois : il sera repris automatiquement dans les annonces du culte en ligne.</p>
+                <p className="mt-2 text-xs text-ccr-ink/55">Enregistrez le lien une fois : il sera repris automatiquement dans les annonces du rassemblement en ligne.</p>
               )}
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-3">
               {[
-                { href: "/annonces?modele=zoom", t: "Lien du culte en ligne", d: "Message avec le lien Zoom" },
+                { href: "/annonces?modele=zoom", t: "Lien du rassemblement en ligne", d: "Message avec le lien Zoom" },
                 { href: "/annonces?modele=audio", t: "Audio de la prédication", d: "MP3 et message du dimanche" },
-                { href: "/annonces?modele=photos", t: "Photos du culte", d: "La photo et son texte" },
+                { href: "/annonces?modele=photos", t: "Photos du rassemblement", d: "La photo et son texte" },
               ].map((x) => (
                 <Link key={x.href} href={x.href} className="rounded-2xl border border-ccr-ink/10 bg-white p-3 transition-colors hover:border-ccr-blue/40 hover:bg-ccr-sky/5">
                   <span className="block text-sm font-semibold">{x.t}</span>
@@ -256,7 +256,7 @@ export default async function DepartementPage({
         {hasLeads ? (
           <Card>
             <div id="leads" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
-              <h2 className="font-display text-lg font-bold">Leads des prochains cultes</h2>
+              <h2 className="font-display text-lg font-bold">Leads des prochains rassemblements</h2>
               <p className="text-xs text-ccr-ink/55">{manage ? "Choisissez qui dirige les chants." : "Désignés par le responsable."}</p>
             </div>
             {!leadsAvailable ? (
@@ -270,7 +270,7 @@ export default async function DepartementPage({
                       <li key={sd.day} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]">
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold first-letter:uppercase">{sd.date}</span>
-                          <span className="block text-xs text-ccr-ink/55">{sd.culte}, {sd.time.replace(":", "h")}</span>
+                          <span className="block text-xs text-ccr-ink/55">{sd.rassemblement}, {sd.time.replace(":", "h")}</span>
                         </span>
                         {lead?.phone ? (
                           <a

@@ -3,11 +3,11 @@ import type { CollectionService } from "@ccr/database";
 export const SERVICE_LABELS: Record<CollectionService, string> = {
   SUNDAY: "Dimanche (rassemblement dominical)",
   TUESDAY: "Mardi (intercession)",
-  FRIDAY: "Vendredi (culte de délivrance)",
-  OTHER: "Autre culte ou événement",
+  FRIDAY: "Vendredi (rassemblement de délivrance)",
+  OTHER: "Autre rassemblement ou événement",
 };
 
-// Culte proposé selon le jour de la semaine (heure de Casablanca).
+// Rassemblement proposé selon le jour de la semaine (heure de Casablanca).
 export function serviceForDate(d = new Date()): CollectionService {
   const day = d.toLocaleDateString("en-US", { weekday: "short", timeZone: "Africa/Casablanca" });
   return day === "Sun" ? "SUNDAY" : day === "Tue" ? "TUESDAY" : day === "Fri" ? "FRIDAY" : "OTHER";

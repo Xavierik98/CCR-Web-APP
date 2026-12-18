@@ -11,9 +11,9 @@ function lastSunday() {
 const TEMPLATES = [
   {
     key: "zoom",
-    label: "Culte en ligne (lien Zoom)",
-    title: "Culte dominical en ligne",
-    body: (link?: string | null) => `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre culte : ${link || "[collez ici le lien Zoom]"}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
+    label: "Rassemblement en ligne (lien Zoom)",
+    title: "Rassemblement dominical en ligne",
+    body: (link?: string | null) => `*CULTE DOMINICAL*\n\nShalom famille,\n\nCi-joint le lien de notre rassemblement : ${link || "[collez ici le lien Zoom]"}\n\nBon moment à tous.\n\n_Communication CCR Casablanca_`,
   },
   {
     key: "audio",
@@ -23,9 +23,9 @@ const TEMPLATES = [
   },
   {
     key: "photos",
-    label: "Photos du culte",
-    title: "Photos du culte",
-    body: () => `Shalom Famille,\n\nRetrouvez quelques photos de notre culte du ${lastSunday()}.\n\nMerci à tous pour ce beau moment !\n\n_Communication CCR Casablanca_`,
+    label: "Photos du rassemblement",
+    title: "Photos du rassemblement",
+    body: () => `Shalom Famille,\n\nRetrouvez quelques photos de notre rassemblement du ${lastSunday()}.\n\nMerci à tous pour ce beau moment !\n\n_Communication CCR Casablanca_`,
   },
 ];
 

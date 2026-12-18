@@ -13,7 +13,7 @@ export function CampaignForm({ campaign }: { campaign?: Campaign | null }) {
     <form action={saveCampaign} className="space-y-4">
       {campaign ? <input type="hidden" name="id" value={campaign.id} /> : null}
       <Field label="Nom de la campagne">
-        <Input name="name" defaultValue={campaign?.name} placeholder="Ex. Loyer de l'église, Collecte du 31 décembre" required />
+        <Input name="name" defaultValue={campaign?.name} placeholder="Ex. Loyer de la communauté, Collecte du 31 décembre" required />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Date de début">
@@ -41,7 +41,7 @@ export function CampaignForm({ campaign }: { campaign?: Campaign | null }) {
         <span>
           <span className="block text-sm font-semibold">Engagement mensuel</span>
           <span className="block text-xs text-ccr-ink/60">
-            Pour le loyer de l&rsquo;église par exemple : chaque personne s&rsquo;engage sur un montant par mois, les paiements sont suivis mois par mois et la relance revient chaque mois.
+            Pour le loyer de la communauté par exemple : chaque personne s&rsquo;engage sur un montant par mois, les paiements sont suivis mois par mois et la relance revient chaque mois.
           </span>
         </span>
       </label>

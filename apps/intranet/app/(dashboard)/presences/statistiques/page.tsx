@@ -250,7 +250,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
                 </div>
                 {a.phone ? (
                   <a
-                    href={waLink(a.phone, `Bonjour ${a.firstName}, tu nous as manqué dimanche au culte. Tout va bien ? Nous pensons à toi. L'église CCR Casablanca.`)}
+                    href={waLink(a.phone, `Bonjour ${a.firstName}, tu nous as manqué dimanche au rassemblement. Tout va bien ? Nous pensons à toi. La communauté CCR Casablanca.`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${WA_BUTTON}`}

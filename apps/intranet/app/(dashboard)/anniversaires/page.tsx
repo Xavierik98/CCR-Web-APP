@@ -105,7 +105,7 @@ export default async function AnniversairesPage() {
               </ul>
             </div>
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-ccr-cream/80">Message pour le groupe de l&apos;église</p>
+              <p className="text-sm font-semibold text-ccr-cream/80">Message pour le groupe de la communauté</p>
               <WhatsAppPreview text={groupMessage(today)} />
               <ShareText text={groupMessage(today)} label="Publier sur WhatsApp" />
             </div>

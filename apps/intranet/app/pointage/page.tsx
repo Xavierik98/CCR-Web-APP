@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Je suis présent(e) | CCR Casablanca
 export const dynamic = "force-dynamic";
 
 // Page ouverte par le QR code de présence (accueil, protocole) : sans
-// connexion, chacun retrouve son nom et valide sa présence au culte du jour.
+// connexion, chacun retrouve son nom et valide sa présence au rassemblement du jour.
 export default async function PointagePublicPage({ searchParams }: { searchParams: Promise<{ par?: string }> }) {
   const { par } = await searchParams;
   const event = await currentService();

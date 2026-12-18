@@ -4,13 +4,13 @@ export const PROGRAMME = [
   { jours: [1, 2, 3, 4, 5], titre: "Prière du matin", horaire: "06h00 - 06h30" },
   { jours: [1], titre: "Cours d'affermissement", horaire: "20h30 - 21h30" },
   { jours: [2], titre: "Intercession", horaire: "19h30 - 21h30" },
-  { jours: [3], titre: "Église de maison", horaire: "19h30 - 21h00" },
-  { jours: [5], titre: "Culte de délivrance", horaire: "19h30 - 21h30" },
+  { jours: [3], titre: "Rassemblement de maison", horaire: "19h30 - 21h00" },
+  { jours: [5], titre: "Rassemblement de délivrance", horaire: "19h30 - 21h30" },
   { jours: [6], titre: "Prière de la jeunesse", horaire: "21h00 - 21h30" },
-  { jours: [0], titre: "Rassemblement dominical", horaire: "10h30 - 13h30", culte: true },
+  { jours: [0], titre: "Rassemblement dominical", horaire: "10h30 - 13h30", rassemblement: true },
 ] as const;
 
-export type Occurrence = { titre: string; horaire: string; date: Date; culte: boolean };
+export type Occurrence = { titre: string; horaire: string; date: Date; rassemblement: boolean };
 
 // Heure murale de Casablanca représentée comme une date UTC : les calculs et
 // l'affichage se font ensuite en UTC, quel que soit le fuseau du serveur.
@@ -41,14 +41,14 @@ export function upcoming(count = 5): Occurrence[] {
       d.setUTCDate(now.getUTCDate() + ((jour - now.getUTCDay() + 7) % 7));
       d.setUTCHours(h, m, 0, 0);
       if (d <= now) d.setUTCDate(d.getUTCDate() + 7);
-      list.push({ titre: item.titre, horaire: item.horaire, date: d, culte: "culte" in item });
+      list.push({ titre: item.titre, horaire: item.horaire, date: d, rassemblement: "rassemblement" in item });
     }
   }
   return list.sort((a, b) => +a.date - +b.date).slice(0, count);
 }
 
 export function nextCulte(): Occurrence {
-  return upcoming(20).find((o) => o.culte)!;
+  return upcoming(20).find((o) => o.rassemblement)!;
 }
 
 export function formatOccurrence(d: Date, withDay = true) {

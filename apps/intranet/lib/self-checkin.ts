@@ -7,7 +7,7 @@ const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Cas
 const BEFORE = 2 * 3600000; // ouvert 2 h avant le début
 const AFTER = 4 * 3600000; // et jusqu'à 4 h après
 
-// Culte en cours (ou sur le point de commencer). Le dimanche, le culte est
+// Rassemblement en cours (ou sur le point de commencer). Le dimanche, le rassemblement est
 // créé automatiquement s'il n'existe pas encore.
 export async function currentService(): Promise<{ id: string; title: string; startAt: Date } | null> {
   const now = new Date();

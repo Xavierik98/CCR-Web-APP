@@ -56,7 +56,7 @@ export function CheckIn({ via }: { via?: string }) {
       <div className={`${card} text-center`}>
         <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-ccr-sky to-ccr-blue text-4xl text-white shadow-lg shadow-ccr-blue/30" aria-hidden="true">✓</span>
         <p className="mt-4 font-display text-3xl font-black">Merci {done.firstName} !</p>
-        <p className="mt-2 text-ccr-ink/65">{done.already ? "Votre présence était déjà enregistrée." : "Votre présence est enregistrée."} Bon culte !</p>
+        <p className="mt-2 text-ccr-ink/65">{done.already ? "Votre présence était déjà enregistrée." : "Votre présence est enregistrée."} Bon rassemblement !</p>
       </div>
     );
   }
@@ -65,7 +65,7 @@ export function CheckIn({ via }: { via?: string }) {
     return (
       <div className={`${card} text-center`}>
         <p className="font-display text-xl font-bold">Le pointage n&rsquo;est pas ouvert en ce moment</p>
-        <p className="mt-2 text-sm text-ccr-ink/65">Il s&rsquo;ouvre le dimanche de 8h30 à 14h30, et pendant les cultes enregistrés par l&rsquo;église.</p>
+        <p className="mt-2 text-sm text-ccr-ink/65">Il s&rsquo;ouvre le dimanche de 8h30 à 14h30, et pendant les rassemblements enregistrés par la communauté.</p>
       </div>
     );
   }

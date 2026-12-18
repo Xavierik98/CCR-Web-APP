@@ -16,7 +16,7 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
       <form id="annonce-form" action={saveAnnouncement} className="space-y-4">
         {initial ? <input type="hidden" name="id" value={initial.id} /> : <TemplatePicker initial={modele} meetingUrl={meetingUrl} />}
         <Field label="Titre (pour vous repérer)">
-          <Input name="title" required maxLength={120} defaultValue={initial?.title} placeholder="Ex. Culte de dimanche, Banquet du 31" />
+          <Input name="title" required maxLength={120} defaultValue={initial?.title} placeholder="Ex. Rassemblement de dimanche, Banquet du 31" />
         </Field>
         <Field label="Texte de l'annonce" hint="Mise en forme WhatsApp : *gras*, _italique_. Les retours à la ligne sont conservés. Collez les liens (Zoom, YouTube…) tels quels : ils seront cliquables dans WhatsApp.">
           <Textarea name="body" required rows={7} maxLength={4000} defaultValue={initial?.body} placeholder={"*Culte de ce dimanche*\nRendez-vous à 10h30, 44 rue de Bazas.\nVenez avec un ami !"} />

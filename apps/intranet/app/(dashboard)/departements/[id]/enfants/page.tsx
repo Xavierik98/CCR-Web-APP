@@ -76,7 +76,7 @@ function ChildForm({ departmentId, parentOptions, child }: { departmentId: strin
       <Field label="Prénom *"><Input name="firstName" required defaultValue={child?.firstName ?? ""} /></Field>
       <Field label="NOM"><Input name="lastName" defaultValue={child?.lastName ?? ""} /></Field>
       <Field label="Date de naissance"><Input name="birthDate" type="date" defaultValue={toDateInput(child?.birthDate ?? null)} /></Field>
-      <Field label="Parent membre de l'église"><Select name="guardianId" defaultValue={child?.guardianId ?? ""} empty="Aucun / pas membre" options={parentOptions} /></Field>
+      <Field label="Parent membre de la communauté"><Select name="guardianId" defaultValue={child?.guardianId ?? ""} empty="Aucun / pas membre" options={parentOptions} /></Field>
       <Field label="Ou nom du parent"><Input name="guardianName" defaultValue={child?.guardianName ?? ""} placeholder="Prénom et NOM" /></Field>
       <Field label="Téléphone du parent"><Input name="guardianPhone" type="tel" defaultValue={child?.guardianPhone ?? ""} placeholder="06 12 34 56 78" /></Field>
       <div className="sm:col-span-2"><Button type="submit">{child ? "Enregistrer" : "Ajouter l'enfant"}</Button></div>

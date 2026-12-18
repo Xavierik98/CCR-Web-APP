@@ -35,7 +35,7 @@ function Header({ accent }: { accent: string }) {
   );
 }
 
-// Recto : photo, nom, rôle, code, et QR code pour localiser l'église.
+// Recto : photo, nom, rôle, code, et QR code pour localiser la communauté.
 export function BadgeFront({ b }: { b: BadgeData }) {
   if (b.variant === "navy") return <NavyFront b={b} />;
   const initials = `${b.firstName[0] ?? ""}${b.lastName[0] ?? ""}`.toUpperCase();
@@ -71,7 +71,7 @@ export function BadgeFront({ b }: { b: BadgeData }) {
         {/* SVG généré côté serveur par la bibliothèque qrcode. */}
         <div className="h-[64px] w-[64px] shrink-0 rounded-md bg-white p-1" dangerouslySetInnerHTML={{ __html: b.mapQr }} />
         <div className="min-w-0">
-          <p className="text-[9px] font-bold uppercase tracking-[0.22em]">Localiser l&rsquo;église</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.22em]">Localiser la salle de réunion</p>
           <p className="text-[9px] text-ccr-ink/60">44 rue de Bazas, Gironde</p>
           <p className="mt-1 h-0.5 w-10 rounded-full" style={{ background: `linear-gradient(90deg, ${b.from}, ${b.to})` }} />
         </div>
@@ -135,7 +135,7 @@ export function BadgeBack({ b }: { b: BadgeData }) {
 
 // Badge de la Communication, d'après la maquette remise : bleu nuit qui
 // s'éclaircit vers le bas, coins dorés, photo cerclée de bleu, bande claire
-// avec le QR code de l'église ; verso bleu nuit, mission et réseaux.
+// avec le QR code de la communauté ; verso bleu nuit, mission et réseaux.
 const NAVY = { deep: "#0B1A3C", mid: "#132B63", royal: "#2D5AA8", sky: "#8FB3E8", line: "#4F7FD0", gold: "#E3A638" };
 
 function NavyHeader() {
@@ -198,8 +198,8 @@ function NavyFront({ b }: { b: BadgeData }) {
         {/* SVG généré côté serveur par la bibliothèque qrcode. */}
         <div className="h-[70px] w-[70px] shrink-0 rounded-md bg-white p-1.5 shadow" dangerouslySetInnerHTML={{ __html: b.mapQr }} />
         <div className="min-w-0">
-          <p className="text-[9px] font-bold uppercase tracking-[0.24em]" style={{ color: NAVY.mid }}>Localiser l&rsquo;église</p>
-          <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>Scanner pour localiser l&rsquo;église</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.24em]" style={{ color: NAVY.mid }}>Localiser la salle de réunion</p>
+          <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>Scanner pour localiser la communauté</p>
           <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>44 rue de Bazas, Gironde</p>
         </div>
       </div>

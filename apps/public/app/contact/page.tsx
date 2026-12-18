@@ -10,10 +10,10 @@ import { PROGRAMME } from "../_data/programme";
 
 export const metadata: Metadata = {
   title: "Nous trouver et contact",
-  description: "Adresse, accès en tramway, horaires des cultes et formulaire de contact de CCR Famille Casablanca.",
+  description: "Adresse, accès en tramway, horaires des rassemblements et formulaire de contact de CCR Famille Casablanca.",
 };
 
-// Rendez-vous qui ont lieu à l'église même (l'église de maison se tient dans
+// Rendez-vous qui ont lieu à la salle de réunion même (le rassemblement de maison se tient dans
 // les quartiers et la prière du matin chaque jour de semaine, ils ne sont pas listés ici).
 const HORAIRES = PROGRAMME.filter((item) =>
   ["Dimanche", "Mardi", "Vendredi"].includes(item.jour),
@@ -89,7 +89,7 @@ export default function ContactPage() {
               {
                 icon: "clock" as const,
                 color: "bg-ccr-magenta text-ccr-cream",
-                titre: "Cultes",
+                titre: "Rassemblements",
                 body: (
                   <>
                     {HORAIRES.map((item) => (
