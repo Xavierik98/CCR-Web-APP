@@ -174,11 +174,13 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
   const choisi = resultat && "index" in resultat ? departements[resultat.index] : null;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#eef2fa_0%,#cfdbf0_26%,#8eaad9_55%,#4f78bb_80%,#3d63a3_100%)] pb-14 pt-10 md:pb-16 md:pt-12">
+    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#FAF9F6_0%,#FAF9F6_36%,#4FB9ED_74%,#4174B6_100%)] pb-14 pt-10 md:pb-16 md:pt-12">
       {/* Halos aux couleurs du logo, qui respirent lentement. */}
       <span aria-hidden="true" className="dept-halo absolute -left-32 top-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-ccr-magenta/25 blur-[110px]" />
       <span aria-hidden="true" className="dept-halo absolute -right-24 top-64 -z-10 h-[26rem] w-[26rem] rounded-full bg-ccr-gold-light/30 blur-[110px] [animation-delay:-6s]" />
-      <span aria-hidden="true" className="dept-halo absolute left-1/3 top-[34rem] -z-10 h-[24rem] w-[24rem] rounded-full bg-ccr-sky/35 blur-[100px] [animation-delay:-11s]" />
+      <span aria-hidden="true" className="dept-halo absolute left-1/3 top-[34rem] -z-10 h-[24rem] w-[24rem] rounded-full bg-ccr-pink/30 blur-[100px] [animation-delay:-11s]" />
+      <span aria-hidden="true" className="dept-halo absolute -right-10 -top-24 -z-10 h-[20rem] w-[20rem] rounded-full bg-ccr-orange/20 blur-[100px] [animation-delay:-3s]" />
+      <span aria-hidden="true" className="dept-halo absolute -left-10 -top-28 -z-10 h-[18rem] w-[18rem] rounded-full bg-ccr-sky/25 blur-[100px] [animation-delay:-9s]" />
 
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
         <p className="text-xs font-bold uppercase tracking-[0.3em] text-ccr-blue">Nos départements</p>
@@ -196,7 +198,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
           }}
           className="relative mx-auto mt-8 max-w-3xl"
         >
-          <div className="dept-glow relative flex items-center gap-2 rounded-full border-[3px] border-[#24406f] bg-white py-2 pl-5 pr-2 sm:pl-8">
+          <div className="dept-glow relative flex items-center gap-2 rounded-full border-[3px] border-ccr-ink bg-white py-2 pl-5 pr-2 sm:pl-8">
             <label htmlFor="dept-q" className="sr-only">
               Ce qui vous passionne
             </label>
@@ -236,7 +238,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
               key={s.label}
               type="button"
               onClick={() => suggerer(s.texte)}
-              className="group inline-flex items-center gap-1.5 rounded-xl border border-white/60 bg-white/25 px-3 py-2 text-[13px] font-semibold text-[#1f3a66] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/55 sm:text-sm"
+              className="group inline-flex items-center gap-1.5 rounded-xl border border-ccr-ink/10 bg-white/70 px-3 py-2 text-[13px] font-semibold text-ccr-ink backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-ccr-magenta/40 hover:bg-white sm:text-sm"
             >
               {s.label}
               <span className="transition-transform group-hover:translate-x-1">&rarr;</span>
@@ -256,7 +258,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
               <span className="text-ccr-cream/60">· Rejoindre &rarr;</span>
             </a>
           ) : resultat && "aucun" in resultat ? (
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-ccr-ink">
               Pas de correspondance exacte : parcourez les départements, ou{" "}
               <a href="/mon-eglise-a-un-besoin" className="underline">
                 proposez votre idée
@@ -375,10 +377,10 @@ function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean
   const href = joinLink(d.nom);
   const external = href.startsWith("http");
   return (
-    <article className="overflow-hidden rounded-[28px] border-[6px] border-white/70 bg-[#fbfaf7] shadow-[0_40px_80px_-30px_rgba(20,30,60,0.65)]">
+    <article className="overflow-hidden rounded-[28px] border-[6px] border-white/70 bg-ccr-cream shadow-[0_40px_80px_-30px_rgba(32,28,22,0.6)]">
       <header className="flex items-center justify-between border-b border-ccr-ink/5 px-5 py-3 sm:px-7">
         <div className="flex items-center gap-2">
-          <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.panel}`}>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.pastille}`}>
             <DepartmentIcon name={d.icone} className={`h-5 w-5 ${c.icon}`} />
           </span>
           <span className="font-display text-sm font-black tracking-tight">{d.nom}</span>

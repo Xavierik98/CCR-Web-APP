@@ -42,6 +42,12 @@ enum ProfessionalStatus {
   OTHER
 }
 
+// Situation matrimoniale (recensement).
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+}
+
 enum ResidencyStatus {
   VALID
   IN_PROGRESS
@@ -122,6 +128,10 @@ model Member {
   phone              String?
   email              String?
   neighborhood       String?
+  // Adresse précise (rue, numéro, ville) ; le quartier reste à part pour
+  // le rattachement aux groupes de suivi.
+  address            String?
+  maritalStatus      MaritalStatus?
   // Null quand la personne n'apparaît dans aucune des listes Hommes / Femmes /
   // Enfants du fichier importé : l'administrateur la renseigne ensuite.
   category           MemberCategory?
@@ -246,6 +256,10 @@ model DepartmentMembership {
   departmentId String
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
   role         String?
+  // Département d'appartenance (un seul par personne) et/ou département où
+  // la personne sert comme ouvrier (plusieurs possibles).
+  belongs      Boolean    @default(false)
+  serves       Boolean    @default(true)
 
   @@unique([memberId, departmentId])
   // Numéro du badge dans le département (CCR-COM-002), donné à la première impression.
@@ -529,6 +543,8 @@ model MemberSubmission {
   email              String?
   birthDate          DateTime?
   neighborhood       String?
+  address            String?
+  maritalStatus      MaritalStatus?
   category           MemberCategory?
   professionalStatus ProfessionalStatus?
   functions          String[]            @default([])
@@ -539,7 +555,7 @@ model MemberSubmission {
   residencyExpiry    DateTime?
   residencyMissing   String[]            @default([])
   residencyNote      String?
-  // [{ departmentId, role }]
+  // [{ departmentId, role, subgroupId, belongs, serves }]
   departments        Json                @default("[]")
   // Première venue : la personne a choisi « Je suis nouveau / nouvelle ».
   isNewcomer         Boolean             @default(false)
