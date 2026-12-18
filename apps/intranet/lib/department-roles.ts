@@ -13,20 +13,22 @@ const ROLES: { match: RegExp; roles: string[] }[] = [
   { match: /ordre/, roles: ["Responsable", "Adjoint", "Agent d'ordre", "Accueil", "Nettoyage"] },
   { match: /intercession/, roles: ["Responsable", "Adjoint", "Intercesseur"] },
   { match: /communication|media/, roles: ["Responsable", "Adjoint", "Photo et vidéo", "Réseaux sociaux", "Son et projection"] },
-  { match: /jeunesse|jccr/, roles: ["Responsable", "Adjoint", "Membre"] },
+  { match: /jeunesse|jccr/, roles: ["Responsable", "Adjoint", "Organisation", "Animation", "Secrétariat", "Gestion des finances"] },
   { match: /ecodim/, roles: ["Responsable", "Adjoint", "Moniteur"] },
   { match: /social/, roles: ["Responsable", "Adjoint", "Bénévole"] },
-  { match: /finance|tresor/, roles: ["Responsable", "Adjoint", "Membre"] },
+  { match: /finance|tresor/, roles: ["Responsable", "Adjoint", "Ouvrier"] },
 ];
 
 export function rolesFor(departmentName: string) {
-  return ROLES.find((r) => r.match.test(key(departmentName)))?.roles ?? ["Responsable", "Adjoint", "Membre"];
+  return ROLES.find((r) => r.match.test(key(departmentName)))?.roles ?? ["Responsable", "Adjoint", "Ouvrier"];
 }
 
 // Dans l'intranet, la Louange peut aussi marquer quelqu'un comme lead.
 export function intranetRolesFor(departmentName: string) {
-  const roles = rolesFor(departmentName);
-  return /louange|glad/.test(key(departmentName)) ? [...roles, "Lead"] : roles;
+  const k = key(departmentName);
+  // Appartenance : membre de la Jeunesse, enfant de l'Écodim.
+  const roles = [...rolesFor(departmentName), ...(/jeunesse|jccr/.test(k) ? ["Membre"] : []), ...(/ecodim/.test(k) ? ["Enfant"] : [])];
+  return /louange|glad/.test(k) ? [...roles, "Lead"] : roles;
 }
 
 // Unités proposées dans les états de besoin, selon ce que le département achète.

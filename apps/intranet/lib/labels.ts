@@ -4,6 +4,7 @@ import type {
   MembershipStatus,
   ProfessionalStatus,
   ResidencyStatus,
+  MaritalStatus,
 } from "@ccr/database";
 
 export const CATEGORY_LABELS: Record<MemberCategory, string> = {
@@ -31,6 +32,11 @@ export const PROFESSIONAL_LABELS: Record<ProfessionalStatus, string> = {
   STUDENT: "Étudiant",
   UNEMPLOYED: "Sans emploi",
   OTHER: "Autre",
+};
+
+export const MARITAL_LABELS: Record<MaritalStatus, string> = {
+  SINGLE: "Célibataire",
+  MARRIED: "Marié(e)",
 };
 
 export const RESIDENCY_LABELS: Record<ResidencyStatus, string> = {

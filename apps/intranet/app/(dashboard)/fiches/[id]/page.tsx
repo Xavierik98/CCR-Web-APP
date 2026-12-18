@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Button, Card, Notice, PageHeader } from "@/components/ui";
 import { canEdit, requireAccess } from "@/lib/auth";
-import { CATEGORY_LABELS, PROFESSIONAL_LABELS, formatDate, fullName } from "@/lib/labels";
+import { CATEGORY_LABELS, MARITAL_LABELS, PROFESSIONAL_LABELS, formatDate, fullName } from "@/lib/labels";
 import { findDuplicates } from "@/lib/members";
 import { createFromSubmission, mergeSubmission, rejectSubmission } from "../actions";
 
@@ -14,7 +14,9 @@ const LABELS: Record<string, string> = {
   phone: "Téléphone",
   email: "E-mail",
   birthDate: "Date de naissance",
+  address: "Adresse",
   neighborhood: "Quartier",
+  maritalStatus: "Situation matrimoniale",
   category: "Catégorie",
   professionalStatus: "Situation professionnelle",
 };
@@ -25,6 +27,7 @@ function show(key: string, v: unknown) {
   if (v === null || v === undefined || v === "") return "";
   if (v instanceof Date) return formatDate(v);
   if (key === "category") return CATEGORY_LABELS[v as keyof typeof CATEGORY_LABELS] ?? String(v);
+  if (key === "maritalStatus") return MARITAL_LABELS[v as keyof typeof MARITAL_LABELS] ?? String(v);
   if (key === "professionalStatus") return PROFESSIONAL_LABELS[v as keyof typeof PROFESSIONAL_LABELS] ?? String(v);
   return String(v);
 }
@@ -57,7 +60,7 @@ export default async function FichePage({
     : null;
 
   const deptName = new Map(departments.map((d) => [d.id, d.name]));
-  const subDepts = (Array.isArray(sub.departments) ? sub.departments : []) as { departmentId: string; role: string | null }[];
+  const subDepts = (Array.isArray(sub.departments) ? sub.departments : []) as { departmentId: string; role: string | null; belongs?: boolean; serves?: boolean }[];
   const pending = sub.status === "PENDING";
 
   return (
@@ -191,6 +194,8 @@ export default async function FichePage({
                       <p key={d.departmentId}>
                         {deptName.get(d.departmentId) ?? "Département supprimé"}
                         {d.role ? <span className="text-ccr-ink/50"> ({d.role})</span> : null}
+                        {d.belongs ? <Badge tone="sky">Appartenance</Badge> : null}
+                        {d.serves ?? true ? <Badge tone="gold">Service</Badge> : null}
                       </p>
                     ))}
                   </td>
@@ -200,6 +205,8 @@ export default async function FichePage({
                         <p key={m.id}>
                           {m.department.name}
                           {m.role ? ` (${m.role})` : ""}
+                          {m.belongs ? " · appartenance" : ""}
+                          {m.serves ? " · service" : ""}
                         </p>
                       ))}
                     </td>

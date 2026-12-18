@@ -16,6 +16,8 @@ const SUBMISSION_FIELDS = [
   "email",
   "birthDate",
   "neighborhood",
+  "address",
+  "maritalStatus",
   "category",
   "professionalStatus",
   "title",
@@ -39,7 +41,8 @@ async function applyResidency(memberId: string, sub: { residencyStatus: import("
   else await prisma.socialSupportRecord.create({ data: { memberId, residencyStatus: sub.residencyStatus ?? "IN_PROGRESS", ...data } });
 }
 
-type Dept = { departmentId: string; role: string | null; subgroupId?: string | null };
+// Les anciennes fiches n'ont ni « belongs » ni « serves » : elles valaient service.
+type Dept = { departmentId: string; role: string | null; subgroupId?: string | null; belongs?: boolean; serves?: boolean };
 
 function departmentsOf(raw: unknown): Dept[] {
   return Array.isArray(raw)
@@ -54,10 +57,15 @@ async function applyDepartments(memberId: string, depts: Dept[], createdById?: s
     const subgroupId = d.subgroupId && subgroups.some((s) => s.id === d.subgroupId && s.departmentId === d.departmentId) ? d.subgroupId : null;
     const ms = await prisma.departmentMembership.upsert({
       where: { memberId_departmentId: { memberId, departmentId: d.departmentId } },
-      create: { memberId, departmentId: d.departmentId, role: d.role, subgroupId },
-      // On n'efface pas une fonction existante avec une valeur vide.
-      update: { ...(d.role ? { role: d.role } : {}), ...(subgroupId ? { subgroupId } : {}) },
+      create: { memberId, departmentId: d.departmentId, role: d.role, subgroupId, belongs: !!d.belongs, serves: d.serves ?? true },
+      // On n'efface pas une fonction existante avec une valeur vide, et un
+      // service déjà connu reste acquis.
+      update: { ...(d.role ? { role: d.role } : {}), ...(subgroupId ? { subgroupId } : {}), ...(d.belongs ? { belongs: true } : {}), ...(d.serves ?? true ? { serves: true } : {}) },
     });
+    // Un seul département d'appartenance par personne.
+    if (d.belongs) {
+      await prisma.departmentMembership.updateMany({ where: { memberId, belongs: true, NOT: { id: ms.id } }, data: { belongs: false } });
+    }
     // Département à sous-groupes (Jeunesse) sans groupe choisi : les
     // responsables des groupes sont chargés de l'intégrer.
     if (!ms.subgroupId && subgroups.some((s) => s.departmentId === d.departmentId)) {
@@ -133,6 +141,8 @@ export async function createFromSubmission(formData: FormData) {
       guardianPhone: isChild ? storePhone(sub.phone) : null,
       birthDate: sub.birthDate,
       neighborhood: sub.neighborhood,
+      address: sub.address,
+      maritalStatus: sub.maritalStatus,
       title: sub.title,
       category: sub.category ?? categoryFromTitle(sub.title),
       professionalStatus: isChild ? null : sub.professionalStatus,
@@ -140,7 +150,7 @@ export async function createFromSubmission(formData: FormData) {
       photoUrl: sub.photoUrl,
       notes:
         [
-          sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu l'église : ${sub.howHeard})` : ""}.` : null,
+          sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu la communauté : ${sub.howHeard})` : ""}.` : null,
           sub.message ? `Fiche envoyée le ${sub.createdAt.toLocaleDateString("fr-FR")} : ${sub.message}` : null,
         ]
           .filter(Boolean)

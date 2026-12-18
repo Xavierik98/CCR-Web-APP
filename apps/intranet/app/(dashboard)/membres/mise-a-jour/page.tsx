@@ -5,10 +5,10 @@ import { ShareLink } from "@/components/share-link";
 import { Badge, Button, Card, Input, Notice, PageHeader } from "@/components/ui";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { requireAccess } from "@/lib/auth";
-import { UPDATE_LINK, campaignRows, getCampaign, groupMessage, longDate, personalMessage, type CampaignRow } from "@/lib/campaign";
+import { UPDATE_LINK, campaignRows, censusSuspended, getCampaign, groupMessage, longDate, personalMessage, type CampaignRow } from "@/lib/campaign";
 import { fullName } from "@/lib/labels";
 import { waLink } from "@/lib/whatsapp";
-import { closeCampaign, deleteNonResponders, saveCampaign } from "./actions";
+import { closeCampaign, deleteNonResponders, reopenCensus, saveCampaign, suspendCensus } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ const ERREURS: Record<string, string> = {
   tot: "La suppression n'est possible qu'après la date limite.",
   confirmation: "Tapez SUPPRIMER pour confirmer.",
   vide: "Aucune fiche cochée à supprimer.",
+  suspendu: "Le recensement est suspendu : aucune fiche ne peut être supprimée.",
 };
 
 // Dimanche situé au moins 10 jours plus tard : date limite proposée.
@@ -27,10 +28,12 @@ function suggestedEnd() {
   return d.toISOString().slice(0, 10);
 }
 
-export default async function CampagnePage({ searchParams }: { searchParams: Promise<{ vue?: string; erreur?: string; enregistre?: string; close?: string; supprime?: string }> }) {
+export default async function CampagnePage({ searchParams }: { searchParams: Promise<{ vue?: string; erreur?: string; enregistre?: string; close?: string; supprime?: string; suspendu?: string; rouvert?: string }> }) {
   const user = await requireAccess("membres", "edit");
-  const { vue = "sans-reponse", erreur, enregistre, close, supprime } = await searchParams;
-  const { start, end, active } = await getCampaign();
+  const { vue = "sans-reponse", erreur, enregistre, close, supprime, suspendu, rouvert } = await searchParams;
+  const [{ start, end: savedEnd, active }, suspended] = await Promise.all([getCampaign(), censusSuspended()]);
+  // Suspendu : pas de date limite qui court, donc ni relance ni suppression.
+  const end = suspended ? null : savedEnd;
   const rows = active ? await campaignRows(start) : await campaignRows(null);
   const by = (s: CampaignRow["status"]) => rows.filter((r) => r.status === s);
   const target = rows.filter((r) => r.status !== "complet");
@@ -58,11 +61,34 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
       {enregistre ? <Notice>Campagne enregistrée.</Notice> : null}
       {close ? <Notice>Campagne close.</Notice> : null}
       {supprime ? <Notice>{supprime} fiche(s) supprimée(s).</Notice> : null}
+      {suspendu ? <Notice>Recensement suspendu.</Notice> : null}
+      {rouvert ? <Notice>Recensement rouvert : la nouvelle date limite est enregistrée.</Notice> : null}
+      {suspended ? (
+        <Card className="mb-6 border-ccr-sky/40 bg-ccr-sky/10">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-blue">Recensement suspendu</p>
+          <h2 className="mt-1 font-display text-2xl font-bold">Formulaire en cours de validation</h2>
+          <p className="mt-1 text-sm text-ccr-ink/70">
+            Le parcours « Je suis déjà membre » est fermé, les relances et la suppression sont désactivées. Seuls les nouveaux venus peuvent envoyer leur fiche. Faites relire le formulaire aux responsables avec l&rsquo;aperçu, puis rouvrez avec une nouvelle date limite.
+          </p>
+          <div className="mt-4 flex flex-wrap items-end gap-3">
+            <a href="/ma-fiche?apercu=1" target="_blank" rel="noreferrer" className="rounded-full border border-ccr-ink/15 bg-white px-5 py-2.5 text-sm font-semibold hover:border-ccr-ink">Voir l&rsquo;aperçu du formulaire</a>
+            <form action={reopenCensus} className="flex flex-wrap items-end gap-2">
+              <label className="block text-sm font-semibold">Nouvelle date limite<Input name="fin" type="date" required defaultValue={suggestedEnd()} className="mt-1" /></label>
+              <ConfirmButton message="Le formulaire a-t-il été validé par les responsables ? Il sera rouvert à tous les membres." className="rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream">Rouvrir le recensement</ConfirmButton>
+            </form>
+          </div>
+        </Card>
+      ) : null}
       {erreur && ERREURS[erreur] ? <Notice tone="magenta">{ERREURS[erreur]}</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          {active && end ? (
+          {suspended ? (
+            <>
+              <h2 className="font-display text-2xl font-bold">Campagne gelée</h2>
+              <p className="mt-1 text-sm text-ccr-ink/60">{active && start ? `Lancée le ${longDate(start)}. ` : ""}La date limite reprendra à la réouverture.</p>
+            </>
+          ) : active && end ? (
             <>
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-orange">{over ? "Date limite passée" : "Campagne en cours"}</p>
               <h2 className="mt-1 font-display text-2xl font-bold">Jusqu&rsquo;au {longDate(end)}</h2>
@@ -86,6 +112,9 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
               <form action={saveCampaign} className="mt-5 flex flex-wrap items-end gap-2">
                 <label className="block text-sm font-semibold">Changer la date limite<Input name="fin" type="date" defaultValue={end.toISOString().slice(0, 10)} className="mt-1" /></label>
                 <Button type="submit" variant="secondary">Enregistrer</Button>
+              </form>
+              <form action={suspendCensus} className="mt-3">
+                <ConfirmButton message="Suspendre le recensement le temps de faire valider le formulaire ?" className="text-xs font-semibold text-ccr-blue hover:text-ccr-ink">Suspendre le recensement</ConfirmButton>
               </form>
               <form action={closeCampaign} className="mt-3">
                 <ConfirmButton message="Clore la campagne ? Les compteurs repartiront de zéro." className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">Clore la campagne</ConfirmButton>
@@ -113,7 +142,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
               <a href={qrPng} download="QR-mise-a-jour-CCR.png" className="mt-2 inline-block rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-xs font-semibold hover:border-ccr-ink">Télécharger le QR code</a>
             </div>
           </div>
-          {end ? <div className="mt-4"><ShareLink url={UPDATE_LINK} message={groupMessage(end).replace(`\n${UPDATE_LINK}`, "")} /></div> : <p className="mt-3 text-xs text-ccr-ink/55">Le message pour le groupe apparaît une fois la campagne lancée.</p>}
+          {end ? <div className="mt-4"><ShareLink url={UPDATE_LINK} message={groupMessage(end).replace(`\n${UPDATE_LINK}`, "")} /></div> : <p className="mt-3 text-xs text-ccr-ink/55">{suspended ? "Le message pour le groupe reviendra à la réouverture du recensement. Ne partagez pas le lien d'ici là." : "Le message pour le groupe apparaît une fois la campagne lancée."}</p>}
         </Card>
       </div>
 
@@ -122,11 +151,11 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
         {tab("sans-telephone", "Sans téléphone", noPhone.length)}
         {tab("repondu", "Ont répondu", answered.length)}
         {tab("complet", "Déjà complètes", by("complet").length)}
-        {over && user.role === "SUPER_ADMIN" ? tab("suppression", "Supprimer les fiches sans réponse", silent.filter((r) => !r.protectedReason).length) : null}
+        {over && !suspended && user.role === "SUPER_ADMIN" ? tab("suppression", "Supprimer les fiches sans réponse", silent.filter((r) => !r.protectedReason).length) : null}
       </div>
 
       {vue === "suppression" ? (
-        over && user.role === "SUPER_ADMIN" ? (
+        over && !suspended && user.role === "SUPER_ADMIN" ? (
           <Card className="mt-4 border-ccr-magenta/30">
             <h2 className="font-display text-lg font-bold text-ccr-magenta">Supprimer les fiches restées sans réponse</h2>
             <p className="mt-1 text-sm text-ccr-ink/65">Décochez les personnes à garder. Les personnes protégées (compte dans l&rsquo;intranet, responsables, fonction pastorale) ne sont jamais supprimées. La suppression est définitive : présences et fiches de ces personnes disparaissent.</p>

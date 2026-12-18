@@ -9,6 +9,23 @@ import { normalizePhone } from "./members";
 export const UPDATE_LINK = "https://ccr-famille-public.vercel.app/mise-a-jour";
 const START = "campagne_fiches_debut";
 const END = "campagne_fiches_fin";
+// Recensement suspendu : le parcours « Je suis déjà membre » est fermé et la
+// campagne gelée (ni relance ni suppression) tant que le formulaire n'est
+// pas validé par les responsables.
+const SUSPENDED = "recensement_suspendu";
+
+export async function censusSuspended() {
+  const row = await prisma.appSetting.findUnique({ where: { key: SUSPENDED } });
+  return row?.value === "1";
+}
+
+export async function setCensusSuspended(on: boolean, by: string) {
+  if (!on) {
+    await prisma.appSetting.deleteMany({ where: { key: SUSPENDED } });
+    return;
+  }
+  await prisma.appSetting.upsert({ where: { key: SUSPENDED }, create: { key: SUSPENDED, value: "1", updatedBy: by }, update: { value: "1", updatedBy: by } });
+}
 
 export async function getCampaign() {
   const rows = await prisma.appSetting.findMany({ where: { key: { in: [START, END] } } });
@@ -30,7 +47,7 @@ export async function setCampaign(start: Date | null, end: Date | null, by: stri
 
 export const longDate = (d: Date) => d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Casablanca" });
 
-type M = { lastName: string; phone: string | null; category: string | null; birthDate: Date | null; neighborhood: string | null };
+type M = { lastName: string; phone: string | null; category: string | null; birthDate: Date | null; neighborhood: string | null; address: string | null; maritalStatus: string | null };
 
 // Ce qui manque à la fiche d'un adulte.
 export function missingFields(m: M) {
@@ -39,6 +56,8 @@ export function missingFields(m: M) {
   if (!m.phone) out.push("téléphone");
   if (!m.category) out.push("homme ou femme");
   if (!m.birthDate) out.push("date de naissance");
+  if (!m.maritalStatus) out.push("situation matrimoniale");
+  if (!m.address) out.push("adresse");
   if (!m.neighborhood) out.push("quartier");
   return out;
 }
@@ -60,7 +79,7 @@ export async function campaignRows(start: Date | null): Promise<CampaignRow[]> {
       where: { membershipStatus: "ACTIVE", OR: [{ category: null }, { category: { not: "CHILD" } }] },
       orderBy: [{ firstName: "asc" }],
       select: {
-        id: true, firstName: true, lastName: true, phone: true, category: true, birthDate: true, neighborhood: true,
+        id: true, firstName: true, lastName: true, phone: true, category: true, birthDate: true, neighborhood: true, address: true, maritalStatus: true,
         user: { select: { id: true } },
         ledGroup: { select: { id: true } },
         memberships: { select: { role: true } },
@@ -98,7 +117,7 @@ export function personalMessage(firstName: string, end: Date) {
   return [
     `Shalom ${firstName},`,
     "",
-    `L'église CCR Casablanca met à jour sa liste de membres. Votre fiche est incomplète : merci de la compléter *avant le ${longDate(end)}*, cela prend 2 minutes :`,
+    `La communauté CCR Casablanca met à jour sa liste de membres. Votre fiche est incomplète : merci de la compléter *avant le ${longDate(end)}*, cela prend 2 minutes :`,
     UPDATE_LINK,
     "",
     "Choisissez « Je suis déjà membre », complétez puis envoyez.",
@@ -115,7 +134,7 @@ export function groupMessage(end: Date) {
     "",
     "Shalom famille,",
     "",
-    `Nous mettons à jour la liste des membres de l'église. Chacun est invité à compléter sa fiche *avant le ${longDate(end)}*. Cela prend 2 minutes : scannez le QR code ou ouvrez ce lien :`,
+    `Nous mettons à jour la liste des membres de la communauté. Chacun est invité à compléter sa fiche *avant le ${longDate(end)}*. Cela prend 2 minutes : scannez le QR code ou ouvrez ce lien :`,
     UPDATE_LINK,
     "",
     "Choisissez « Je suis déjà membre ». Parents : inscrivez aussi vos enfants dans votre fiche.",

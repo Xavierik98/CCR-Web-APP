@@ -16,6 +16,7 @@ import { PhotoQuick } from "@/components/photo-quick";
 import { setMemberPhoto } from "../../badges/actions";
 import { TITLES,
   CATEGORY_LABELS,
+  MARITAL_LABELS,
   PROFESSIONAL_LABELS,
   STATUS_LABELS,
   formatDate,
@@ -119,6 +120,16 @@ export default async function MembrePage({
               <Field label="Date de naissance">
                 <Input name="birthDate" type="date" defaultValue={toDateInput(member?.birthDate)} />
               </Field>
+              <div className="si-adulte sm:col-span-2">
+              <Field label="Adresse" hint="Numéro, rue, résidence, appartement et ville.">
+                <Input name="address" defaultValue={member?.address ?? ""} maxLength={220} />
+              </Field>
+              </div>
+              <div className="si-adulte">
+              <Field label="Situation matrimoniale">
+                <Select name="maritalStatus" defaultValue={member?.maritalStatus ?? ""} empty="À compléter" options={MARITAL_LABELS} />
+              </Field>
+              </div>
               <Field label="Quartier">
                 <QuartierField defaultValue={member?.neighborhood} className="mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
               </Field>
@@ -148,7 +159,7 @@ export default async function MembrePage({
               </Field>
 
               <div className="si-adulte sm:col-span-2">
-                <p className="text-sm font-semibold">Fonctions dans l&rsquo;église</p>
+                <p className="text-sm font-semibold">Fonctions et responsabilités</p>
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
                   {CHURCH_FUNCTIONS.map((f) => (
                     <label key={f} className="flex items-center gap-2 text-sm">
@@ -203,6 +214,10 @@ export default async function MembrePage({
                     <span>
                       <span className="font-semibold">{ms.department.name}</span>
                       {ms.role ? <span className="block text-ccr-ink/60">{ms.role}</span> : null}
+                      <span className="mt-0.5 flex gap-1">
+                        {ms.belongs ? <Badge tone="sky">Appartenance</Badge> : null}
+                        {ms.serves ? <Badge tone="gold">Service</Badge> : null}
+                      </span>
                     </span>
                     {editable ? (
                       <form action={removeMembership}>
@@ -221,7 +236,11 @@ export default async function MembrePage({
                 <form action={addMembership} className="mt-4 space-y-2 border-t border-ccr-ink/10 pt-4">
                   <input type="hidden" name="memberId" value={member.id} />
                   <Select name="departmentId" empty="Ajouter à un département…" options={departments.map((d) => [d.id, d.name])} />
-                  <Input name="role" placeholder="Fonction dans le département (facultatif)" />
+                  <Input name="role" placeholder="Rôle dans le département (facultatif)" />
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <label className="flex items-center gap-2"><input type="checkbox" name="belongs" className="h-4 w-4 accent-ccr-gold" /> Département d&rsquo;appartenance</label>
+                    <label className="flex items-center gap-2"><input type="checkbox" name="serves" defaultChecked className="h-4 w-4 accent-ccr-gold" /> Y sert comme ouvrier</label>
+                  </div>
                   <Button type="submit" variant="secondary">Ajouter</Button>
                 </form>
               ) : null}

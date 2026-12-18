@@ -4,6 +4,7 @@ import {
   prisma,
   type MemberCategory,
   type MembershipStatus,
+  type MaritalStatus,
   type ProfessionalStatus,
 } from "@ccr/database";
 import { revalidatePath } from "next/cache";
@@ -78,6 +79,8 @@ export async function saveMember(formData: FormData) {
     phone: isChild ? null : storePhone(rawPhone),
     email: isChild ? null : rawEmail,
     neighborhood: text(formData, "neighborhood"),
+    address: isChild ? null : text(formData, "address")?.slice(0, 220) ?? null,
+    maritalStatus: isChild ? null : (["SINGLE", "MARRIED"].includes(text(formData, "maritalStatus") ?? "") ? (text(formData, "maritalStatus") as MaritalStatus) : null),
     category: finalCategory,
     birthDate: date(formData, "birthDate"),
     professionalStatus: isChild ? null : (text(formData, "professionalStatus") as ProfessionalStatus | null),
@@ -124,11 +127,15 @@ export async function addMembership(formData: FormData) {
   const departmentId = String(formData.get("departmentId") ?? "");
   if (!departmentId) redirect(`/membres/${memberId}`);
   const role = text(formData, "role");
-  await prisma.departmentMembership.upsert({
+  const belongs = formData.get("belongs") === "on";
+  const serves = formData.get("serves") === "on";
+  const ms = await prisma.departmentMembership.upsert({
     where: { memberId_departmentId: { memberId, departmentId } },
-    create: { memberId, departmentId, role },
-    update: { role },
+    create: { memberId, departmentId, role, belongs, serves },
+    update: { role, belongs, serves },
   });
+  // Un seul département d'appartenance par personne.
+  if (belongs) await prisma.departmentMembership.updateMany({ where: { memberId, belongs: true, NOT: { id: ms.id } }, data: { belongs: false } });
   revalidatePath(`/membres/${memberId}`);
   redirect(`/membres/${memberId}?enregistre=1`);
 }

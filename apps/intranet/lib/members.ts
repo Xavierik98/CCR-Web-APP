@@ -1,7 +1,9 @@
 import { prisma, type Member } from "@ccr/database";
 
-// Fonctions dans l'église proposées par défaut (une personne peut en avoir
-// plusieurs ; "Autre" permet d'en saisir une libre).
+// Fonctions et responsabilités dans la communauté (une personne peut en
+// avoir plusieurs). Liste à faire valider par les responsables avant le
+// recensement. « Membre » reste pour l'intranet : c'est l'absence de
+// responsabilité particulière.
 export const CHURCH_FUNCTIONS = [
   "Pasteur principal",
   "Assistant pasteur",
@@ -9,9 +11,15 @@ export const CHURCH_FUNCTIONS = [
   "Ancienne",
   "Diacre",
   "Diaconesse",
-  "Responsable d'église de maison",
+  "Responsable de département",
+  "Adjoint(e) de département",
+  "Responsable de groupe dans un département",
+  "Responsable de rassemblement de maison",
   "Membre",
 ];
+
+// Ce que le formulaire « Ma fiche » propose (sans « Membre »).
+export const FORM_FUNCTIONS = CHURCH_FUNCTIONS.filter((f) => f !== "Membre");
 
 
 export function normalizePhone(raw: string | null | undefined) {
