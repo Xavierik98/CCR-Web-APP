@@ -50,7 +50,8 @@ function Row({ b, showAge }: { b: Birthday; showAge: boolean }) {
           {b.departments.length ? ` · ${b.departments.join(", ")}` : ""}
         </p>
       </div>
-      <Wish b={b} />
+      {/* Numéros visibles seulement pour qui a accès aux fiches membres. */}
+      {showAge ? <Wish b={b} /> : null}
     </li>
   );
 }
@@ -99,7 +100,7 @@ export default async function AnniversairesPage() {
                         {b.departments.length ? ` · ${b.departments.join(", ")}` : ""}
                       </p>
                     </div>
-                    <Wish b={b} dark />
+                    {showAge ? <Wish b={b} dark /> : null}
                   </li>
                 ))}
               </ul>

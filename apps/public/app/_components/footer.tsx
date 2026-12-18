@@ -26,11 +26,11 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-// Fond plus profond que les sections sombres du site et liseré doré en haut :
-// le pied de page se distingue toujours du contenu qui le précède.
+// Fond encre du logo et liseré aux couleurs du logo en haut : le pied de
+// page se distingue toujours du contenu qui le précède.
 export function Footer() {
   return (
-    <footer className="relative bg-[#13100c] text-ccr-cream">
+    <footer className="relative bg-ccr-ink text-ccr-cream">
       <div
         aria-hidden="true"
         className="h-[3px] bg-ccr-spectrum"

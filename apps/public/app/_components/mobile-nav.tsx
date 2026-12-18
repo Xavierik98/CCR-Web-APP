@@ -90,7 +90,7 @@ export function MobileNav({
       <nav
         id="menu-mobile"
         aria-label="Menu principal"
-        className={`fixed inset-x-2 top-2 z-[85] max-h-[calc(100dvh-1rem)] origin-top overflow-y-auto rounded-[28px] border border-white/70 bg-[#fbfaf7]/80 px-5 pb-5 pt-[4.5rem] shadow-[0_30px_80px_-20px_rgba(32,28,22,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
+        className={`fixed inset-x-2 top-2 z-[85] max-h-[calc(100dvh-1rem)] origin-top overflow-y-auto rounded-[28px] border border-white/70 bg-ccr-cream/80 px-5 pb-5 pt-[4.5rem] shadow-[0_30px_80px_-20px_rgba(32,28,22,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
           open ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-6 scale-[0.97] opacity-0"
         }`}
       >

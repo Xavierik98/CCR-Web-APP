@@ -53,7 +53,7 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
           <Card key={s}>
             <p className="text-xs text-ccr-ink/60">{SERVICE_LABELS[s].split(" (")[0]}</p>
             <p className="font-display text-2xl font-black">{mad(t)}</p>
-            <p className="text-xs text-ccr-ink/50">{n} culte(s)</p>
+            <p className="text-xs text-ccr-ink/50">{n} rassemblement(s)</p>
           </Card>
         ))}
       </section>

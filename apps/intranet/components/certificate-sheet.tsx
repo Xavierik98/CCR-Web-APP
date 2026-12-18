@@ -6,7 +6,7 @@ export type CertificateData = { code: string; recipientName: string; eventName: 
 export function CertificateSheet({ c }: { c: CertificateData }) {
   const date = c.eventDate.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
-    <div className="ccr-certificate relative mx-auto overflow-hidden bg-[#FFFDF8] text-ccr-ink shadow-2xl print:shadow-none">
+    <div className="ccr-certificate relative mx-auto overflow-hidden bg-white text-ccr-ink shadow-2xl print:shadow-none">
       <div className="absolute inset-[14px] rounded-[6px] border-2 border-ccr-gold" />
       <div className="absolute inset-[22px] rounded-[4px] border border-ccr-gold/50" />
       <div className="absolute inset-x-[22px] top-[22px] h-2 bg-ccr-spectrum" />

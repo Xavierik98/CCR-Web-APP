@@ -58,7 +58,7 @@ export function ActualiteMedia({ article, sizes }: { article: Actualite; sizes: 
   if (!article.image && article.slug.startsWith("appel-aux-dons")) {
     // Appel aux dons du social : visuel propre, sans photo à fournir.
     return (
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-gradient-to-br from-ccr-magenta via-[#b8235f] to-ccr-gold p-4 text-center text-white sm:gap-3">
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden bg-gradient-to-br from-ccr-magenta via-ccr-pink to-ccr-gold p-4 text-center text-white sm:gap-3">
         <span aria-hidden="true" className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
         <span aria-hidden="true" className="absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-ccr-gold/40 blur-2xl" />
         <span className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur sm:h-14 sm:w-14">
@@ -73,7 +73,7 @@ export function ActualiteMedia({ article, sizes }: { article: Actualite; sizes: 
   }
   if (!article.image) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-ccr-ink via-[#2a2118] to-ccr-magenta/60 p-4 text-center">
+      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-ccr-ink via-ccr-ink to-ccr-magenta/60 p-4 text-center">
         <span className="font-display text-base font-black leading-tight text-ccr-cream sm:text-2xl">{article.titre}</span>
       </div>
     );

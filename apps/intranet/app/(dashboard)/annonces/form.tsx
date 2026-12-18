@@ -19,7 +19,7 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
           <Input name="title" required maxLength={120} defaultValue={initial?.title} placeholder="Ex. Rassemblement de dimanche, Banquet du 31" />
         </Field>
         <Field label="Texte de l'annonce" hint="Mise en forme WhatsApp : *gras*, _italique_. Les retours à la ligne sont conservés. Collez les liens (Zoom, YouTube…) tels quels : ils seront cliquables dans WhatsApp.">
-          <Textarea name="body" required rows={7} maxLength={4000} defaultValue={initial?.body} placeholder={"*Culte de ce dimanche*\nRendez-vous à 10h30, 44 rue de Bazas.\nVenez avec un ami !"} />
+          <Textarea name="body" required rows={7} maxLength={4000} defaultValue={initial?.body} placeholder={"*Rassemblement de ce dimanche*\nRendez-vous à 10h30, salle de réunion, 44 rue de Bazas.\nVenez avec un ami !"} />
         </Field>
         <div>
           <p className="text-sm font-semibold">Ce qui accompagne le texte (facultatif)</p>

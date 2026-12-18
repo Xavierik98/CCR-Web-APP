@@ -52,7 +52,7 @@ export function CheckedField({
       <span className={compact ? "text-xs font-semibold sm:text-sm" : "text-sm font-semibold"}>
         {label}
         {required ? (
-          <span className="ml-0.5 text-red-600" aria-hidden="true">
+          <span className="ml-0.5 text-ccr-magenta" aria-hidden="true">
             *
           </span>
         ) : null}
@@ -82,10 +82,10 @@ export function CheckedField({
           const msg = validate(e.currentTarget);
           if (touched) setError(msg);
         }}
-        className={`${inputClassName} ${error ? "!border-red-500 !ring-red-200" : ""}`}
+        className={`${inputClassName} ${error ? "!border-ccr-magenta !ring-ccr-magenta/20" : ""}`}
       />
       <span
-        className={`mt-1 text-xs ${error ? "block font-semibold text-red-600" : `text-ccr-ink/50 ${compact ? "hidden sm:block" : "block"}`}`}
+        className={`mt-1 text-xs ${error ? "block font-semibold text-ccr-magenta" : `text-ccr-ink/50 ${compact ? "hidden sm:block" : "block"}`}`}
         role={error ? "alert" : undefined}
       >
         {error ?? hint ?? FIELD_HINTS[kind]}

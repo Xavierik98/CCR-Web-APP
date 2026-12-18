@@ -16,21 +16,21 @@ const THEME: Record<
   gold: {
     hex: "#F2C94D",
     glow: "from-ccr-gold/45",
-    overlay: "from-[#13100c] via-[#13100c]/40 to-ccr-gold/20",
+    overlay: "from-ccr-ink via-ccr-ink/40 to-ccr-gold/20",
     button: "bg-ccr-gold text-ccr-ink hover:bg-ccr-gold-light",
     ring: "ring-ccr-gold/40",
   },
   magenta: {
     hex: "#DA2979",
     glow: "from-ccr-magenta/45",
-    overlay: "from-[#13100c] via-[#13100c]/40 to-ccr-magenta/25",
+    overlay: "from-ccr-ink via-ccr-ink/40 to-ccr-magenta/25",
     button: "bg-ccr-magenta text-ccr-cream hover:brightness-110",
     ring: "ring-ccr-magenta/40",
   },
   blue: {
-    hex: "#6f9fe0",
+    hex: "#4FB9ED",
     glow: "from-ccr-blue/50",
-    overlay: "from-[#13100c] via-[#13100c]/40 to-ccr-blue/25",
+    overlay: "from-ccr-ink via-ccr-ink/40 to-ccr-blue/25",
     button: "bg-ccr-blue text-ccr-cream hover:brightness-110",
     ring: "ring-ccr-blue/40",
   },
@@ -154,7 +154,7 @@ function TimelineRow({
           className={`absolute -inset-3 rounded-[2rem] bg-gradient-to-br md:-inset-6 ${theme.glow} to-transparent opacity-60 blur-2xl transition-opacity group-hover:opacity-100`}
         />
         <div className="animate-float relative">
-          <div className={`relative overflow-hidden rounded-2xl bg-[#1b1712] ring-1 md:rounded-3xl ${theme.ring} transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]`}>
+          <div className={`relative overflow-hidden rounded-2xl bg-ccr-ink ring-1 md:rounded-3xl ${theme.ring} transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]`}>
             <div className="relative aspect-[16/10]">
               <Image
                 src={item.image}
@@ -263,11 +263,11 @@ export function ProgrammeTimeline({ items }: { items: readonly ProgrammeItem[] }
           role="dialog"
           aria-modal="true"
           aria-labelledby="programme-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#13100c]/80 p-6 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ccr-ink/80 p-6 backdrop-blur-md"
           onClick={() => setSelected(null)}
         >
           <div
-            className={`relative w-full max-w-md animate-fade-in-up overflow-hidden rounded-3xl bg-[#1b1712] text-ccr-cream shadow-2xl ring-1 ${theme.ring}`}
+            className={`relative w-full max-w-md animate-fade-in-up overflow-hidden rounded-3xl bg-ccr-ink text-ccr-cream shadow-2xl ring-1 ${theme.ring}`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="relative aspect-[16/8]">

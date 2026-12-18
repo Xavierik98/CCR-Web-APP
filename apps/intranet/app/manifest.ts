@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "CCR Intranet",
     start_url: "/tableau-de-bord",
     display: "standalone",
-    background_color: "#f8f6f1",
-    theme_color: "#1d1a16",
+    background_color: "#FAF9F6",
+    theme_color: "#201C16",
     icons: [{ src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" }],
   };
 }

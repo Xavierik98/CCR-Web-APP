@@ -23,7 +23,7 @@ export function AnalogClock({
 
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className={className}>
-      <circle cx="50" cy="50" r="47" fill="rgba(19,16,12,0.85)" stroke={accent} strokeWidth="2" />
+      <circle cx="50" cy="50" r="47" fill="rgba(32,28,22,0.85)" stroke={accent} strokeWidth="2" />
       {Array.from({ length: 12 }).map((_, i) => (
         <line
           key={i}

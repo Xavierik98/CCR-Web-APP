@@ -191,7 +191,7 @@ function NavyFront({ b }: { b: BadgeData }) {
           <p className="text-[10px] font-semibold leading-snug text-white">{b.department}</p>
         </div>
       </div>
-      <div className="absolute inset-x-6 bottom-[108px] rounded-md border px-3 py-1 text-center font-mono text-[9.5px] font-bold tracking-[0.28em]" style={{ borderColor: `${NAVY.gold}88`, color: "#B47C16", background: "rgba(255,255,255,0.35)" }}>
+      <div className="absolute inset-x-6 bottom-[108px] rounded-md border px-3 py-1 text-center font-mono text-[9.5px] font-bold tracking-[0.28em]" style={{ borderColor: `${NAVY.gold}88`, color: "#9A6A0C", background: "rgba(255,255,255,0.35)" }}>
         {b.code}
       </div>
       <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 px-6 py-4" style={{ background: "rgba(196,204,218,0.92)" }}>
@@ -199,7 +199,7 @@ function NavyFront({ b }: { b: BadgeData }) {
         <div className="h-[70px] w-[70px] shrink-0 rounded-md bg-white p-1.5 shadow" dangerouslySetInnerHTML={{ __html: b.mapQr }} />
         <div className="min-w-0">
           <p className="text-[9px] font-bold uppercase tracking-[0.24em]" style={{ color: NAVY.mid }}>Localiser la salle de réunion</p>
-          <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>Scanner pour localiser la communauté</p>
+          <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>Scanner pour localiser la salle de réunion</p>
           <p className="text-[9px]" style={{ color: `${NAVY.mid}AA` }}>44 rue de Bazas, Gironde</p>
         </div>
       </div>
