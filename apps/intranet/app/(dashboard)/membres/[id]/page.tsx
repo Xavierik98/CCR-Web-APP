@@ -121,7 +121,7 @@ export default async function MembrePage({
                 <Input name="birthDate" type="date" defaultValue={toDateInput(member?.birthDate)} />
               </Field>
               <div className="si-adulte sm:col-span-2">
-              <Field label="Adresse" hint="Numéro, rue, résidence, appartement et ville.">
+              <Field label="Complément d'adresse" hint="Facultatif : rue, résidence, appartement.">
                 <Input name="address" defaultValue={member?.address ?? ""} maxLength={220} />
               </Field>
               </div>
@@ -130,7 +130,7 @@ export default async function MembrePage({
                 <Select name="maritalStatus" defaultValue={member?.maritalStatus ?? ""} empty="À compléter" options={MARITAL_LABELS} />
               </Field>
               </div>
-              <Field label="Quartier">
+              <Field label="Adresse">
                 <QuartierField defaultValue={member?.neighborhood} className="mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
               </Field>
               <div className="si-adulte">

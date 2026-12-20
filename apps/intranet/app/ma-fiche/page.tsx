@@ -24,7 +24,7 @@ const ERREURS: Record<string, string> = {
   nom: "Merci d'indiquer votre prénom et votre nom.",
   telephone: "Le numéro de téléphone n'est pas valide.",
   email: "L'adresse e-mail n'est pas valide.",
-  incomplet: "Il manque une information obligatoire : homme ou femme, date de naissance, situation matrimoniale, situation professionnelle, adresse ou quartier.",
+  incomplet: "Il manque une information obligatoire : homme ou femme, date de naissance, situation matrimoniale, situation professionnelle ou adresse.",
   role: "Précisez votre rôle dans chaque département de service coché.",
   apercu: "Aperçu de validation : l'envoi est désactivé.",
   suspendu: "Le recensement des membres est en cours de révision. Il sera rouvert très prochainement.",
@@ -127,17 +127,7 @@ export default async function MaFichePage({
                       </div>
                       <Champ label="Téléphone *" hint="De préférence votre numéro WhatsApp."><input name="phone" type="tel" required autoComplete="tel" placeholder="06 12 34 56 78" className={field} /></Champ>
                       <Champ label="E-mail *" hint="Une adresse que vous consultez."><input name="email" type="email" required autoComplete="email" className={field} /></Champ>
-                      <div className="rounded-2xl bg-ccr-cream p-4">
-                        <p className="text-sm font-semibold text-ccr-ink">Adresse</p>
-                        <p className="text-xs text-ccr-ink/55">Votre adresse précise, telle qu&rsquo;on l&rsquo;écrirait pour vous rendre visite.</p>
-                        <div className="mt-3 space-y-3">
-                          <Champ label="Rue et numéro *" hint="Numéro, rue, résidence ou immeuble, étage et appartement."><input name="address" required maxLength={160} autoComplete="street-address" placeholder="12 rue des Orangers, Résidence Al Amal, appt 5" className={field} /></Champ>
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Champ label="Quartier *" hint="Pour vous rattacher au rassemblement de maison le plus proche."><QuartierField required className={field} /></Champ>
-                            <Champ label="Ville *"><input name="city" required maxLength={60} defaultValue="Casablanca" autoComplete="address-level2" className={field} /></Champ>
-                          </div>
-                        </div>
-                      </div>
+                      <Champ label="Adresse *" hint="Choisissez votre quartier dans la liste. S'il n'y figure pas, prenez « Autre quartier » et écrivez-le. Il sert à vous rattacher au rassemblement de maison le plus proche."><QuartierField required className={field} /></Champ>
                     </>
                   ),
                 },

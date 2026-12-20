@@ -57,8 +57,7 @@ export function missingFields(m: M) {
   if (!m.category) out.push("homme ou femme");
   if (!m.birthDate) out.push("date de naissance");
   if (!m.maritalStatus) out.push("situation matrimoniale");
-  if (!m.address) out.push("adresse");
-  if (!m.neighborhood) out.push("quartier");
+  if (!m.neighborhood) out.push("adresse");
   return out;
 }
 

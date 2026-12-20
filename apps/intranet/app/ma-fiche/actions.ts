@@ -47,15 +47,12 @@ export async function submitFiche(formData: FormData) {
   const pro = text(formData, "professionalStatus");
   const birth = text(formData, "birthDate", 10);
   const neighborhood = text(formData, "neighborhood", 80);
-  const street = text(formData, "address", 160);
-  const city = text(formData, "city", 60);
-  const address = street && city ? `${street}, ${city}` : null;
   const marital = text(formData, "maritalStatus");
   const maritalStatus = marital && ["SINGLE", "MARRIED"].includes(marital) ? (marital as MaritalStatus) : null;
   // Fiche complète exigée pour mettre la base à jour.
   // « Ma fiche » est remplie par un adulte (un enfant ne la remplit pas) ;
   // un parent y déclare ses enfants, inscrits à l'Écodim à la validation.
-  if (!category || !["MAN", "WOMAN"].includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood || !address || !maritalStatus) {
+  if (!category || !["MAN", "WOMAN"].includes(category) || !pro || !PRO.includes(pro) || !birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth) || !neighborhood || !maritalStatus) {
     redirect(`/ma-fiche?erreur=incomplet${keep}`);
   }
   const children: { firstName: string; lastName: string; birthDate: string | null }[] = [];
@@ -120,7 +117,6 @@ export async function submitFiche(formData: FormData) {
       email,
       birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? new Date(`${birth}T00:00:00Z`) : null,
       neighborhood,
-      address,
       maritalStatus,
       residencyStatus: rs && ["VALID", "IN_PROGRESS", "EXPIRED", "NEVER_HAD"].includes(rs) ? (rs as ResidencyStatus) : null,
       residencyExpiry: rexp && /^\d{4}-\d{2}-\d{2}$/.test(rexp) ? new Date(`${rexp}T00:00:00Z`) : null,
