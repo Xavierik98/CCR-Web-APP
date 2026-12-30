@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { FooterMap } from "./footer-map";
 import { Icon } from "./icon";
-import { ADRESSE, MAPS_EMBED_SRC } from "../_data/contact";
+import { ADRESSE, MAPS_DIRECTIONS_URL, MAPS_EMBED_SRC } from "../_data/contact";
 import { SOCIAL_LINKS } from "../_data/social";
 import { buildWhatsAppLink } from "../_data/whatsapp";
 
 const WHATSAPP_URL = buildWhatsAppLink("Bonjour, je vous contacte depuis le site de CCR Famille.");
 
-// Coordonnées volontairement génériques : téléphone et e-mail réels à fournir
-// (section 10 du cahier des charges), pas d'information inventée ici.
 const INTRANET_URL =
   process.env.NEXT_PUBLIC_INTRANET_URL ??
   "https://ccr-famille-intranet.vercel.app";
 
 const NAV = [
   { href: "/a-propos", label: "À propos" },
-  { href: "/cultes-et-programmes", label: "Rassemblements et programmes" },
+  { href: "/equipe", label: "L'équipe" },
+  { href: "/cultes-et-programmes", label: "Programme" },
   { href: "/departements", label: "Départements" },
   { href: "/actualites", label: "Actualités" },
   { href: "/galerie", label: "Galerie" },
@@ -47,7 +46,7 @@ export function Footer() {
           </p>
           <p className="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.15em] md:mt-4 md:gap-4 md:text-xs md:tracking-[0.2em]">
             <span className="text-ccr-gold-light">Rassembler</span>
-            <span className="text-ccr-magenta">Former</span>
+            <span className="text-ccr-pink">Former</span>
             <span className="text-ccr-sky">Envoyer</span>
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-1.5 md:mt-5 md:gap-2">
@@ -97,7 +96,11 @@ export function Footer() {
             <Icon name="map" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ccr-gold-light md:h-4 md:w-4" />
             {ADRESSE}
           </p>
-          <p className="mt-1 pl-5 text-[10px] text-ccr-cream/50 md:pl-6 md:text-xs">Téléphone et e-mail à venir</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 pl-5 text-xs font-semibold md:pl-6 md:text-sm">
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-ccr-gold-light hover:underline">Écrire sur WhatsApp</a>
+            <Link href="/contact" className="text-ccr-gold-light hover:underline">Envoyer un message</Link>
+            <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="text-ccr-gold-light hover:underline">Itinéraire</a>
+          </p>
           {/* Carte masquée sur téléphone : elle est sur la page Contact. */}
           <div className="hidden md:block">
             <FooterMap src={MAPS_EMBED_SRC} title={`Localisation CCR Famille - ${ADRESSE}`} />

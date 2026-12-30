@@ -1,3 +1,5 @@
+import { ADRESSE } from "./contact";
+
 // Section 1.D du cahier des charges. Horaires fournis par le client (25/11) ;
 // éditables depuis l'intranet une fois le CMS câblé (section 6), sans toucher au code.
 export const PROGRAMME = [
@@ -68,10 +70,30 @@ export const PROGRAMME = [
 export type ProgrammeItem = (typeof PROGRAMME)[number];
 
 export const ACCENTS = {
-  gold: { text: "text-ccr-gold", bg: "bg-ccr-gold/10" },
-  magenta: { text: "text-ccr-magenta", bg: "bg-ccr-magenta/10" },
-  blue: { text: "text-ccr-blue", bg: "bg-ccr-blue/10" },
+  gold: { text: "text-ccr-gold-light", bg: "bg-ccr-gold/10" },
+  magenta: { text: "text-ccr-pink", bg: "bg-ccr-magenta/10" },
+  blue: { text: "text-ccr-sky", bg: "bg-ccr-blue/10" },
 };
+
+// Le rassemblement de maison a lieu dans les quartiers, pas dans la salle.
+export function lieu(item: ProgrammeItem) {
+  return item.titre === "Rassemblement de maison" ? "Dans les maisons, par quartier" : "Salle de réunion CCR Casablanca";
+}
+
+// Les prochains rendez-vous de la semaine, du plus proche au plus lointain.
+export function getNextActivities(from: Date, count: number) {
+  return PROGRAMME.map((item) => ({ item, date: getNextOccurrence(item, from) }))
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, count);
+}
+
+// Lien « ajouter à mon agenda » (Google Agenda), à l'heure de Casablanca.
+export function agendaLink(item: ProgrammeItem, date: Date) {
+  const jour = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, "0")}${String(date.getDate()).padStart(2, "0")}`;
+  const [debut, fin] = item.horaire.split(" - ").map((h) => `${jour}T${h.replace("h", "")}00`);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: `${item.titre}, CCR Famille`, dates: `${debut}/${fin}`, ctz: "Africa/Casablanca", location: lieu(item) === "Salle de réunion CCR Casablanca" ? ADRESSE : lieu(item) });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
 
 // Jours de la semaine au sens de Date.getDay() (0 = dimanche).
 const JOURS: Record<string, number[]> = {
@@ -110,18 +132,4 @@ export function getNextOccurrence(item: ProgrammeItem, from: Date): Date {
   }
 
   return meilleure ?? from;
-}
-
-export function getNextActivity(
-  programme: readonly ProgrammeItem[],
-  from: Date,
-): { item: ProgrammeItem; date: Date } {
-  let meilleur = { item: programme[0], date: getNextOccurrence(programme[0], from) };
-  for (const item of programme) {
-    const date = getNextOccurrence(item, from);
-    if (date < meilleur.date) {
-      meilleur = { item, date };
-    }
-  }
-  return meilleur;
 }

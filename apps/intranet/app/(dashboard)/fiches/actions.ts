@@ -4,7 +4,7 @@ import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { addDeclaredChildren, attachChildToEcodim, categoryFromTitle, storeFirstName, storeLastName, storePhone } from "@/lib/members";
+import { addDeclaredChildren, attachChildToEcodim, categoryFromTitle, findDuplicates, findSamePerson, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { assignFollowUp } from "@/lib/follow-up";
 import { askSubgroupLeadersToIntegrate } from "@/lib/subgroups";
 
@@ -75,6 +75,23 @@ async function applyDepartments(memberId: string, depts: Dept[], createdById?: s
   }
 }
 
+// Une fiche n'est traitée qu'une fois : un double appui, ou deux personnes en
+// même temps, ne créent pas deux membres.
+async function claim(id: string, status: "MERGED" | "CREATED" | "REJECTED", by: string) {
+  const { count } = await prisma.memberSubmission.updateMany({ where: { id, status: "PENDING" }, data: { status, reviewedBy: by, reviewedAt: new Date() } });
+  if (!count) redirect("/fiches?traite=deja");
+}
+
+// Le traitement a échoué : la fiche revient dans la liste à valider.
+async function orRelease<T>(id: string, work: () => Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (e) {
+    await prisma.memberSubmission.update({ where: { id }, data: { status: "PENDING", reviewedBy: null, reviewedAt: null } }).catch(() => {});
+    throw e;
+  }
+}
+
 function done() {
   revalidatePath("/fiches");
   revalidatePath("/membres");
@@ -113,13 +130,13 @@ export async function mergeSubmission(formData: FormData) {
   if (fromTitle && member.category !== "CHILD" && !apply.has("category")) data.category = fromTitle;
   // Photo envoyée avec la fiche : elle remplace l'ancienne (badge).
   if (sub.photoUrl) data.photoUrl = sub.photoUrl;
-  await prisma.member.update({ where: { id: memberId }, data });
-  if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
-  await applyResidency(memberId, sub);
-  await addDeclaredChildren({ id: memberId, lastName: (data.lastName as string | undefined) ?? member.lastName }, sub.children);
-  await prisma.memberSubmission.update({
-    where: { id },
-    data: { status: "MERGED", memberId, reviewedBy: user.email, reviewedAt: new Date() },
+  await claim(id, "MERGED", user.email);
+  await orRelease(id, async () => {
+    await prisma.member.update({ where: { id: memberId }, data });
+    if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
+    await applyResidency(memberId, sub);
+    await addDeclaredChildren({ id: memberId, lastName: (data.lastName as string | undefined) ?? member.lastName }, sub.children);
+    await prisma.memberSubmission.update({ where: { id }, data: { memberId } });
   });
   done();
   redirect(`/fiches?traite=fusion`);
@@ -132,43 +149,51 @@ export async function createFromSubmission(formData: FormData) {
   // Fiche d'un enfant remplie par un parent : téléphone et e-mail sont ceux
   // du parent responsable (mêmes règles que la fiche membre de l'intranet).
   const isChild = sub.category === "CHILD";
-  const member = await prisma.member.create({
-    data: {
-      firstName: storeFirstName(sub.firstName),
-      lastName: storeLastName(sub.lastName),
-      phone: isChild ? null : storePhone(sub.phone),
-      email: isChild ? null : sub.email,
-      guardianName: isChild ? sub.guardianName : null,
-      guardianPhone: isChild ? storePhone(sub.phone) : null,
-      birthDate: sub.birthDate,
-      neighborhood: sub.neighborhood,
-      address: sub.address,
-      maritalStatus: sub.maritalStatus,
-      nationality: sub.nationality,
-      title: sub.title,
-      category: sub.category ?? categoryFromTitle(sub.title),
-      professionalStatus: isChild ? null : sub.professionalStatus,
-      functions: isChild ? [] : sub.functions,
-      photoUrl: sub.photoUrl,
-      notes:
-        [
-          sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu la communauté : ${sub.howHeard})` : ""}.` : null,
-          sub.message ? `Fiche envoyée le ${sub.createdAt.toLocaleDateString("fr-FR")} : ${sub.message}` : null,
-        ]
-          .filter(Boolean)
-          .join("\n\n") || null,
-    },
+  // La personne semble déjà connue : on montre sa fiche avant d'en créer une
+  // seconde (« forcer » : ce sont bien deux personnes).
+  if (formData.get("forcer") !== "1") {
+    const category = sub.category ?? categoryFromTitle(sub.title);
+    const contact = (await findDuplicates(sub, undefined, 1)).find((d) => d.score >= 13);
+    const known = contact ?? (await findSamePerson({ firstName: sub.firstName, lastName: sub.lastName, phone: sub.phone, category }));
+    if (known) redirect(`/fiches/${id}?membre=${known.member.id}&erreur=doublon`);
+  }
+  await claim(id, "CREATED", user.email);
+  const suivi = await orRelease(id, async () => {
+    const member = await prisma.member.create({
+      data: {
+        firstName: storeFirstName(sub.firstName),
+        lastName: storeLastName(sub.lastName),
+        phone: isChild ? null : storePhone(sub.phone),
+        email: isChild ? null : sub.email,
+        guardianName: isChild ? sub.guardianName : null,
+        guardianPhone: isChild ? storePhone(sub.phone) : null,
+        birthDate: sub.birthDate,
+        neighborhood: sub.neighborhood,
+        address: sub.address,
+        maritalStatus: sub.maritalStatus,
+        nationality: sub.nationality,
+        title: sub.title,
+        category: sub.category ?? categoryFromTitle(sub.title),
+        professionalStatus: isChild ? null : sub.professionalStatus,
+        functions: isChild ? [] : sub.functions,
+        photoUrl: sub.photoUrl,
+        notes:
+          [
+            sub.isNewcomer ? `Nouveau venu, fiche du ${sub.createdAt.toLocaleDateString("fr-FR")}${sub.howHeard ? ` (a connu la communauté : ${sub.howHeard})` : ""}.` : null,
+            sub.message ? `Fiche envoyée le ${sub.createdAt.toLocaleDateString("fr-FR")} : ${sub.message}` : null,
+          ]
+            .filter(Boolean)
+            .join("\n\n") || null,
+      },
+    });
+    await applyDepartments(member.id, departmentsOf(sub.departments), user.id);
+    await applyResidency(member.id, sub);
+    if (!isChild) await addDeclaredChildren(member, sub.children);
+    await prisma.memberSubmission.update({ where: { id }, data: { memberId: member.id } });
+    // Tout nouvel adulte est confié à un groupe de suivi ; un enfant rejoint l'Écodim.
+    if (isChild) await attachChildToEcodim(member.id);
+    return isChild ? null : assignFollowUp(member.id, user.id);
   });
-  await applyDepartments(member.id, departmentsOf(sub.departments), user.id);
-  await applyResidency(member.id, sub);
-  if (!isChild) await addDeclaredChildren(member, sub.children);
-  await prisma.memberSubmission.update({
-    where: { id },
-    data: { status: "CREATED", memberId: member.id, reviewedBy: user.email, reviewedAt: new Date() },
-  });
-  // Tout nouvel adulte est confié à un groupe de suivi ; un enfant rejoint l'Écodim.
-  if (isChild) await attachChildToEcodim(member.id);
-  const suivi = isChild ? null : await assignFollowUp(member.id, user.id);
   done();
   revalidatePath("/suivi");
   redirect(`/fiches?traite=cree${suivi ? `&suivi=${encodeURIComponent(suivi.leader ?? suivi.group)}` : ""}`);
@@ -177,10 +202,7 @@ export async function createFromSubmission(formData: FormData) {
 export async function rejectSubmission(formData: FormData) {
   const user = await requireAccess("fiches", "edit");
   const id = String(formData.get("id"));
-  await prisma.memberSubmission.update({
-    where: { id },
-    data: { status: "REJECTED", reviewedBy: user.email, reviewedAt: new Date() },
-  });
+  await claim(id, "REJECTED", user.email);
   done();
   redirect(`/fiches?traite=rejet`);
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ImageSlot } from "../_components/image-slot";
 import { LEADERS, RESPONSABLES_MINISTERES } from "../_data/leaders";
 import { PageHero } from "../_components/page-hero";
@@ -45,10 +46,13 @@ export default function EquipePage() {
         ))}
       </div>
 
-      <p className="mt-10 text-sm text-ccr-ink/50">
-        Les fiches des responsables de département seront ajoutées ici dès
-        réception des informations et photos officielles.
-      </p>
+      <div className="mt-12 flex flex-col items-start gap-4 rounded-3xl border border-ccr-ink/10 bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-xl font-bold">Et si vous serviez avec nous ?</h2>
+          <p className="mt-1 text-sm text-ccr-ink/70">Huit départements accueillent toutes les bonnes volontés.</p>
+        </div>
+        <Link href="/departements" className="shrink-0 rounded-full bg-ccr-ink px-5 py-3 text-sm font-semibold text-ccr-cream transition-colors hover:bg-ccr-blue">Trouver mon département</Link>
+      </div>
       </div>
     </main>
   );

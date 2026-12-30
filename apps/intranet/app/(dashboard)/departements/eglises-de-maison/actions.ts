@@ -39,7 +39,7 @@ export async function saveHouseChurch(formData: FormData) {
 
 export async function deleteHouseChurch(formData: FormData) {
   await requireAccess("departements", "edit");
-  await prisma.houseChurch.delete({ where: { id: String(formData.get("id")) } });
+  await prisma.houseChurch.deleteMany({ where: { id: String(formData.get("id")) } });
   revalidatePath("/departements/eglises-de-maison");
   redirect("/departements/eglises-de-maison");
 }

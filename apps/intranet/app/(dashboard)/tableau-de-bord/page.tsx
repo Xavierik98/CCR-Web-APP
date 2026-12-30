@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { Notice } from "@/components/ui";
 import { canEdit, canView, getDisplayName, requireUser } from "@/lib/auth";
+import { duplicateCounts } from "@/lib/quality";
 import { CONTENT_STATUS_LABELS, formatDate, fullName } from "@/lib/labels";
 import { formatOccurrence, nextCulte, upcoming } from "@/lib/programme";
 import { formatDue } from "@/lib/tasks";
@@ -143,6 +144,7 @@ export default async function TableauDeBordPage({
         take: 6,
       })
     : [];
+  const doublons = canEdit(user.role, "membres") ? await duplicateCounts().catch(() => null) : null;
   const rappels = await prisma.task.findMany({
     where: { assigneeId: user.id, doneAt: null },
     orderBy: { dueAt: "asc" },
@@ -228,6 +230,22 @@ export default async function TableauDeBordPage({
       </div>
 
       <PasskeySetup />
+      {doublons && doublons.sure + doublons.check > 0 ? (
+        <Link href="/membres/qualite" className="glass-card mb-5 flex items-center gap-4 rounded-3xl p-4 md:mb-6">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ccr-magenta/10 text-ccr-magenta">
+            <Icon name="users" className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-base font-bold">
+              {doublons.sure ? `${doublons.sure} doublon${doublons.sure > 1 ? "s" : ""} certain${doublons.sure > 1 ? "s" : ""} à fusionner` : "Des fiches se ressemblent"}
+            </span>
+            <span className="block text-sm text-ccr-ink/70">
+              {doublons.check ? `${doublons.check} ressemblance${doublons.check > 1 ? "s" : ""} à vérifier. ` : ""}Les informations sont réunies, rien n&rsquo;est perdu.
+            </span>
+          </span>
+          <Icon name="arrow" className="h-5 w-5 shrink-0 text-ccr-ink/65" />
+        </Link>
+      ) : null}
 
       {erreur === "role" ? <Notice tone="magenta">Votre rôle ne donne pas accès à cette rubrique.</Notice> : null}
 

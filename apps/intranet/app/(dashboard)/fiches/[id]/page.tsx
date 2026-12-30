@@ -72,6 +72,11 @@ export default async function FichePage({
         back={{ href: "/fiches", label: "Fiches à valider" }}
       />
       {erreur === "membre" ? <Notice tone="magenta">Choisissez le membre à mettre à jour.</Notice> : null}
+      {erreur === "doublon" && target && pending ? (
+        <Notice tone="magenta">
+          {fullName(target)} semble déjà inscrit(e). Vérifiez ci-dessous : mettez sa fiche à jour, ou confirmez que ce sont deux personnes différentes.
+        </Notice>
+      ) : null}
       {!pending ? <Notice>Cette fiche a déjà été traitée.</Notice> : null}
       {Array.isArray(sub.children) && sub.children.length ? (
         <Card className="mb-6">
@@ -234,8 +239,9 @@ export default async function FichePage({
           {pending && editable ? (
             <div className="mt-6 flex flex-wrap gap-3 border-t border-ccr-ink/10 pt-5">
               {target ? <Button type="submit">Mettre à jour {fullName(target)}</Button> : null}
+              {erreur === "doublon" ? <input type="hidden" name="forcer" value="1" /> : null}
               <Button type="submit" formAction={createFromSubmission} variant="secondary">
-                Créer un nouveau membre
+                {erreur === "doublon" ? "Deux personnes différentes : créer quand même" : "Créer un nouveau membre"}
               </Button>
               <Button type="submit" formAction={rejectSubmission} variant="danger">
                 Rejeter la fiche

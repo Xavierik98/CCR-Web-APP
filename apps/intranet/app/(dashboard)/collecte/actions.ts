@@ -54,7 +54,7 @@ export async function saveCampaign(formData: FormData) {
 
 export async function deleteCampaign(formData: FormData) {
   await requireAccess("collecte", "edit");
-  await prisma.campaign.delete({ where: { id: String(formData.get("id")) } });
+  await prisma.campaign.deleteMany({ where: { id: String(formData.get("id")) } });
   revalidatePath("/collecte");
   redirect("/collecte");
 }

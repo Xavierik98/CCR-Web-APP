@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
 import { AnnouncementBar } from "./_components/announcement-bar";
 import { BackToTop } from "./_components/back-to-top";
+import { WhatsAppBubble } from "./_components/whatsapp-bubble";
 import { Footer } from "./_components/footer";
 import { Header } from "./_components/header";
 import "./globals.css";
@@ -28,6 +29,9 @@ export const metadata: Metadata = {
     template: "%s | CCR Famille Casablanca",
   },
   description: "Site officiel de la communauté CCR Famille à Casablanca.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://ccr-famille-public.vercel.app"),
+  openGraph: { type: "website", locale: "fr_FR", siteName: "CCR Famille Casablanca", images: ["/images/galerie/photo-14.jpg"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
@@ -42,6 +46,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <WhatsAppBubble />
         <BackToTop />
       </body>
     </html>

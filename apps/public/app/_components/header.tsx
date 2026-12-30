@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { buildWhatsAppLink } from "../_data/whatsapp";
 import { MobileNav } from "./mobile-nav";
+import { NavLink } from "./nav-link";
 
 // Actualités et Galerie retirées du menu (25/11) : déjà présentes sur
 // l'accueil, les pages complètes restent accessibles via "en savoir plus".
 const NAV_LINKS = [
   { href: "/a-propos", label: "À propos" },
-  { href: "/cultes-et-programmes", label: "Rassemblements et programmes" },
+  { href: "/cultes-et-programmes", label: "Programme" },
   { href: "/departements", label: "Départements" },
   { href: "/contact", label: "Contact" },
 ];
@@ -35,17 +36,13 @@ export function Header() {
 
         <nav className="hidden items-center justify-center gap-6 text-sm font-medium md:flex">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="transition-colors hover:text-ccr-magenta"
-            >
+            <NavLink key={link.href} href={link.href}>
               {link.label}
-            </Link>
+            </NavLink>
           ))}
-          <Link href="/faire-un-don" className="font-semibold text-ccr-magenta transition-colors hover:text-ccr-ink">
+          <NavLink href="/faire-un-don" className="font-semibold text-ccr-magenta">
             Faire un don
-          </Link>
+          </NavLink>
         </nav>
 
         <div className="hidden items-center justify-end gap-3 md:flex">
@@ -55,7 +52,7 @@ export function Header() {
           >
             Espace membres
           </a>
-          {/* « Rassemblements et programmes » est déjà dans le menu : le bouton mène à l'aide. */}
+          {/* « Programme » est déjà dans le menu : le bouton mène à l'aide. */}
           <Link
             href="/demande-de-soutien"
             className="btn-aide inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ccr-gold px-5 py-2 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light"

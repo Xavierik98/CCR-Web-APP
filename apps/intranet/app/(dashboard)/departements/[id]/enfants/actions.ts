@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { canEditChildren, ecodimDepartment } from "@/lib/children";
-import { attachChildToEcodim, storeFirstName, storeLastName, storePhone } from "@/lib/members";
+import { attachChildToEcodim, findSamePerson, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 
 const text = (f: FormData, k: string, max = 120) => String(f.get(k) ?? "").trim().slice(0, max) || null;
 
@@ -42,6 +42,12 @@ export async function saveChild(formData: FormData) {
     if (!child) redirect(`${back}?erreur=enfant`);
     await prisma.member.update({ where: { id }, data });
   } else {
+    const known = await findSamePerson({ firstName, lastName, phone: data.guardianPhone, category: "CHILD" });
+    if (known) {
+      await attachChildToEcodim(known.member.id);
+      revalidatePath(back);
+      redirect(`${back}?erreur=connu`);
+    }
     const created = await prisma.member.create({ data: { ...data, category: "CHILD", membershipStatus: "ACTIVE", notes: `Ajouté(e) par l'Écodim le ${new Date().toLocaleDateString("fr-FR")}.` } });
     await attachChildToEcodim(created.id);
   }

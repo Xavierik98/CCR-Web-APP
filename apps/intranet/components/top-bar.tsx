@@ -2,17 +2,17 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "./icons";
-import { NotificationBell } from "./live-notifications";
 
 // Barre en haut de chaque page : retour à la page précédente (sauf sur le
-// tableau de bord) et accès direct au site public.
-export function TopBar({ siteUrl }: { siteUrl: string }) {
+// tableau de bord), puis, avec un menu sur le côté, notifications, choix du
+// menu et accès au site public (la barre haute les contient déjà).
+export function TopBar({ siteUrl, tools }: { siteUrl: string; tools: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const home = pathname === "/tableau-de-bord";
 
   return (
-    <div className={`mb-4 items-center justify-between gap-3 print:hidden md:mb-6 ${home ? "hidden md:flex" : "flex"}`}>
+    <div className={`mb-4 items-center justify-between gap-3 print:hidden md:mb-6 ${home ? (tools ? "hidden md:flex" : "hidden") : "flex"}`}>
       {home ? (
         <span />
       ) : (
@@ -25,8 +25,8 @@ export function TopBar({ siteUrl }: { siteUrl: string }) {
           Retour
         </button>
       )}
-      <div className="hidden items-center gap-3 md:flex">
-      <NotificationBell />
+      <div className={`hidden items-center gap-3 ${tools ? "md:flex" : ""}`}>
+      {tools}
       <a
         href={siteUrl}
         target="_blank"

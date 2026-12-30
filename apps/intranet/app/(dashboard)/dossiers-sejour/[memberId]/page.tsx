@@ -29,7 +29,7 @@ export default async function DossierSejourPage({
       <PageHeader
         title={fullName(member)}
         subtitle={r ? `Dossier de séjour, mis à jour le ${formatDate(r.updatedAt)}${r.updatedBy ? ` par ${r.updatedBy}` : ""}` : "Nouveau dossier de séjour"}
-        back={{ href: "/dossiers-sejour", label: "Dossiers de séjour" }}
+        back={{ href: "/dossiers-sejour", label: "Cartes de séjour" }}
       />
       {enregistre ? <Notice>Dossier enregistré.</Notice> : null}
       {alerts.length ? <div className="mb-4 flex flex-wrap gap-2">{alerts.map((a) => <Badge key={a.key} tone={a.tone}>{a.label}</Badge>)}</div> : null}

@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/login/actions";
 import { Icon } from "./icons";
 import { NotificationBell } from "./live-notifications";
-import { SidebarNav, type NavItem } from "./sidebar-nav";
+import type { NavItem } from "@/lib/menu";
+import { SidebarNav } from "./sidebar-nav";
 
 export function MobileHeader({
   items,
@@ -16,6 +17,7 @@ export function MobileHeader({
   email,
   initials,
   siteUrl,
+  onSearch,
 }: {
   items: NavItem[];
   name: string;
@@ -23,6 +25,7 @@ export function MobileHeader({
   email: string;
   initials: string;
   siteUrl: string;
+  onSearch: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -85,7 +88,7 @@ export function MobileHeader({
         />
 
         {/* Menu content */}
-        <div className={`glass-dark relative z-10 ml-auto flex h-full w-full max-w-xs flex-col overflow-hidden text-ccr-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}>
+        <div className={`menu-sombre glass-dark relative z-10 ml-auto flex h-full w-full max-w-xs flex-col overflow-hidden text-ccr-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}>
           <span aria-hidden="true" className="ccr-sidebar-glow" />
           {/* Header */}
           <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-ccr-cream/10 px-4 pt-[env(safe-area-inset-top)] box-content">
@@ -119,6 +122,9 @@ export function MobileHeader({
 
           {/* Navigation */}
           <div className="relative flex-1 overflow-y-auto px-3 py-3">
+            <button type="button" onClick={() => { setOpen(false); onSearch(); }} className="mb-3 flex w-full items-center gap-3 rounded-2xl bg-white/[0.08] px-4 py-3 text-sm text-ccr-cream/75 ring-1 ring-white/10">
+              <Icon name="search" className="h-5 w-5" /> Rechercher…
+            </button>
             <SidebarNav items={items} onNavigate={() => setOpen(false)} />
           </div>
 

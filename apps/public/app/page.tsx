@@ -30,9 +30,6 @@ const VISION_COLORS = {
   blue: "text-ccr-sky",
 };
 
-// Numéro WhatsApp réel à fournir : tant que la variable n'est pas définie
-// (Vercel > Project Settings > Environment Variables), le bouton ne s'affiche
-// pas plutôt que de pointer vers un faux numéro.
 const WHATSAPP_URL = buildWhatsAppLink(
   "Bonjour CCR Famille, j'aimerais avoir des informations.",
 );
@@ -179,6 +176,8 @@ export default async function HomePage() {
           id="departements"
           className="relative isolate flex min-h-[320px] items-center justify-center overflow-hidden py-12 text-center md:min-h-[420px] md:py-0"
         >
+          {/* Photo derrière la vidéo : la section reste belle si la vidéo ne se charge pas. */}
+          <Image src="/images/galerie/photo-16.jpg" alt="" fill sizes="100vw" className="object-cover" />
           <YoutubeBackground videoId="0INBD8VtAX0" />
           <div className="absolute inset-0 bg-ccr-ink/70" />
           <div className="relative px-6">
@@ -240,12 +239,11 @@ export default async function HomePage() {
             </Marquee>
           </div>
 
-          <Link
-            href="/galerie"
-            className="mt-6 inline-block px-6 text-sm font-semibold text-ccr-magenta hover:underline"
-          >
-            En savoir plus &rarr;
-          </Link>
+          <div className="mx-auto max-w-6xl px-6">
+            <Link href="/galerie" className="mt-6 inline-block text-sm font-semibold text-ccr-magenta hover:underline">
+              Voir toutes les photos &rarr;
+            </Link>
+          </div>
         </section>
       </Reveal>
 

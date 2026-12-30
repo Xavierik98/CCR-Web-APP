@@ -43,3 +43,11 @@ export function residencyAlerts(r: RecordLike, now = Date.now()): ResidencyAlert
   if (r.missingDocuments.length) out.push({ key: "manquants", label: `${r.missingDocuments.length} document(s) manquant(s)`, tone: "gold" });
   return out;
 }
+
+// Statut réel : une carte notée « valide » dont la date est passée est expirée.
+export function effectiveStatus(r: { residencyStatus: string; documentExpiry: Date | null }, now = Date.now()) {
+  return r.residencyStatus === "VALID" && r.documentExpiry && r.documentExpiry.getTime() + 86400000 <= now ? "EXPIRED" : r.residencyStatus;
+}
+
+// Un ressortissant marocain n'a pas besoin de titre de séjour.
+export const NO_CARD_NEEDED = "Marocain(e)";

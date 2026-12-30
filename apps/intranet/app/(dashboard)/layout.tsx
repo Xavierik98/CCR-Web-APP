@@ -1,13 +1,13 @@
 import { prisma } from "@ccr/database";
 import { cookies } from "next/headers";
+import { Suspense } from "react";
 import { WelcomeSplash } from "@/components/splash";
-import { AppSidebar, MENU_COOKIE } from "@/components/app-sidebar";
+import { AppShell } from "@/components/app-shell";
 import { IdleLogout } from "@/components/idle-logout";
 import { LiveNotifications } from "@/components/live-notifications";
-import { MobileHeader } from "@/components/mobile-header";
 import { Pwa } from "@/components/pwa";
-import { type NavItem } from "@/components/sidebar-nav";
-import { TopBar } from "@/components/top-bar";
+import { SubmitGuard } from "@/components/submit-guard";
+import { MENU_COOKIE, STYLE_COOKIE, TONE_COOKIE, readStyle, readTone, type NavItem } from "@/lib/menu";
 import { ROLE_LABELS, canEdit, canView, getDisplayName, requireUser, type Module } from "@/lib/auth";
 import { seesFollowUp } from "@/lib/follow-up";
 import { canManageAnnouncements } from "@/lib/announcements";
@@ -40,7 +40,7 @@ const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
   { group: "Gestion", href: "/taches", label: "Tâches des responsables", icon: "list", module: "taches" },
   { group: "Gestion", href: "/besoins", label: "États de besoin", icon: "list", module: "besoins" },
   { group: "Gestion", href: "/accompagnement-social/demandes", label: "Accompagnement social", icon: "heart", module: "social" },
-  { group: "Gestion", href: "/dossiers-sejour", label: "Dossiers de séjour", icon: "inbox", module: "sejour" },
+  { group: "Gestion", href: "/dossiers-sejour", label: "Cartes de séjour", icon: "card", module: "sejour" },
   { group: "Gestion", href: "/utilisateurs", label: "Accès et rôles", icon: "key", module: "utilisateurs" },
   { group: "Gestion", href: "/utilisateurs/connexions", label: "Connexions", icon: "activity", module: "utilisateurs" },
   { group: "Mon compte", href: "/securite", label: "Face ID et sécurité", icon: "shield" },
@@ -101,11 +101,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
               : undefined,
     }),
   );
-  const initials = name.initials;
-  const collapsed = (await cookies()).get(MENU_COOKIE)?.value === "reduit";
+  const jar = await cookies();
+  const menu = {
+    style: readStyle(jar.get(STYLE_COOKIE)?.value),
+    tone: readTone(jar.get(TONE_COOKIE)?.value),
+    collapsed: jar.get(MENU_COOKIE)?.value === "reduit",
+  };
 
   return (
-    <div data-shell className="relative min-h-screen md:flex print:bg-white">
+    <div data-shell className="relative min-h-screen print:bg-white">
       {/* Fond : halos flous des couleurs du logo, derrière le verre. */}
       <div aria-hidden="true" className="ccr-ambient print:hidden">
         <span className="a1" />
@@ -117,12 +121,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <Pwa offerInstall />
       <WelcomeSplash name={name.first} />
       <LiveNotifications />
-      <MobileHeader items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} siteUrl={SITE_URL} />
-      <AppSidebar items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} initialCollapsed={collapsed} />
-      <main className="relative z-[1] min-w-0 flex-1 px-4 py-4 md:px-8 md:py-6 print:p-0">
-        <TopBar siteUrl={SITE_URL} />
+      <Suspense>
+        <SubmitGuard />
+      </Suspense>
+      <AppShell items={items} person={{ name: name.full, role: ROLE_LABELS[user.role], email: user.email, initials: name.initials }} siteUrl={SITE_URL} initial={menu}>
         {children}
-      </main>
+      </AppShell>
     </div>
   );
 }

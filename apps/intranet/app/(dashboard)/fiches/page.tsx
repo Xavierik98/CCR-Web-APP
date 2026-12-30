@@ -19,6 +19,7 @@ const TRAITE: Record<string, string> = {
   fusion: "La fiche a été fusionnée avec le membre existant.",
   cree: "Un nouveau membre a été créé à partir de la fiche.",
   rejet: "La fiche a été rejetée.",
+  deja: "Cette fiche venait déjà d'être traitée.",
 };
 
 export default async function FichesPage({
@@ -58,7 +59,7 @@ export default async function FichesPage({
         title="Fiches à valider"
         subtitle="Les membres remplissent eux-mêmes leur fiche. Rien n'est enregistré avant votre validation."
       />
-      {traite && TRAITE[traite] ? (
+      {traite && Object.hasOwn(TRAITE, traite) ? (
         <Notice>
           {TRAITE[traite]}
           {suivi ? ` Son suivi est confié à ${suivi}.` : ""}

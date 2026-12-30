@@ -7,6 +7,9 @@ import { Reveal } from "../_components/reveal";
 import { RevealText } from "../_components/reveal-text";
 import { ACCES_TRAM, ADRESSE, MAPS_DIRECTIONS_URL, MAPS_EMBED_SRC } from "../_data/contact";
 import { PROGRAMME } from "../_data/programme";
+import { buildWhatsAppLink } from "../_data/whatsapp";
+
+const WHATSAPP_URL = buildWhatsAppLink("Bonjour, je vous contacte depuis la page Contact du site de CCR Famille.");
 
 export const metadata: Metadata = {
   title: "Nous trouver et contact",
@@ -113,8 +116,15 @@ export default function ContactPage() {
               {
                 icon: "mail" as const,
                 color: "bg-ccr-ink text-ccr-cream",
-                titre: "Coordonnées",
-                body: "À venir. Écrivez-nous avec le formulaire.",
+                titre: "Nous écrire",
+                body: (
+                  <>
+                    Avec le formulaire, ou directement :
+                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-ccr-magenta hover:underline">
+                      Écrire sur WhatsApp &rarr;
+                    </a>
+                  </>
+                ),
               },
             ].map((row, i) => (
               <div key={row.titre} className={i ? "mt-3 border-t border-ccr-ink/10 pt-3 sm:mt-5 sm:pt-5" : ""}>

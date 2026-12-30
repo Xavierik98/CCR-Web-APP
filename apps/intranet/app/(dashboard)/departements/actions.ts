@@ -4,6 +4,7 @@ import { prisma, type DayOfWeek, type DepartmentEventType } from "@ccr/database"
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { closePersonTasks } from "@/lib/task-links";
 import { DAYS, EVENT_TYPES, canManageDepartment } from "@/lib/department-programme";
 import { canManageAnnouncements } from "@/lib/announcements";
 
@@ -34,7 +35,7 @@ export async function saveDepartment(formData: FormData) {
 
 export async function deleteDepartment(formData: FormData) {
   await requireAccess("departements", "edit");
-  await prisma.department.delete({ where: { id: String(formData.get("id")) } });
+  await prisma.department.deleteMany({ where: { id: String(formData.get("id")) } });
   revalidatePath("/departements");
   redirect("/departements");
 }
@@ -103,7 +104,8 @@ export async function setGroupMember(formData: FormData) {
   const memberId = text(formData, "memberId");
   const remove = formData.get("remove") === "1";
   if (memberId) {
-    await prisma.member.update({ where: { id: memberId }, data: { groupId: remove ? null : groupId } });
+    const m = await prisma.member.update({ where: { id: memberId }, data: { groupId: remove ? null : groupId }, select: { firstName: true, lastName: true } });
+    if (!remove) await closePersonTasks(m, ["confier"]);
   }
   revalidatePath(`/departements/groupes/${groupId}`);
   redirect(`/departements/groupes/${groupId}`);
@@ -111,7 +113,7 @@ export async function setGroupMember(formData: FormData) {
 
 export async function deleteGroup(formData: FormData) {
   await requireAccess("departements", "edit");
-  await prisma.group.delete({ where: { id: String(formData.get("id")) } });
+  await prisma.group.deleteMany({ where: { id: String(formData.get("id")) } });
   revalidatePath("/departements");
   redirect("/departements");
 }
@@ -143,7 +145,7 @@ export async function deleteDepartmentEvent(formData: FormData) {
   const id = String(formData.get("id"));
   const event = await prisma.departmentEvent.findUniqueOrThrow({ where: { id } });
   await requireManager(event.departmentId);
-  await prisma.departmentEvent.delete({ where: { id } });
+  await prisma.departmentEvent.deleteMany({ where: { id } });
   revalidatePath(`/departements/${event.departmentId}`);
   redirect(`/departements/${event.departmentId}?enregistre=1`);
 }
@@ -191,7 +193,8 @@ export async function setMemberSubgroup(formData: FormData) {
   await requireManager(ms.departmentId);
   const sg = text(formData, "subgroupId");
   const subgroupId = sg && (await prisma.departmentSubgroup.findFirst({ where: { id: sg, departmentId: ms.departmentId } })) ? sg : null;
-  await prisma.departmentMembership.update({ where: { id: membershipId }, data: { subgroupId } });
+  const updated = await prisma.departmentMembership.update({ where: { id: membershipId }, data: { subgroupId }, select: { member: { select: { firstName: true, lastName: true } } } });
+  if (subgroupId) await closePersonTasks(updated.member, ["integrer"]);
   revalidatePath(`/departements/${ms.departmentId}`);
   redirect(`/departements/${ms.departmentId}?enregistre=1#groupes`);
 }

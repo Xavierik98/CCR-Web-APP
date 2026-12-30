@@ -12,6 +12,7 @@ export function YoutubeBackground({ videoId }: { videoId: string }) {
         title=""
         allow="autoplay; encrypted-media"
         aria-hidden="true"
+        loading="lazy"
         className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2"
       />
     </div>

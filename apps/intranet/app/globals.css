@@ -268,3 +268,47 @@ form:not(:has(select[name="category"] option[value="CHILD"]:checked)) .si-enfant
     font-size: 16px !important;
   }
 }
+
+/* Envoi en cours : le bouton le montre et ne réagit plus. */
+form[data-busy] button[type="submit"] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* ------------------------------------------------------------------
+   Menus : la teinte (sombre ou claire) ne change que ces variables.
+   ------------------------------------------------------------------ */
+:root,
+.menu-sombre {
+  --nav: 250 249 246;
+  --nav-accent: 242 201 77;
+}
+.menu-clair {
+  --nav: 32 28 22;
+  --nav-accent: 154 106 12;
+}
+.nav-panel {
+  color: rgb(var(--nav));
+  background: linear-gradient(180deg, rgba(32, 28, 22, 0.86) 0%, rgba(32, 28, 22, 0.8) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgb(var(--nav) / 0.12);
+  box-shadow: inset 0 1px 0 rgba(250, 249, 246, 0.1), 0 24px 60px -20px rgba(32, 28, 22, 0.55);
+}
+.menu-clair .nav-panel,
+.menu-clair.nav-panel {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 #fff, 0 20px 50px -22px rgba(32, 28, 22, 0.35);
+}
+.menu-clair .ccr-sidebar-glow { opacity: 0.35; }
+/* Panneau posé sur un autre panneau (sous-menu) : presque opaque pour rester lisible. */
+.nav-panel.nav-pop { background: rgb(32, 28, 22); }
+.menu-clair .nav-panel.nav-pop { background: #fff; }
+@keyframes ccr-pop {
+  from { opacity: 0; transform: scale(0.96); }
+}
+.nav-pop, .ccr-pop { animation: ccr-pop 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-pop, .ccr-pop { animation: none; }
+}

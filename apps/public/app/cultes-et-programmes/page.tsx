@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { RevealText } from "../_components/reveal-text";
 import { PROGRAMME } from "../_data/programme";
+import { NextMeeting } from "./_components/next-meeting";
 import { ProgrammeTimeline } from "./_components/programme-timeline";
 
 export const metadata: Metadata = {
-  title: "Rassemblements et programmes",
+  title: "Programme",
   description:
     "Horaires des rassemblements, prières et réunions de la semaine à CCR Famille, Casablanca.",
 };
@@ -63,10 +64,10 @@ export default function CultesEtProgrammesPage() {
         />
       ))}
 
-      <section className="relative mx-auto max-w-3xl px-6 pb-16 pt-24 text-center">
+      <section className="relative mx-auto max-w-3xl px-6 pb-10 pt-16 text-center md:pb-14 md:pt-20">
         <span className="inline-flex items-center gap-2 rounded-full border border-ccr-cream/20 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-ccr-gold-light">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-ccr-gold-light" />
-          Rassemblements &amp; programmes
+          Programme
         </span>
         <RevealText
           as="h1"
@@ -77,9 +78,10 @@ export default function CultesEtProgrammesPage() {
           Prière, enseignement, communion fraternelle : chaque jour a son
           rendez-vous. Cliquez sur un rendez-vous pour nous écrire à son sujet.
         </p>
+        <NextMeeting />
       </section>
 
-      <section className="relative mx-auto max-w-6xl px-6 pb-32 pt-8">
+      <section className="relative mx-auto max-w-6xl px-6 pb-20 pt-4 md:pb-28">
         <ProgrammeTimeline items={PROGRAMME} />
       </section>
     </main>

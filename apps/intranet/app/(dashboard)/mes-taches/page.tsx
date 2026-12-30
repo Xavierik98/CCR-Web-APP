@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@ccr/database";
-import { Badge, Button, Card, Notice, PageHeader } from "@/components/ui";
+import { TaskCard } from "@/components/task-card";
+import { TaskNotice } from "@/components/task-notice";
+import { Button, Card, Notice, PageHeader } from "@/components/ui";
 import { RemindButton } from "@/components/remind-button";
 import { requireUser } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
@@ -12,10 +14,10 @@ import { renewCalendarToken, toggleTask } from "../taches/actions";
 export default async function MesTachesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ agenda?: string }>;
+  searchParams: Promise<{ agenda?: string; faite?: string; rouverte?: string }>;
 }) {
   const user = await requireUser();
-  const { agenda } = await searchParams;
+  const { agenda, faite, rouverte } = await searchParams;
   const [me, tasks] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { calendarToken: true } }),
     prisma.task.findMany({
@@ -29,13 +31,13 @@ export default async function MesTachesPage({
   const relances = user.role === "TREASURER" ? await pledgesToRemind() : [];
   const origin = await siteOrigin();
   const feed = me.calendarToken ? `${origin}/agenda/${me.calendarToken}` : null;
-  const now = new Date();
   const open = tasks.filter((t) => !t.doneAt);
-  const finished = tasks.filter((t) => t.doneAt);
+  const finished = tasks.filter((t) => t.doneAt).sort((a, b) => b.doneAt!.getTime() - a.doneAt!.getTime());
 
   return (
     <>
       <PageHeader title="Mes tâches" subtitle="Les tâches qui vous sont confiées, avec leur échéance." />
+      <TaskNotice done={faite} reopened={rouverte} back="/mes-taches" />
       {agenda ? <Notice>Lien d&rsquo;agenda créé. Ajoutez-le une seule fois à votre agenda : les nouvelles tâches y apparaîtront seules.</Notice> : null}
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
@@ -71,49 +73,28 @@ export default async function MesTachesPage({
               <p className="text-sm text-ccr-ink/70">Aucune tâche en cours.</p>
             </Card>
           ) : (
-            open.map((t) => {
-              const late = t.dueAt < now;
-              return (
-                <Card key={t.id} className={late ? "border-ccr-magenta/40" : ""}>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-base font-bold md:text-lg">{t.title}</p>
-                      <p className={`text-sm ${late ? "font-semibold text-ccr-magenta" : "text-ccr-ink/70"}`}>
-                        {formatDue(t.dueAt)} {late ? <Badge tone="magenta">En retard</Badge> : null}
-                      </p>
-                      {t.description ? (
-                        <p className="mt-2 whitespace-pre-line text-sm text-ccr-ink/80">
-                          {t.description.split("\n").map((line, i) => {
-                            const link = line.match(/^Détail : (\/\S+)$/);
-                            return (
-                              <span key={i} className="block">
-                                {link ? (
-                                  <Link href={link[1]} className="font-semibold text-ccr-magenta hover:underline">Voir le détail</Link>
-                                ) : (
-                                  line
-                                )}
-                              </span>
-                            );
-                          })}
-                        </p>
-                      ) : null}
-                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
-                        <a href={googleCalendarUrl(t)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
-                          Ajouter à Google Agenda
-                        </a>
-                        <a href={`/taches/${t.id}/ics`} className="text-ccr-blue hover:underline">
-                          Télécharger pour Outlook ou iPhone (.ics)
-                        </a>
-                      </div>
-                    </div>
-                    <form action={toggleTask} className="shrink-0">
-                      <input type="hidden" name="id" value={t.id} />
-                      <Button type="submit" className="w-full sm:w-auto">C&rsquo;est fait</Button>
-                    </form>
-                  </div>
-                </Card>
-              );
-            })
+            open.map((t) => (
+              <TaskCard
+                key={t.id}
+                task={t}
+                actions={
+                  <form action={toggleTask} className="w-full sm:w-auto">
+                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="etat" value="faite" />
+                    <Button type="submit" className="w-full sm:w-auto">C&rsquo;est fait</Button>
+                  </form>
+                }
+              >
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+                  <a href={googleCalendarUrl(t)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
+                    Ajouter à Google Agenda
+                  </a>
+                  <a href={`/taches/${t.id}/ics`} className="text-ccr-blue hover:underline">
+                    Télécharger pour Outlook ou iPhone (.ics)
+                  </a>
+                </div>
+              </TaskCard>
+            ))
           )}
 
           {finished.length > 0 ? (
@@ -122,9 +103,13 @@ export default async function MesTachesPage({
               <ul className="mt-3 divide-y divide-ccr-ink/5">
                 {finished.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span className="text-ccr-ink/70 line-through">{t.title}</span>
-                    <form action={toggleTask}>
+                    <span className="min-w-0">
+                      <span className="block text-ccr-ink/70">{t.title}</span>
+                      <span className="block text-xs text-ccr-ink/65">Terminée {formatDue(t.doneAt!)}</span>
+                    </span>
+                    <form action={toggleTask} className="shrink-0">
                       <input type="hidden" name="id" value={t.id} />
+                      <input type="hidden" name="etat" value="ouvrir" />
                       <button type="submit" className="text-xs font-semibold text-ccr-blue hover:underline">Rouvrir</button>
                     </form>
                   </li>

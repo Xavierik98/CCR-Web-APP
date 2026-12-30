@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../_components/icon";
-import { ACCENTS, type ProgrammeItem } from "../../_data/programme";
+import { ACCENTS, lieu, type ProgrammeItem } from "../../_data/programme";
 import { buildWhatsAppLink } from "../../_data/whatsapp";
 import { AnalogClock } from "./analog-clock";
 
@@ -21,7 +21,7 @@ const THEME: Record<
     ring: "ring-ccr-gold/40",
   },
   magenta: {
-    hex: "#DA2979",
+    hex: "#E06BA0",
     glow: "from-ccr-magenta/45",
     overlay: "from-ccr-ink via-ccr-ink/40 to-ccr-magenta/25",
     button: "bg-ccr-magenta text-ccr-cream hover:brightness-110",
@@ -111,7 +111,7 @@ function TimelineRow({
         <p className={`text-[10px] font-semibold uppercase tracking-[0.12em] md:text-xs md:tracking-[0.2em] ${accent.text}`}>
           {item.horaire}
         </p>
-        <h2 className="mt-1 bg-gradient-to-b from-ccr-cream via-ccr-cream to-ccr-cream/40 bg-clip-text font-display text-2xl font-black leading-tight text-transparent md:mt-2 md:text-6xl">
+        <h2 className="mt-1 bg-gradient-to-b from-ccr-cream via-ccr-cream to-ccr-cream/70 bg-clip-text font-display text-2xl font-black leading-tight text-transparent md:mt-2 md:text-6xl">
           {item.jour}
         </h2>
         <ul className="mt-2 space-y-1.5 text-ccr-cream/85 md:mt-5 md:space-y-3">
@@ -127,7 +127,7 @@ function TimelineRow({
           ) : null}
           <li className="hidden gap-3 md:flex">
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: theme.hex }} />
-            <span>Salle de réunion CCR Casablanca</span>
+            <span>{lieu(item)}</span>
           </li>
         </ul>
         <button
@@ -165,11 +165,12 @@ function TimelineRow({
               />
               <div className={`absolute inset-0 bg-gradient-to-t ${theme.overlay}`} />
               {featured ? (
-                <span className="absolute right-2 top-2 rounded-full bg-ccr-gold px-2 py-0.5 text-[9px] font-semibold text-ccr-ink md:right-4 md:top-4 md:px-3 md:py-1 md:text-xs">
-                  Rassemblement principal
+                <span className="absolute right-2 top-2 whitespace-nowrap rounded-full bg-ccr-gold px-2 py-0.5 text-[9px] font-semibold text-ccr-ink md:right-4 md:top-4 md:px-3 md:py-1 md:text-xs">
+                  <span className="md:hidden">Principal</span>
+                  <span className="hidden md:inline">Rassemblement principal</span>
                 </span>
               ) : null}
-              <div className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg md:left-4 md:top-4 md:h-10 md:w-10 md:rounded-xl ${accent.bg} ${accent.text} backdrop-blur`}>
+              <div className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg md:left-4 md:top-4 md:h-10 md:w-10 md:rounded-xl bg-ccr-ink/70 ${accent.text} backdrop-blur`}>
                 <Icon name={item.icon} className="h-4 w-4 md:h-5 md:w-5" />
               </div>
             </div>
@@ -184,7 +185,7 @@ function TimelineRow({
                 <p className="font-display text-xl font-black text-ccr-cream [font-variant-numeric:lining-nums] md:text-4xl">
                   {debut}
                 </p>
-                <p className="text-[10px] text-ccr-cream/50 md:text-sm">jusqu&rsquo;à {fin}</p>
+                <p className="text-[10px] text-ccr-cream/70 md:text-sm">jusqu&rsquo;à {fin}</p>
               </div>
             </div>
             <div className="mx-6 hidden h-px bg-gradient-to-r from-transparent via-ccr-cream/15 to-transparent md:block" />
@@ -246,7 +247,7 @@ export function ProgrammeTimeline({ items }: { items: readonly ProgrammeItem[] }
           style={{ height: `${progress * 100}%` }}
         />
 
-        <ol className="space-y-10 md:space-y-40">
+        <ol className="space-y-10 md:space-y-24">
           {items.map((item, index) => (
             <TimelineRow
               key={item.titre}

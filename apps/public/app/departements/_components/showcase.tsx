@@ -174,7 +174,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
   const choisi = resultat && "index" in resultat ? departements[resultat.index] : null;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#FAF9F6_0%,#FAF9F6_36%,#4FB9ED_74%,#4174B6_100%)] pb-14 pt-10 md:pb-16 md:pt-12">
+    <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#FAF9F6_0%,#FDF3DC_38%,#E6F4FC_72%,#FAF9F6_100%)] pb-14 pt-10 md:pb-20 md:pt-12">
       {/* Halos aux couleurs du logo, qui respirent lentement. */}
       <span aria-hidden="true" className="dept-halo absolute -left-32 top-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-ccr-magenta/25 blur-[110px]" />
       <span aria-hidden="true" className="dept-halo absolute -right-24 top-64 -z-10 h-[26rem] w-[26rem] rounded-full bg-ccr-gold-light/30 blur-[110px] [animation-delay:-6s]" />
@@ -202,7 +202,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
             <label htmlFor="dept-q" className="sr-only">
               Ce qui vous passionne
             </label>
-            <div className="relative min-w-0 flex-1">
+            <div className="relative min-w-0 flex-1 overflow-hidden">
               <input
                 id="dept-q"
                 value={query}
@@ -216,7 +216,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
                 className="w-full bg-transparent py-3 text-left text-base text-ccr-ink outline-none sm:text-xl"
               />
               {query === "" ? (
-                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-base text-ccr-ink/55 sm:text-xl">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center whitespace-nowrap text-base text-ccr-ink/65 sm:text-xl">
                   {focus ? "Par exemple : je joue de la guitare" : exemple}
                   {!focus ? <span className="dept-caret ml-0.5 inline-block h-6 w-[2px] bg-ccr-ink/60" /> : null}
                 </span>
@@ -225,7 +225,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
             <button
               type="submit"
               disabled={!query.trim()}
-              className="shrink-0 rounded-full bg-ccr-ink px-5 py-3 text-sm font-bold text-ccr-cream transition-all enabled:hover:bg-ccr-blue disabled:bg-ccr-ink/30 sm:px-7 sm:text-base"
+              className="shrink-0 rounded-full bg-ccr-ink px-5 py-3 text-sm font-bold text-ccr-cream transition-all enabled:hover:bg-ccr-blue disabled:bg-ccr-ink/70 sm:px-7 sm:text-base"
             >
               Trouver
             </button>
@@ -255,7 +255,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
               className="inline-flex items-center gap-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream shadow-lg transition-transform hover:-translate-y-0.5"
             >
               <span className="text-ccr-gold-light">Pour vous :</span> {choisi.nom}
-              <span className="text-ccr-cream/60">· Rejoindre &rarr;</span>
+              <span className="text-ccr-cream/75">Rejoindre &rarr;</span>
             </a>
           ) : resultat && "aucun" in resultat ? (
             <p className="text-sm font-semibold text-ccr-ink">
@@ -338,7 +338,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
           >
             &larr;
           </button>
-          <div className="flex items-center gap-1.5 rounded-full bg-white/25 px-3 py-2 backdrop-blur">
+          <div className="flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-2 shadow-lg backdrop-blur">
             {departements.map((d, i) => (
               <button
                 key={d.nom}
@@ -349,7 +349,7 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
                 }}
                 aria-label={d.nom}
                 aria-current={i === active}
-                className={`h-2 rounded-full transition-all duration-500 ${i === active ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`}
+                className={`h-2 rounded-full transition-all duration-500 ${i === active ? `w-6 ${COULEURS[d.couleur].bar}` : "w-2 bg-ccr-ink/25 hover:bg-ccr-ink/50"}`}
               />
             ))}
           </div>
@@ -375,9 +375,8 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
 function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean; numero: number; total: number }) {
   const c = COULEURS[d.couleur];
   const href = joinLink(d.nom);
-  const external = href.startsWith("http");
   return (
-    <article className="overflow-hidden rounded-[28px] border-[6px] border-white/70 bg-ccr-cream shadow-[0_40px_80px_-30px_rgba(32,28,22,0.6)]">
+    <article className="overflow-hidden rounded-[28px] border-[6px] border-white bg-ccr-cream shadow-[0_40px_80px_-30px_rgba(32,28,22,0.6)]">
       <header className="flex items-center justify-between border-b border-ccr-ink/5 px-5 py-3 sm:px-7">
         <div className="flex items-center gap-2">
           <span className={`flex h-8 w-8 items-center justify-center rounded-full ${c.pastille}`}>
@@ -385,7 +384,7 @@ function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean
           </span>
           <span className="font-display text-sm font-black tracking-tight">{d.nom}</span>
         </div>
-        <span aria-hidden="true" className="font-display text-xs font-black tabular-nums text-ccr-ink/35">
+        <span aria-hidden="true" className="font-display text-xs font-black tabular-nums text-ccr-ink/65">
           {String(numero).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
       </header>
@@ -396,7 +395,7 @@ function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean
           {/* Grand mot qui déborde de la photo sur le texte. */}
           <span
             aria-hidden="true"
-            className={`absolute -bottom-2 left-4 whitespace-nowrap font-display font-black leading-none tracking-tighter text-ccr-cream drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:-bottom-4 ${d.accroche.length > 8 ? "text-[3.1rem] sm:text-[5.4rem]" : "text-[4.25rem] sm:text-[7.5rem]"}`}
+            className={`absolute bottom-3 left-4 whitespace-nowrap font-display font-black leading-none tracking-tighter text-ccr-cream drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)] sm:bottom-5 sm:left-6 ${d.accroche.length > 8 ? "text-[3rem] sm:text-[4.4rem]" : "text-[4rem] sm:text-[6.5rem]"}`}
           >
             {d.accroche}
           </span>
@@ -410,11 +409,11 @@ function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean
           <div className="mt-5 space-y-3">
             <a
               href={href}
-              target={external ? "_blank" : undefined}
-              rel={external ? "noopener noreferrer" : undefined}
+              target="_blank"
+              rel="noopener noreferrer"
               tabIndex={actif ? 0 : -1}
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ccr-ink px-5 py-3 text-sm font-bold text-ccr-cream transition-colors hover:bg-ccr-blue"
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-[filter] hover:brightness-110 ${c.bouton}`}
             >
               Rejoindre ce département <span aria-hidden="true">&rarr;</span>
             </a>

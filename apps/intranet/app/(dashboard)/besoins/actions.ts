@@ -109,7 +109,7 @@ export async function deleteNeed(formData: FormData) {
   const id = String(formData.get("id"));
   const n = await prisma.needsStatement.findUniqueOrThrow({ where: { id } });
   if (!canEdit(user.role, "besoins") && !(n.createdBy === user.email && n.status === "SUBMITTED")) redirect(`/besoins/${id}?erreur=verrouille`);
-  await prisma.needsStatement.delete({ where: { id } });
+  await prisma.needsStatement.deleteMany({ where: { id } });
   refresh();
   redirect("/besoins?supprime=1");
 }

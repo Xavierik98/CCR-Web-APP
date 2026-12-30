@@ -64,7 +64,7 @@ export async function moveLesson(formData: FormData) {
 export async function deleteLesson(formData: FormData) {
   const l = await prisma.ecodimLesson.findUniqueOrThrow({ where: { id: String(formData.get("id")) } });
   await requireManager(l.departmentId);
-  await prisma.ecodimLesson.delete({ where: { id: l.id } });
+  await prisma.ecodimLesson.deleteMany({ where: { id: l.id } });
   back(l.departmentId);
 }
 

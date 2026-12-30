@@ -88,3 +88,9 @@ export function formatDue(d: Date) {
     timeZone: "Africa/Casablanca",
   });
 }
+
+// Jour et heure de Casablanca, au format des champs « date » et « time ».
+export function casablancaParts(d: Date) {
+  const [day, time] = d.toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" }).split(" ");
+  return { day, time: time.slice(0, 5) };
+}

@@ -10,6 +10,17 @@ const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 const TITLE_WORDS = new Set(["ancien", "ancienne", "maman", "papa", "respo", "pasteur", "pp", "diaco", "diacre", "mme", "mr", "couple", "frere", "soeur"]);
 const words = (first: string, last: string) => [...new Set(plain(`${first} ${last}`).split(/[^a-z0-9]+/).filter((w) => w.length >= 2 && !TITLE_WORDS.has(w)))];
 
+// Une seule lettre d'écart (« Kouassi » et « Kouasi »), sur des mots assez
+// longs pour que ce soit une faute de frappe.
+function almost(a: string, b: string) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const [x, y] = [a.slice(i), b.slice(i)];
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+}
+
 export type Fiche = Pick<Member, "id" | "title" | "firstName" | "lastName" | "phone" | "email" | "birthDate" | "category" | "membershipStatus" | "neighborhood" | "createdAt"> & { filled: number; presences: number; account: boolean };
 export type Pair = { key: string; keep: Fiche; remove: Fiche; reasons: string[]; sure: boolean };
 
@@ -53,9 +64,11 @@ export async function findAllDuplicates(): Promise<Pair[]> {
       const a = list[i];
       const b = list[j];
       const common = a.words.filter((w) => b.words.includes(w)).length;
-      if (!common) continue;
+      const near = common + a.words.filter((w) => !b.words.includes(w) && b.words.some((v) => !a.words.includes(v) && almost(w, v))).length;
+      if (!near) continue;
       const sameName = common === a.words.length && common === b.words.length;
-      const included = common === Math.min(a.words.length, b.words.length);
+      const typo = !sameName && near >= 2 && near === a.words.length && near === b.words.length;
+      const included = near === Math.min(a.words.length, b.words.length);
       const samePhone = !!a.phone && a.phone === b.phone;
       const sameEmail = !!a.email && a.email === b.email;
       const sameBirth = !!a.birth && a.birth === b.birth;
@@ -64,14 +77,14 @@ export async function findAllDuplicates(): Promise<Pair[]> {
       // personnes (souvent de la même famille).
       if ((a.birth && b.birth && !sameBirth) || child) continue;
       const contact = samePhone || sameEmail;
-      const likely = (sameName && common >= 2) || (included && (contact || sameBirth));
+      const likely = (sameName && common >= 2) || typo || (included && (contact || sameBirth));
       if (!likely) continue;
       const key = pairKey(a.fiche.id, b.fiche.id);
       if (ignored.has(key)) continue;
       const differentPhones = !!a.phone && !!b.phone && !samePhone;
       const sure = sameName && common >= 2 && (contact || sameBirth) && !(differentPhones && !sameEmail) && !(a.fiche.account && b.fiche.account);
       const reasons = [
-        sameName ? "même nom complet" : "noms proches",
+        sameName ? "même nom complet" : typo ? "une lettre d'écart" : "noms proches",
         samePhone ? "même téléphone" : differentPhones ? "téléphones différents" : null,
         sameEmail ? "même e-mail" : null,
         sameBirth ? "même date de naissance" : null,
@@ -84,6 +97,13 @@ export async function findAllDuplicates(): Promise<Pair[]> {
     }
   }
   return pairs.sort((x, y) => Number(y.sure) - Number(x.sure) || x.keep.lastName.localeCompare(y.keep.lastName, "fr"));
+}
+
+// Ce qui reste à trier, pour l'alerte du tableau de bord.
+export async function duplicateCounts() {
+  const pairs = await findAllDuplicates();
+  const sure = pairs.filter((p) => p.sure).length;
+  return { sure, check: pairs.length - sure };
 }
 
 const QUARTIERS = new Map(QUARTIERS_CASABLANCA.map((q) => [plain(q).replace(/[^a-z0-9]/g, ""), q as string]));

@@ -10,6 +10,7 @@ import { saveChild } from "./actions";
 export const dynamic = "force-dynamic";
 
 const ERREURS: Record<string, string> = {
+  connu: "Cet enfant est déjà inscrit : sa fiche figure dans la liste, aucune seconde fiche n'a été créée.",
   nom: "Le prénom (et le nom s'il est rempli) doit contenir au moins 2 lettres, sans chiffres.",
   telephone: "Le téléphone du parent n'est pas valide. Exemple : 06 12 34 56 78.",
   parent: "Le parent choisi n'existe pas.",

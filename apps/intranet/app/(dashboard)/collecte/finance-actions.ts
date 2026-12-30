@@ -55,7 +55,7 @@ export async function saveCollection(formData: FormData) {
 
 export async function deleteCollection(formData: FormData) {
   await requireAccess("collecte", "edit");
-  await prisma.serviceCollection.delete({ where: { id: String(formData.get("id")) } });
+  await prisma.serviceCollection.deleteMany({ where: { id: String(formData.get("id")) } });
   refresh();
   redirect("/collecte/offrandes?supprime=1");
 }

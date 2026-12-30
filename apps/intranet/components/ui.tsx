@@ -143,13 +143,14 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
 
 export function Notice({ children, tone = "gold" }: { children: ReactNode; tone?: "gold" | "magenta" }) {
   return (
-    <p
+    <div
+      role="status"
       className={`mb-6 rounded-2xl border-l-4 px-4 py-3 text-sm ${
         tone === "gold" ? "border-ccr-gold bg-ccr-gold/10 text-ccr-ink" : "border-ccr-magenta bg-ccr-magenta/10 text-ccr-magenta"
       }`}
     >
       {children}
-    </p>
+    </div>
   );
 }
 

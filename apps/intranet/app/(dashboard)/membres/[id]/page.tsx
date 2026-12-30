@@ -34,13 +34,13 @@ export default async function MembrePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ enregistre?: string; erreur?: string; fusionne?: string; revoque?: string; doublon?: string }>;
+  searchParams: Promise<{ enregistre?: string; erreur?: string; fusionne?: string; revoque?: string; doublon?: string; homonyme?: string }>;
 }) {
   const user = await requireAccess("membres");
   const editable = canEdit(user.role, "membres");
   const isSuperAdmin = user.role === "SUPER_ADMIN";
   const { id } = await params;
-  const { enregistre, erreur, fusionne, revoque, doublon } = await searchParams;
+  const { enregistre, erreur, fusionne, revoque, doublon, homonyme } = await searchParams;
   const isNew = id === "nouveau";
   if (isNew && !editable) notFound();
 
@@ -85,12 +85,13 @@ export default async function MembrePage({
       {fusionne ? <Notice>Fiches fusionnées : présences, départements et engagements regroupés ici.</Notice> : null}
       {revoque ? <Notice>Accès à l&rsquo;intranet révoqué.</Notice> : null}
       {erreur && ERREURS[erreur] ? <Notice tone="magenta">{ERREURS[erreur]}</Notice> : null}
-      {doublon ? <Notice>Cette personne était déjà enregistrée (même téléphone ou même e-mail) : voici sa fiche. Aucune nouvelle fiche n&rsquo;a été créée.</Notice> : null}
+      {doublon ? <Notice>Cette personne semble déjà enregistrée (même nom, téléphone ou e-mail) : voici sa fiche. Aucune nouvelle fiche n&rsquo;a été créée. Si c&rsquo;est bien quelqu&rsquo;un d&rsquo;autre, <Link href="/membres/nouveau?homonyme=1" className="font-semibold underline">créez une fiche distincte</Link>.</Notice> : null}
       {!editable ? <Notice>Consultation seule : votre rôle ne permet pas de modifier les fiches.</Notice> : null}
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card>
           <form action={saveMember}>
+            {isNew && homonyme ? <input type="hidden" name="forcer" value="1" /> : null}
             <fieldset disabled={!editable} className="grid gap-4 sm:grid-cols-2">
               {member ? <input type="hidden" name="id" value={member.id} /> : null}
               <CheckedField kind="name" label="Nom(s)" name="lastName" required={false} defaultValue={member?.lastName} inputClassName={fieldClass} />

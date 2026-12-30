@@ -231,7 +231,7 @@ function ago(iso: string) {
 
 // Cloche : nombre de nouveautés, liste, et réglages (son, notifications du
 // téléphone ou de l'ordinateur).
-export function NotificationBell({ dark = false }: { dark?: boolean }) {
+export function NotificationBell({ dark = false, nav = false }: { dark?: boolean; nav?: boolean }) {
   const live = useLive();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -265,7 +265,7 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
         type="button"
         onClick={toggle}
         aria-label={`Notifications${live.unread ? ` (${live.unread} nouvelles)` : ""}`}
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${dark ? "text-ccr-cream hover:bg-ccr-cream/10" : "glass-card text-ccr-ink hover:text-ccr-magenta"}`}
+        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${nav ? "bg-[rgb(var(--nav)/0.08)] hover:bg-[rgb(var(--nav)/0.15)]" : dark ? "text-ccr-cream hover:bg-ccr-cream/10" : "glass-card text-ccr-ink hover:text-ccr-magenta"}`}
       >
         <Icon name="bell" className="h-5 w-5" />
         {live.unread ? (
@@ -276,7 +276,7 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
       </button>
 
       {open ? (
-        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[60] overflow-hidden rounded-3xl border border-ccr-ink/5 bg-white text-ccr-ink shadow-2xl shadow-ccr-ink/20 md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-96">
+        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-[60] overflow-hidden rounded-3xl border border-ccr-ink/5 bg-[#fff] text-ccr-ink shadow-2xl shadow-ccr-ink/20 md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-96">
           <div className="flex items-center justify-between border-b border-ccr-ink/5 px-4 py-3">
             <p className="font-display text-base font-bold">Notifications</p>
             <button type="button" onClick={toggleSound} className="flex items-center gap-2 text-xs font-semibold text-ccr-ink/65">

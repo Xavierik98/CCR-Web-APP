@@ -122,7 +122,7 @@ export async function classifyMany(eventId: string, items: { id: string; categor
 export async function deleteEvent(formData: FormData) {
   const id = String(formData.get("id"));
   await requireOpenEvent(id);
-  await prisma.serviceEvent.delete({ where: { id } });
+  await prisma.serviceEvent.deleteMany({ where: { id } });
   revalidatePath("/presences");
   redirect("/presences");
 }

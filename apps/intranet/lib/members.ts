@@ -1,4 +1,5 @@
 import { prisma, type Member } from "@ccr/database";
+import { moveTasks } from "./task-links";
 
 // Fonctions et responsabilités dans la communauté (une personne peut en
 // avoir plusieurs). Liste à faire valider par les responsables avant le
@@ -79,11 +80,11 @@ export async function findDuplicates(
 
 // La même personne à coup sûr par le nom : au moins un nom et un prénom, tous
 // identiques, même catégorie, et pas de numéros qui se contredisent.
-export async function findSamePerson(p: { firstName: string; lastName: string; phone: string | null; category: "MAN" | "WOMAN" | "CHILD" }) {
+export async function findSamePerson(p: { firstName: string; lastName: string; phone: string | null; category: "MAN" | "WOMAN" | "CHILD" | null }) {
   const mine = nameTokens(p.firstName, p.lastName);
   if (mine.size < 2) return undefined;
   const candidates = await prisma.member.findMany({
-    where: { OR: [{ category: p.category }, { category: null }] },
+    where: p.category ? { OR: [{ category: p.category }, { category: null }] } : {},
     select: { id: true, firstName: true, lastName: true, phone: true, guardianPhone: true },
   });
   const phone = normalizePhone(p.phone);
@@ -235,6 +236,7 @@ export async function mergeMembers(keepId: string, removeId: string, by?: string
     }
 
     await tx.member.update({ where: { id: keepId }, data: { ...data, ...(data.guardianId === keepId ? { guardianId: null } : {}), qrToken } });
+    await moveTasks(tx, remove, keep);
     await tx.member.delete({ where: { id: removeId } });
   }, { timeout: 20000 });
   return "ok";
@@ -293,6 +295,19 @@ export async function addDeclaredChildren(parent: { id: string; lastName: string
     const known = siblings.find((s) => key(s.firstName) === key(firstName));
     if (known) {
       if (!known.birthDate && birthDate) await prisma.member.update({ where: { id: known.id }, data: { birthDate } });
+      continue;
+    }
+    // L'autre parent (ou l'Écodim) l'a déjà inscrit : même nom complet et pas de
+    // date de naissance contraire. On complète sa fiche au lieu d'en créer une.
+    const mine = nameTokens(firstName, lastName);
+    const same = (await prisma.member.findMany({ where: { category: "CHILD" }, select: { id: true, firstName: true, lastName: true, birthDate: true, guardianId: true } })).filter((c) => {
+      const other = nameTokens(c.firstName, c.lastName);
+      return mine.size >= 2 && other.size === mine.size && [...mine].every((t) => other.has(t)) && !(birthDate && c.birthDate && birthDate.getTime() !== c.birthDate.getTime());
+    });
+    if (same.length === 1) {
+      const c = same[0];
+      await prisma.member.update({ where: { id: c.id }, data: { ...(c.guardianId ? {} : { guardianId: parent.id }), ...(!c.birthDate && birthDate ? { birthDate } : {}) } });
+      await attachChildToEcodim(c.id);
       continue;
     }
     const child = await prisma.member.create({

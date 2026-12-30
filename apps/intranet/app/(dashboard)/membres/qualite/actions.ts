@@ -39,13 +39,20 @@ export async function notDuplicates(formData: FormData) {
 export async function mergeAllSure() {
   const user = await requireAccess("membres", "edit");
   if (user.role !== "SUPER_ADMIN") done("erreur=droit");
-  const gone = new Set<string>();
+  // Une personne inscrite trois ou quatre fois demande plusieurs passages :
+  // les paires sont recalculées après chaque série de fusions.
   let merged = 0;
-  for (const p of (await findAllDuplicates()).filter((x) => x.sure).slice(0, 60)) {
-    if (gone.has(p.keep.id) || gone.has(p.remove.id)) continue;
-    if ((await mergeMembers(p.keep.id, p.remove.id, user.email)) !== "ok") continue;
-    gone.add(p.remove.id);
-    merged++;
+  for (let pass = 0; pass < 4 && merged < 60; pass++) {
+    const touched = new Set<string>();
+    const before = merged;
+    for (const p of (await findAllDuplicates()).filter((x) => x.sure)) {
+      if (merged >= 60 || touched.has(p.keep.id) || touched.has(p.remove.id)) continue;
+      if ((await mergeMembers(p.keep.id, p.remove.id, user.email)) !== "ok") continue;
+      touched.add(p.keep.id);
+      touched.add(p.remove.id);
+      merged++;
+    }
+    if (merged === before) break;
   }
   done(`fusion=${merged}`);
 }

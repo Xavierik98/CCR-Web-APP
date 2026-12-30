@@ -9,10 +9,11 @@ import { isNationality } from "@/lib/nationalities";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { closePersonTasks } from "@/lib/task-links";
 import { PROFESSIONAL_LABELS, STATUS_LABELS, oneOf } from "@/lib/labels";
 import { assignFollowUp } from "@/lib/follow-up";
 import { checkField } from "@ccr/ui/src/validation";
-import { attachChildToEcodim, categoryFromTitle, findDuplicates, mergeMembers, storeFirstName, storeLastName, storePhone } from "@/lib/members";
+import { attachChildToEcodim, categoryFromTitle, findDuplicates, findSamePerson, mergeMembers, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 
 // Cases cochées + fonctions libres séparées par des virgules.
 function readFunctions(formData: FormData) {
@@ -102,7 +103,7 @@ export async function saveMember(formData: FormData) {
   // Nouvelle fiche : si la personne existe déjà (même téléphone ou e-mail),
   // on ouvre sa fiche au lieu de créer un doublon.
   if (!id && formData.get("forcer") !== "1") {
-    const dup = (await findDuplicates({ firstName, lastName, phone: data.phone, email: data.email }, undefined, 1)).find((d) => d.score >= 10);
+    const dup = (await findDuplicates({ firstName, lastName, phone: data.phone, email: data.email }, undefined, 1)).find((d) => d.score >= 10) ?? (await findSamePerson({ firstName, lastName, phone: data.phone ?? data.guardianPhone, category: finalCategory }));
     if (dup) redirect(`/membres/${dup.member.id}?doublon=1`);
   }
 
@@ -119,8 +120,11 @@ export async function saveMember(formData: FormData) {
 export async function deleteMember(formData: FormData) {
   await requireAccess("membres", "edit");
   const id = String(formData.get("id"));
+  const member = await prisma.member.findUnique({ where: { id }, select: { firstName: true, lastName: true } });
+  if (!member) redirect("/membres?supprime=1");
   await prisma.group.updateMany({ where: { leaderMemberId: id }, data: { leaderMemberId: null } });
-  await prisma.member.delete({ where: { id } });
+  await closePersonTasks(member!, ["suivre", "confier", "integrer"]);
+  await prisma.member.deleteMany({ where: { id } });
   revalidatePath("/membres");
   redirect("/membres?supprime=1");
 }
@@ -148,7 +152,7 @@ export async function removeMembership(formData: FormData) {
   await requireAccess("membres", "edit");
   const id = String(formData.get("id"));
   const memberId = String(formData.get("memberId"));
-  await prisma.departmentMembership.delete({ where: { id } });
+  await prisma.departmentMembership.deleteMany({ where: { id } });
   revalidatePath(`/membres/${memberId}`);
   redirect(`/membres/${memberId}`);
 }
