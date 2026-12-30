@@ -10,7 +10,7 @@ const key = (name: string) =>
 
 const ROLES: { match: RegExp; roles: string[] }[] = [
   { match: /louange|glad/, roles: ["Responsable", "Adjoint", "Chantre", "Choriste", "Musicien"] },
-  { match: /ordre/, roles: ["Responsable", "Adjoint", "Agent d'ordre", "Accueil", "Nettoyage"] },
+  { match: /ordre|protocole/, roles: ["Responsable", "Adjoint", "Agent d'ordre", "Accueil", "Nettoyage"] },
   { match: /intercession/, roles: ["Responsable", "Adjoint", "Intercesseur"] },
   { match: /communication|media/, roles: ["Responsable", "Adjoint", "Photo et vidéo", "Réseaux sociaux", "Son et projection"] },
   { match: /jeunesse|jccr/, roles: ["Responsable", "Adjoint", "Organisation", "Animation", "Secrétariat", "Gestion des finances"] },
@@ -18,6 +18,14 @@ const ROLES: { match: RegExp; roles: string[] }[] = [
   { match: /social/, roles: ["Responsable", "Adjoint", "Bénévole"] },
   { match: /finance|tresor/, roles: ["Responsable", "Adjoint", "Ouvrier"] },
 ];
+
+// Le même département sur le site et dans l'intranet, même si l'intitulé
+// diffère un peu (« Jeunesse (JCCR) » et « Jeunesse »).
+export function sameDepartment(a: string, b: string) {
+  const [x, y] = [key(a), key(b)];
+  const kind = ROLES.find((r) => r.match.test(x));
+  return x === y || (!!kind && kind.match.test(y));
+}
 
 export function rolesFor(departmentName: string) {
   return ROLES.find((r) => r.match.test(key(departmentName)))?.roles ?? ["Responsable", "Adjoint", "Ouvrier"];

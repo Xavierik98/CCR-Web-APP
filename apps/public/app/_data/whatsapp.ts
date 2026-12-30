@@ -4,6 +4,8 @@
 // l'intranet, rubrique « Messages du site ».
 const INTRANET_URL = process.env.NEXT_PUBLIC_INTRANET_URL ?? "https://ccr-famille-intranet.vercel.app";
 
-export function buildWhatsAppLink(message: string): string {
-  return `${INTRANET_URL}/api/whatsapp?texte=${encodeURIComponent(message)}`;
+// Avec un département : la conversation s'ouvre avec son responsable.
+export function buildWhatsAppLink(message: string, departement?: string): string {
+  const cible = departement ? `&departement=${encodeURIComponent(departement)}` : "";
+  return `${INTRANET_URL}/api/whatsapp?texte=${encodeURIComponent(message)}${cible}`;
 }

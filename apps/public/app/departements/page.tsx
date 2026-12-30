@@ -7,7 +7,8 @@ import { DEPARTEMENTS } from "../_data/departements";
 import { buildWhatsAppLink } from "../_data/whatsapp";
 import { DepartmentIcon } from "./_components/department-icon";
 import { DepartementsShowcase } from "./_components/showcase";
-import { COULEURS, joinLink } from "./_components/theme";
+import { JoinButton } from "./_components/join-button";
+import { COULEURS } from "./_components/theme";
 
 export const metadata: Metadata = {
   title: "Départements",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 const ETAPES = [
   { titre: "Choisissez", texte: "Repérez l'équipe qui vous ressemble. Vous hésitez ? Écrivez-nous, nous vous aidons.", fond: "bg-ccr-gold text-ccr-ink" },
-  { titre: "Écrivez-nous", texte: "Un appui sur « Rejoindre » ouvre WhatsApp avec le message déjà prêt.", fond: "bg-ccr-magenta text-white" },
+  { titre: "Écrivez-nous", texte: "Un appui sur « Rejoindre » : WhatsApp avec le responsable, ou vos coordonnées en trois champs.", fond: "bg-ccr-magenta text-white" },
   { titre: "Venez servir", texte: "Un responsable vous recontacte et vous présente l'équipe.", fond: "bg-ccr-blue text-white" },
 ];
 
@@ -50,15 +51,9 @@ export default function DepartementsPage() {
                       </span>
                       <h3 className="mt-3 font-display text-xl font-bold leading-tight">{d.nom}</h3>
                       <p className="mb-5 mt-2 text-sm leading-relaxed text-ccr-ink/75">{d.description}</p>
-                      <a
-                        href={joinLink(d.nom)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Rejoindre le département ${d.nom}`}
-                        className={`mt-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition-[filter] hover:brightness-110 ${c.bouton}`}
-                      >
+                      <JoinButton d={d} label={`Rejoindre le département ${d.nom}`} className={`mt-auto inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition-[filter] hover:brightness-110 ${c.bouton}`}>
                         Rejoindre
-                      </a>
+                      </JoinButton>
                     </div>
                   </article>
                 </Reveal>

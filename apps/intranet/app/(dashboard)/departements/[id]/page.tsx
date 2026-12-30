@@ -12,6 +12,9 @@ import { NEED_STATUS } from "@/lib/needs";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
 import { canManageAnnouncements } from "@/lib/announcements";
 import { canEditChildren } from "@/lib/children";
+import { JoinNotice, JoinRequests } from "@/components/join-requests";
+import { canAnswerJoin, joinRequests } from "@/lib/join-requests";
+import { departmentLeaders, reachable } from "@/lib/site-contact";
 import { MediaField } from "@/components/media-field";
 import { supabaseEnv } from "@/lib/supabase";
 import {
@@ -34,12 +37,12 @@ export default async function DepartementPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ enregistre?: string; erreur?: string }>;
+  searchParams: Promise<{ enregistre?: string; erreur?: string; demande?: string }>;
 }) {
   const user = await requireAccess("departements");
   const editable = canEdit(user.role, "departements");
   const { id } = await params;
-  const { enregistre, erreur } = await searchParams;
+  const { enregistre, erreur, demande } = await searchParams;
 
   const [dept, members] = await Promise.all([
     prisma.department.findUnique({
@@ -61,6 +64,9 @@ export default async function DepartementPage({
   const seeMembers = canView(user.role, "membres");
   const canAskNeeds = canView(user.role, "besoins") && (visible === "all" || visible.includes(dept.id));
   const manage = await canManageDepartment(user, dept.id);
+  const answers = await canAnswerJoin(user, dept.id);
+  const [demandes, leaders] = answers ? await Promise.all([joinRequests([dept.name]), departmentLeaders(dept.id)]) : [[], []];
+  const siteLeader = leaders.find((l) => reachable(l.phone));
   const { events: allEvents, available } = await loadDepartmentEvents(dept.id);
   const events = allEvents.filter((e) => !e.subgroupId);
   const [subgroups, setting] = await Promise.all([
@@ -99,8 +105,23 @@ export default async function DepartementPage({
       {erreur === "lien" ? <Notice tone="magenta">Collez un lien complet commençant par https:// (lien Zoom du rassemblement), puis enregistrez-le.</Notice> : null}
       {erreur === "programme" ? <Notice tone="magenta">Événement incomplet : intitulé, jour et heure de début sont obligatoires.</Notice> : null}
 
+      <JoinNotice result={demande} />
+
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="min-w-0 space-y-6">
+        {answers ? (
+          <JoinRequests
+            requests={demandes.map((m) => ({ ...m, departmentId: dept.id }))}
+            back={`/departements/${dept.id}`}
+            note={
+              siteLeader ? (
+                <>Sur le site, le bouton WhatsApp de ce département écrit à <span className="font-semibold text-ccr-ink">{fullName(siteLeader)}</span>.</>
+              ) : (
+                <span className="font-semibold text-ccr-magenta">Aucun responsable avec un numéro valide : les messages WhatsApp vont au contact général du site. Donnez le rôle « Responsable » à quelqu&rsquo;un et complétez son numéro.</span>
+              )
+            }
+          />
+        ) : null}
         {isCom ? (
           <Card className="border-ccr-blue/20">
             <div className="flex flex-wrap items-baseline justify-between gap-2">

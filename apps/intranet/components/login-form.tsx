@@ -16,8 +16,10 @@ const remembered = () => {
   }
 };
 
-// Mot de passe : chaque caractère apparaît comme un point doré qui rebondit ;
-// à la validation, les points se changent en cases (l'étape suivante).
+// Mot de passe : chaque caractère tombe comme une perle aux couleurs du logo,
+// un fil arc-en-ciel s'allonge dessous. L'œil les change en lettres d'un geste ;
+// à la validation, les perles ondulent le temps de la vérification.
+const PEARLS = ["#4FB9ED", "#4174B6", "#DA2979", "#E06BA0", "#F2C94D", "#EF8F34"];
 function PasswordField() {
   const [value, setValue] = useState("");
   const [shown, setShown] = useState(false);
@@ -45,16 +47,19 @@ function PasswordField() {
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`${authInput} !mt-0 pr-12 ${dots ? "auth-dots" : ""}`}
+          className={`${authInput} !mt-0 pr-12 ${dots ? "auth-dots" : shown ? "ccr-reveal" : ""}`}
         />
         {dots ? (
-          <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center overflow-hidden ${value.length > 12 ? "gap-[4px]" : "gap-[7px]"} ${pending ? "ccr-dots-morph" : ""}`}>
+          <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center overflow-hidden ${value.length > 12 ? "gap-[4px]" : "gap-[7px]"} ${pending ? "ccr-pearls-wave" : ""}`}>
             {Array.from(value).slice(0, 24).map((_, i) => (
-              <span key={i} className="ccr-dot block h-[9px] w-[9px] shrink-0 rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange shadow-[0_0_10px_rgba(242,201,77,0.55)]" />
+              <span key={i} className="ccr-pearl block h-[10px] w-[10px] shrink-0 rounded-full" style={{ "--c": PEARLS[i % PEARLS.length], "--i": i } as React.CSSProperties} />
             ))}
             {focused && !pending ? <span className="h-5 w-[2px] shrink-0 animate-pulse rounded-full bg-ccr-gold-light" /> : null}
           </span>
         ) : null}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-0 h-[2px] overflow-hidden rounded-full">
+          <span className={`block h-full origin-left rounded-full bg-ccr-spectrum transition-transform duration-500 ease-out ${pending ? "ccr-thread-run" : ""}`} style={{ transform: `scaleX(${Math.min(value.length / 12, 1)})` }} />
+        </span>
         <button
           type="button"
           onClick={() => setShown((s) => !s)}

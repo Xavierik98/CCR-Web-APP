@@ -12,12 +12,14 @@ export function SiteForm({
   className,
   children,
   success,
+  submitLabel = "Envoyer",
 }: {
   endpoint: "/api/message" | "/api/soutien" | `/api/engagement/${string}`;
   build: (fd: FormData) => Record<string, unknown>;
   className?: string;
   children: ReactNode;
   success: ReactNode;
+  submitLabel?: string;
 }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState("");
@@ -56,7 +58,7 @@ export function SiteForm({
           disabled={state === "sending"}
           className="w-full rounded-2xl bg-ccr-gold px-8 py-3.5 text-sm font-semibold text-ccr-ink transition-colors hover:bg-ccr-gold-light disabled:opacity-60 sm:w-auto sm:rounded-full"
         >
-          {state === "sending" ? "Envoi…" : "Envoyer"}
+          {state === "sending" ? "Envoi…" : submitLabel}
         </button>
       </div>
     </form>

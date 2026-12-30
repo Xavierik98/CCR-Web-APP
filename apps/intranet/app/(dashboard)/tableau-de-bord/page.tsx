@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { Notice } from "@/components/ui";
 import { canEdit, canView, getDisplayName, requireUser } from "@/lib/auth";
+import { JoinNotice, JoinRequests } from "@/components/join-requests";
+import { joinRequests, ledDepartments } from "@/lib/join-requests";
 import { duplicateCounts } from "@/lib/quality";
 import { CONTENT_STATUS_LABELS, formatDate, fullName } from "@/lib/labels";
 import { formatOccurrence, nextCulte, upcoming } from "@/lib/programme";
@@ -83,10 +85,10 @@ const money = (n: number) => `${n.toLocaleString("fr-FR")} MAD`;
 export default async function TableauDeBordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erreur?: string }>;
+  searchParams: Promise<{ erreur?: string; demande?: string }>;
 }) {
   const user = await requireUser();
-  const { erreur } = await searchParams;
+  const { erreur, demande } = await searchParams;
   const see = {
     membres: canView(user.role, "membres"),
     presences: canView(user.role, "presences"),
@@ -145,6 +147,8 @@ export default async function TableauDeBordPage({
       })
     : [];
   const doublons = canEdit(user.role, "membres") ? await duplicateCounts().catch(() => null) : null;
+  const dirige = await ledDepartments(user);
+  const demandesEquipe = await joinRequests(dirige.map((d) => d.name));
   const rappels = await prisma.task.findMany({
     where: { assigneeId: user.id, doneAt: null },
     orderBy: { dueAt: "asc" },
@@ -230,6 +234,16 @@ export default async function TableauDeBordPage({
       </div>
 
       <PasskeySetup />
+      <JoinNotice result={demande} />
+      {demandesEquipe.length ? (
+        <div className="mb-5 md:mb-6">
+          <JoinRequests
+            requests={demandesEquipe.map((m) => ({ ...m, departmentId: dirige.find((d) => d.name === m.department)!.id }))}
+            back="/tableau-de-bord"
+            several={dirige.length > 1}
+          />
+        </div>
+      ) : null}
       {doublons && doublons.sure + doublons.check > 0 ? (
         <Link href="/membres/qualite" className="glass-card mb-5 flex items-center gap-4 rounded-3xl p-4 md:mb-6">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ccr-magenta/10 text-ccr-magenta">

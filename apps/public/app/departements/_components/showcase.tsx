@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Departement } from "../../_data/departements";
-import { COULEURS, joinLink } from "./theme";
+import { JoinButton } from "./join-button";
+import { COULEURS } from "./theme";
 import { DepartmentIcon } from "./department-icon";
 
 // Vitrine des départements : une grande barre où l'on décrit ce que l'on
@@ -248,15 +249,13 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
 
         <div aria-live="polite" className="mt-5 min-h-[2.75rem]">
           {choisi ? (
-            <a
-              href={joinLink(choisi.nom)}
-              target="_blank"
-              rel="noopener noreferrer"
+            <JoinButton
+              d={choisi}
               className="inline-flex items-center gap-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream shadow-lg transition-transform hover:-translate-y-0.5"
             >
               <span className="text-ccr-gold-light">Pour vous :</span> {choisi.nom}
               <span className="text-ccr-cream/75">Rejoindre &rarr;</span>
-            </a>
+            </JoinButton>
           ) : resultat && "aucun" in resultat ? (
             <p className="text-sm font-semibold text-ccr-ink">
               Pas de correspondance exacte : parcourez les départements, ou{" "}
@@ -374,7 +373,6 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
 // navigation, photo avec un grand mot posé dessus, titre et bouton.
 function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean; numero: number; total: number }) {
   const c = COULEURS[d.couleur];
-  const href = joinLink(d.nom);
   return (
     <article className="overflow-hidden rounded-[28px] border-[6px] border-white bg-ccr-cream shadow-[0_40px_80px_-30px_rgba(32,28,22,0.6)]">
       <header className="flex items-center justify-between border-b border-ccr-ink/5 px-5 py-3 sm:px-7">
@@ -407,16 +405,13 @@ function CarteSite({ d, actif, numero, total }: { d: Departement; actif: boolean
             <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ccr-ink/70 sm:line-clamp-none sm:text-[15px]">{d.description}</p>
           </div>
           <div className="mt-5 space-y-3">
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
+            <JoinButton
+              d={d}
               tabIndex={actif ? 0 : -1}
-              onClick={(e) => e.stopPropagation()}
               className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition-[filter] hover:brightness-110 ${c.bouton}`}
             >
               Rejoindre ce département <span aria-hidden="true">&rarr;</span>
-            </a>
+            </JoinButton>
           </div>
         </div>
       </div>

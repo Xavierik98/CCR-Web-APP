@@ -1,6 +1,7 @@
 import { prisma } from "@ccr/database";
 import { canEdit, canView, getVerifiedUser } from "@/lib/auth";
 import { birthdayNames, todaysBirthdays } from "@/lib/birthdays";
+import { joinRequests, ledDepartments } from "@/lib/join-requests";
 import { casablancaNow, casablancaToUtc } from "@/lib/programme";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,9 @@ export async function GET() {
   if (!user) return Response.json({ items: [] }, { status: 401 });
   const since = new Date(Date.now() - DAYS * 86400000);
   const take = 20;
-  const [messages, fiches, soutiens, besoins, taches, anniversaires] = await Promise.all([
+  const led = await ledDepartments(user);
+  const [demandes, messages, fiches, soutiens, besoins, taches, anniversaires] = await Promise.all([
+    joinRequests(led.map((d) => d.name), since),
     canView(user.role, "messages")
       ? prisma.contactMessage.findMany({ where: { status: "NEW", createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take, select: { id: true, kind: true, firstName: true, lastName: true, subject: true, createdAt: true } })
       : [],
@@ -38,7 +41,14 @@ export async function GET() {
   const day = casablancaNow().toISOString().slice(0, 10);
 
   const items: LiveItem[] = [
-    ...messages.map((m) => ({
+    ...demandes.map((m) => ({
+      id: `message:${m.id}`,
+      title: `${m.firstName} veut rejoindre ${m.department}`,
+      body: "Sa demande vous attend sur votre tableau de bord.",
+      href: "/tableau-de-bord#demandes",
+      at: m.createdAt.toISOString(),
+    })),
+    ...messages.filter((m) => !demandes.some((d) => d.id === m.id)).map((m) => ({
       id: `message:${m.id}`,
       title: m.kind === "BESOIN" ? "Nouvelle demande sur le site" : "Nouveau message du site",
       body: `${m.firstName} ${m.lastName}${m.subject ? ` : ${m.subject}` : ""}`,

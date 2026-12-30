@@ -3,9 +3,12 @@
 import { prisma, type DayOfWeek, type DepartmentEventType } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAccess } from "@/lib/auth";
+import { requireAccess, requireUser } from "@/lib/auth";
+import { safePath } from "@/lib/safe-redirect";
 import { closePersonTasks } from "@/lib/task-links";
 import { DAYS, EVENT_TYPES, canManageDepartment } from "@/lib/department-programme";
+import { canAnswerJoin, JOIN_SUBJECT } from "@/lib/join-requests";
+import { findSamePerson } from "@/lib/members";
 import { canManageAnnouncements } from "@/lib/announcements";
 
 function text(formData: FormData, key: string) {
@@ -234,4 +237,48 @@ export async function sendMeetingNow(formData: FormData) {
     },
   });
   redirect(`/annonces/${a.id}`);
+}
+
+// Réponse du responsable à une demande reçue du site. « equipe » : la personne
+// rejoint l'équipe si sa fiche existe ; sinon une fiche préremplie part en
+// validation, avec le département déjà choisi. « traite » : on la range.
+export async function answerJoinRequest(formData: FormData) {
+  const user = await requireUser();
+  const departmentId = String(formData.get("departmentId"));
+  if (!(await canAnswerJoin(user, departmentId))) redirect("/tableau-de-bord?erreur=role");
+  const target = safePath(formData.get("retour"), "/tableau-de-bord").split(/[?#]/)[0];
+  const back = (q: string) => redirect(`${target}?demande=${q}`);
+  const department = await prisma.department.findUniqueOrThrow({ where: { id: departmentId }, select: { name: true } });
+  const where = { id: String(formData.get("id")), subject: JOIN_SUBJECT, department: department.name, status: "NEW" as const };
+  const m = await prisma.contactMessage.findFirst({ where });
+  // Déjà traitée, par l'adjoint par exemple.
+  if (!m) return back("deja");
+  const { count } = await prisma.contactMessage.updateMany({ where, data: { status: "DONE", handledAt: new Date(), handledBy: user.email } });
+  if (!count) return back("deja");
+  let result = "traite";
+  if (formData.get("choix") === "equipe") {
+    try {
+      const known = await findSamePerson({ firstName: m.firstName, lastName: m.lastName, phone: m.phone, category: null });
+      if (known) {
+        await prisma.departmentMembership.upsert({
+          where: { memberId_departmentId: { memberId: known.member.id, departmentId } },
+          create: { memberId: known.member.id, departmentId, serves: true },
+          update: { serves: true },
+        });
+        result = "ajoute";
+      } else {
+        await prisma.memberSubmission.create({
+          data: { firstName: m.firstName, lastName: m.lastName, phone: m.phone, email: m.email, departments: [{ departmentId, role: null, belongs: false, serves: true }], message: `Demande reçue du site pour ${department.name}, acceptée par le responsable.` },
+        });
+        result = "fiche";
+      }
+    } catch (e) {
+      await prisma.contactMessage.updateMany({ where: { id: m.id }, data: { status: "NEW", handledAt: null, handledBy: null } });
+      throw e;
+    }
+  }
+  revalidatePath(`/departements/${departmentId}`);
+  revalidatePath("/messages");
+  revalidatePath("/tableau-de-bord");
+  return back(result);
 }

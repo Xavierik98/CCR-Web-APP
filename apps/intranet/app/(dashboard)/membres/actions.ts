@@ -8,6 +8,7 @@ import {
 import { isNationality } from "@/lib/nationalities";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { securityEvent } from "@/lib/rate-limit";
 import { requireAccess } from "@/lib/auth";
 import { closePersonTasks } from "@/lib/task-links";
 import { PROFESSIONAL_LABELS, STATUS_LABELS, oneOf } from "@/lib/labels";
@@ -117,9 +118,14 @@ export async function saveMember(formData: FormData) {
   redirect(`/membres/${member.id}?enregistre=1`);
 }
 
+// Suppression définitive : réservée au super administrateur.
 export async function deleteMember(formData: FormData) {
-  await requireAccess("membres", "edit");
+  const user = await requireAccess("membres", "edit");
   const id = String(formData.get("id"));
+  if (user.role !== "SUPER_ADMIN") {
+    await securityEvent("ACCESS_DENIED", `${user.email} → suppression d'un membre`, { userId: user.id }).catch(() => {});
+    redirect("/tableau-de-bord?erreur=role");
+  }
   const member = await prisma.member.findUnique({ where: { id }, select: { firstName: true, lastName: true } });
   if (!member) redirect("/membres?supprime=1");
   await prisma.group.updateMany({ where: { leaderMemberId: id }, data: { leaderMemberId: null } });

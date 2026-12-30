@@ -495,3 +495,22 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .dept-glow, .dept-halo, .dept-caret { animation: none; }
 }
+
+/* Fenêtre « Rejoindre » : monte doucement, sans bouger la page derrière. */
+.join-dialog[open] {
+  animation: join-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes join-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join-dialog[open] {
+    animation: none;
+  }
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}

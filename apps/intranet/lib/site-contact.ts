@@ -1,4 +1,5 @@
 import { prisma } from "@ccr/database";
+import { sameDepartment } from "./department-roles";
 import { waNumber } from "./pledges";
 
 // La personne qui reçoit les messages WhatsApp du site public. Son numéro est
@@ -38,4 +39,21 @@ export async function siteContact() {
 
 export async function setSiteContact(memberId: string, by: string) {
   await prisma.appSetting.upsert({ where: { key: KEY }, create: { key: KEY, value: memberId, updatedBy: by }, update: { value: memberId, updatedBy: by } });
+}
+
+// Département du site retrouvé dans la base, avec son responsable puis son
+// adjoint (les personnes qui accueillent les nouveaux de l'équipe).
+export async function siteDepartment(name: string) {
+  const departments = await prisma.department.findMany({ select: { id: true, name: true } });
+  const found = departments.find((d) => d.name === name) ?? departments.find((d) => sameDepartment(name, d.name));
+  return found ? { ...found, leaders: await departmentLeaders(found.id) } : null;
+}
+
+export async function departmentLeaders(departmentId: string) {
+  const rows = await prisma.departmentMembership.findMany({
+    where: { departmentId, OR: [{ role: { startsWith: "Responsable", mode: "insensitive" } }, { role: { startsWith: "Adjoint", mode: "insensitive" } }] },
+    select: { role: true, member: { select: { id: true, firstName: true, lastName: true, title: true, phone: true, user: { select: { id: true } } } } },
+  });
+  const rank = (r: string | null) => (/^responsable/i.test(r ?? "") ? 0 : 1);
+  return rows.sort((a, b) => rank(a.role) - rank(b.role)).map((r) => ({ ...r.member, role: r.role }));
 }

@@ -63,5 +63,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.png|icons/|logo-ccr-famille.png|sw.js|hors-ligne.html|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.png|icons/|logo-ccr-famille.png|sw.js|hors-ligne.html|manifest.webmanifest).*)"],
 };

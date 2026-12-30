@@ -343,7 +343,7 @@ export default async function MembrePage({
               </ul>
             </Card>
 
-            {editable ? (
+            {user.role === "SUPER_ADMIN" ? (
               <form action={deleteMember} className="space-y-2">
                 <input type="hidden" name="id" value={member.id} />
                 <label className="flex items-center gap-2 text-xs text-ccr-ink/70">

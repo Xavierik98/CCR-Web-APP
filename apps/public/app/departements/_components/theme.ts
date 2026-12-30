@@ -4,7 +4,7 @@ import { buildWhatsAppLink } from "../../_data/whatsapp";
 
 export function joinLink(nom: string) {
   const message = `Bonjour, je souhaite rejoindre le département "${nom}". Pouvez-vous me recontacter ?`;
-  return buildWhatsAppLink(message);
+  return buildWhatsAppLink(message, nom);
 }
 
 // Couleur de chaque département, prise uniquement dans le logo CCR

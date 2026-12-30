@@ -22,7 +22,14 @@ export const metadata: Metadata = {
   applicationName: "CCR Famille",
   // iPhone : application plein écran depuis l'écran d'accueil.
   appleWebApp: { capable: true, title: "CCR Famille", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  // Déclarer « apple » seul effaçait l'icône d'onglet : on les donne toutes.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png?v=2", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
   formatDetection: { telephone: false },
 };
 
