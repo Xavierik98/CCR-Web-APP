@@ -514,3 +514,38 @@ html {
 html:has(dialog[open]) {
   overflow: hidden;
 }
+
+/* Faire un don et Demande de soutien : le contenu arrive en douceur quand un
+   panneau s'ouvre ou qu'une étape change. */
+.don-ouvre,
+.aide-etape:not([hidden]) {
+  animation: contenu-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes contenu-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .don-ouvre,
+  .aide-etape:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* Assistant « Une question ? ». */
+.assistant-in,
+.assistant-msg {
+  animation: contenu-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.assistant-point {
+  animation: assistant-point 1s ease-in-out infinite;
+}
+@keyframes assistant-point {
+  0%, 60%, 100% { transform: none; opacity: 0.45; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-in, .assistant-msg, .assistant-point { animation: none; }
+}

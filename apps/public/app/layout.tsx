@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
 import { AnnouncementBar } from "./_components/announcement-bar";
 import { BackToTop } from "./_components/back-to-top";
-import { WhatsAppBubble } from "./_components/whatsapp-bubble";
+import { Assistant } from "./_components/assistant";
 import { Footer } from "./_components/footer";
 import { Header } from "./_components/header";
 import "./globals.css";
@@ -46,7 +46,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
-        <WhatsAppBubble />
+        <Assistant />
         <BackToTop />
       </body>
     </html>

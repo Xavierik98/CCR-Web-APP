@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Icon } from "../_components/icon";
 import { Reveal } from "../_components/reveal";
-import { RevealText } from "../_components/reveal-text";
+import { buildWhatsAppLink } from "../_data/whatsapp";
 import { SupportForm } from "./_components/support-form";
 
 export const metadata: Metadata = {
@@ -11,76 +11,76 @@ export const metadata: Metadata = {
 };
 
 const INTRANET_URL = process.env.NEXT_PUBLIC_INTRANET_URL ?? "https://ccr-famille-intranet.vercel.app";
+const PARLER = buildWhatsAppLink("Bonjour, je traverse une période difficile et je préfère vous en parler directement.");
 
-const ETAPES = [
-  { icon: "chat" as const, titre: "Vous remplissez", texte: "Quelques informations et vos besoins, en toute discrétion." },
-  { icon: "users" as const, titre: "Nous vous contactons", texte: "L'équipe sociale vous répond sur WhatsApp." },
-  { icon: "heart" as const, titre: "Nous vous aidons", texte: "Denrées et produits de première nécessité, selon le stock." },
+const SUITE = [
+  { titre: "Vous nous le dites", texte: "Trois petites questions, rien d'autre.", fond: "bg-ccr-gold text-ccr-ink" },
+  { titre: "Nous vous écrivons", texte: "L'équipe sociale vous répond sur WhatsApp.", fond: "bg-ccr-magenta text-white" },
+  { titre: "Nous vous aidons", texte: "Denrées et produits de première nécessité, selon le stock.", fond: "bg-ccr-blue text-white" },
 ];
 
-// Même mise en page que la page Contact : bandeau photo animé, vagues, puis
-// le formulaire posé sur une carte.
+// Une page calme : à gauche ce qui rassure (qui aide, ce qui se passe après),
+// à droite la demande, posée tout de suite sous les yeux.
 export default function DemandeDeSoutienPage() {
   return (
-    <main>
-      <section className="relative overflow-hidden bg-ccr-ink pb-32 pt-20 text-ccr-cream md:pt-28">
-        <Image src="/images/galerie/photo-14.jpg" alt="" fill priority sizes="100vw" className="animate-slow-zoom object-cover object-center" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-ccr-ink via-ccr-ink/85 to-ccr-magenta/40" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ccr-ink/70 via-transparent to-ccr-ink/30" />
-        <div className="relative mx-auto max-w-6xl px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ccr-gold-light">Entraide</p>
-          <RevealText as="h1" text="Besoin d'aide ?" className="mt-2 font-display text-5xl font-black md:text-6xl" />
-          <Reveal delay={150}>
-            <div className="mt-5 inline-flex items-center gap-3 rounded-2xl bg-white/95 py-2 pl-2 pr-4 shadow-lg backdrop-blur">
-              <Image src="/images/partenaires/coeur-solidaire-symbole.png" alt="" width={44} height={41} className="h-10 w-10 object-contain" />
-              <span className="text-sm font-semibold leading-tight text-ccr-ink">
-                Avec l&rsquo;Association
-                <br />
-                Cœur Solidaire
-              </span>
-            </div>
-          </Reveal>
-          <Reveal delay={250}>
-            <p className="mt-4 max-w-xl text-ccr-cream/80">
-              Vous traversez une période difficile ? L&rsquo;accompagnement social de la communauté peut vous aider avec
-              des denrées alimentaires et des produits de première nécessité. Remplissez ce formulaire, nous vous recontactons.
-            </p>
-          </Reveal>
-        </div>
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20 overflow-hidden">
-          <svg viewBox="0 0 2880 80" preserveAspectRatio="none" className="animate-wave-slide-slow absolute bottom-0 left-0 h-full w-[200%] text-ccr-cream/40">
-            <path d="M0,45 C360,10 720,80 1440,45 C1800,10 2160,80 2880,45 L2880,80 L0,80 Z" fill="currentColor" />
-          </svg>
-          <svg viewBox="0 0 2880 80" preserveAspectRatio="none" className="animate-wave-slide absolute bottom-0 left-0 h-full w-[200%] text-ccr-cream">
-            <path d="M0,50 C360,80 1080,20 1440,50 C1800,80 2520,20 2880,50 L2880,80 L0,80 Z" fill="currentColor" />
-          </svg>
-        </div>
-      </section>
+    <main className="relative isolate overflow-x-clip bg-[linear-gradient(180deg,#FCE9F1_0%,#FAF9F6_55%)]">
+      <span aria-hidden="true" className="dept-halo absolute -left-32 top-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-ccr-pink/40 blur-[120px]" />
+      <span aria-hidden="true" className="dept-halo absolute -right-24 top-72 -z-10 h-[26rem] w-[26rem] rounded-full bg-ccr-gold-light/35 blur-[120px] [animation-delay:-8s]" />
 
-      {/* Les trois étapes côte à côte, puis le formulaire centré : pas
-          d'espace vide à côté d'une colonne plus courte. */}
-      <section className="mx-auto -mt-10 max-w-4xl px-3 pb-20 sm:px-6">
-        <Reveal>
-          <div className="animate-swell grid grid-cols-3 gap-2 sm:gap-4">
-            {ETAPES.map((e, i) => (
-              <div key={e.titre} className="rounded-2xl bg-white p-3 text-center shadow-[0_20px_50px_-25px_rgba(32,28,22,0.35)] sm:p-5">
-                <span className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full sm:h-11 sm:w-11 ${["bg-ccr-gold text-ccr-ink", "bg-ccr-magenta text-ccr-cream", "bg-ccr-blue text-ccr-cream"][i]}`}>
-                  <Icon name={e.icon} className="h-4 w-4 sm:h-5 sm:w-5" />
-                </span>
-                <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-ccr-ink/40">Étape {i + 1}</p>
-                <h2 className="font-display text-xs font-bold leading-tight sm:text-lg">{e.titre}</h2>
-                <p className="mt-1 hidden text-sm text-ccr-ink/70 sm:block">{e.texte}</p>
-              </div>
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1fr_1.12fr] lg:gap-14 lg:pb-24 lg:pt-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <h1 className="font-display text-[4.2rem] font-black leading-[0.86] tracking-[-0.045em] sm:text-[6rem] lg:text-[6.6rem]">
+            Besoin <span className="block italic text-ccr-magenta">d&rsquo;aide ?</span>
+          </h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-ccr-ink/80">
+            Une période difficile, cela arrive à tout le monde. Dites-nous ce qui vous manque : votre demande reste entre vous et l&rsquo;équipe sociale.
+          </p>
+
+          <div className="relative mt-8 hidden aspect-[16/10] overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgba(32,28,22,0.6)] lg:block">
+            <Image src="/images/fonds/besoin.jpg" alt="" fill priority sizes="520px" className="object-cover" />
+            <div className="absolute left-4 top-4 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/75 p-2.5 pr-5 shadow-lg backdrop-blur-xl">
+              <Image src="/images/partenaires/coeur-solidaire-symbole.png" alt="" width={44} height={41} className="h-10 w-10 object-contain" />
+              <span className="text-sm font-bold leading-tight">Avec l&rsquo;Association Cœur Solidaire</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <SupportForm endpoint={`${INTRANET_URL}/api/soutien`} />
+          <a href={PARLER} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-3xl bg-white/70 p-4 ring-1 ring-ccr-ink/[0.07] transition-colors hover:bg-white sm:p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ccr-sky to-ccr-blue text-white">
+              <Icon name="whatsapp" className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">Vous préférez en parler ?</span>
+              <span className="block text-sm text-ccr-ink/75">Écrivez-nous directement sur WhatsApp.</span>
+            </span>
+            <span aria-hidden="true" className="text-xl transition-transform group-hover:translate-x-1">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Ce qui se passe après l'envoi. */}
+      <section className="border-t border-ccr-ink/10 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <h2 className="font-display text-3xl font-black md:text-5xl">Et ensuite ?</h2>
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
+            {SUITE.map((s, i) => (
+              <li key={s.titre}>
+                <Reveal delay={i * 100} className="flex gap-4 md:block">
+                  <span aria-hidden="true" className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full font-display text-2xl font-black [font-variant-numeric:lining-nums] ${s.fond}`}>{i + 1}</span>
+                  <span className="block md:mt-4">
+                    <span className="block font-display text-2xl font-bold">{s.titre}</span>
+                    <span className="mt-1 block max-w-xs text-ccr-ink/75">{s.texte}</span>
+                  </span>
+                </Reveal>
+              </li>
             ))}
-          </div>
-        </Reveal>
-        <Reveal delay={100}>
-          <div className="animate-swell-late mt-4 sm:mt-6">
-            <SupportForm endpoint={`${INTRANET_URL}/api/soutien`} />
-          </div>
-        </Reveal>
-        <div className="mt-6 flex items-center justify-center gap-3 text-xs text-ccr-ink/60">
-          <Image src="/images/partenaires/coeur-solidaire-logo.png" alt="Association Cœur Solidaire" width={120} height={82} className="h-auto w-24" />
+          </ol>
+          <p className="mt-10 flex items-center gap-4 border-t border-ccr-ink/10 pt-8 text-sm font-semibold">
+            <Image src="/images/partenaires/coeur-solidaire-logo.png" alt="Association Cœur Solidaire" width={120} height={82} className="h-auto w-24" />
+            L&rsquo;Association Cœur Solidaire accompagne la communauté dans cette entraide.
+          </p>
         </div>
       </section>
     </main>
