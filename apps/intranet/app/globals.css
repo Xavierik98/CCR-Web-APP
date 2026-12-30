@@ -330,3 +330,7 @@ form[data-busy] button[type="submit"] {
 @media (prefers-reduced-motion: reduce) {
   .nav-pop, .ccr-pop { animation: none; }
 }
+
+/* Fenêtre « Installer l'application ». */
+.ccr-sheet[open] { animation: ccr-rise .4s cubic-bezier(.22,1,.36,1) both; }
+@media (prefers-reduced-motion: reduce) { .ccr-sheet[open] { animation: none; } }

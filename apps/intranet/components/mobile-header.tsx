@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/login/actions";
 import { Icon } from "./icons";
+import { InstallButton } from "./install";
 import { NotificationBell } from "./live-notifications";
 import type { NavItem } from "@/lib/menu";
 import { SidebarNav } from "./sidebar-nav";
@@ -44,7 +45,7 @@ export function MobileHeader({
   return (
     // Le conteneur lui-même reste collé en haut : un « sticky » placé sur un
     // enfant ne colle que dans la hauteur de son parent.
-    <div className="sticky top-0 z-40 md:hidden print:hidden">
+    <div className={`sticky top-0 md:hidden print:hidden ${open ? "z-[70]" : "z-40"}`}>
       <header className="relative bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between px-4">
           {/* Logo + section */}
@@ -130,6 +131,7 @@ export function MobileHeader({
 
           {/* Actions */}
           <div className="relative shrink-0 space-y-2 border-t border-ccr-cream/10 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+            <InstallButton className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-ccr-gold to-ccr-gold-light py-3 text-sm font-bold text-ccr-ink transition-transform active:scale-95" />
             <a
               href={siteUrl}
               target="_blank"

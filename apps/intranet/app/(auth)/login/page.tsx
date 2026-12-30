@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AuthCard, AuthNotice } from "@/components/auth-card";
+import { InstallButton } from "@/components/install";
 import { LoginForm } from "@/components/login-form";
 import { supabaseEnv } from "@/lib/supabase";
 import { loginPassword } from "./actions";
@@ -37,6 +38,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               Mot de passe oublié ou première connexion
             </Link>
           </p>
+          <div className="mt-4 flex justify-center border-t border-white/10 pt-4">
+            <InstallButton className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-ccr-cream/80 ring-1 ring-white/20 transition-colors hover:bg-white/10 hover:text-ccr-cream" />
+          </div>
         </>
       )}
     </AuthCard>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { signOut } from "@/app/(auth)/login/actions";
 import type { NavItem } from "@/lib/menu";
 import { Icon } from "./icons";
+import { InstallButton } from "./install";
 
 export type Person = { name: string; role: string; email: string; initials: string };
 
@@ -90,6 +91,7 @@ export function Profile({ person, siteUrl }: { person: Person; siteUrl: string }
       <Link href="/securite" className="mt-3 flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium hover:bg-[rgb(var(--nav)/0.08)]">
         <Icon name="shield" className="h-4 w-4" /> Face ID et sécurité
       </Link>
+      <InstallButton className="flex w-full items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium hover:bg-[rgb(var(--nav)/0.08)]" />
       <a href={siteUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl px-2 py-2 text-sm font-medium hover:bg-[rgb(var(--nav)/0.08)]">
         <Icon name="arrow" className="h-4 w-4 -rotate-45" /> Voir le site web
       </a>

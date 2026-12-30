@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Pwa } from "@/components/pwa";
+import { INSTALL_SCRIPT } from "@/lib/install-script";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -51,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${montserrat.variable} ${playfair.variable}`}>
       <body className="bg-ccr-cream font-body text-ccr-ink">
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_SCRIPT }} />
         {children}
         <Pwa />
       </body>
