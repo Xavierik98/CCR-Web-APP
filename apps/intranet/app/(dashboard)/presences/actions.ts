@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma, type EventType, type MemberCategory } from "@ccr/database";
+import { prisma, type MemberCategory } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess, requireUser } from "@/lib/auth";
@@ -11,7 +11,7 @@ import { eventReport } from "@/lib/pastor-report";
 import { casablancaToUtc, isSunday } from "@/lib/programme";
 import { sendWhatsApp } from "@/lib/whatsapp";
 import { assignFollowUp } from "@/lib/follow-up";
-import { attachChildToEcodim, findDuplicates, storeFirstName, storeLastName, storePhone } from "@/lib/members";
+import { attachChildToEcodim, findDuplicates, findSamePerson, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { checkField } from "@ccr/ui/src/validation";
 
 // Refuse toute modification d'un pointage clôturé (jour du rassemblement passé).
@@ -71,7 +71,7 @@ export async function createEvent(formData: FormData) {
   if (!day) redirect("/presences?erreur=date");
   if (isPastDay(day, user.role)) redirect("/presences?erreur=cloture");
   const event = await prisma.serviceEvent.create({
-    data: { title, startAt: casablancaToUtc(day, time), type: (String(formData.get("type")) || "OTHER") as EventType },
+    data: { title, startAt: casablancaToUtc(day, time), type: (["SERVICE", "MEETING", "CONFERENCE"] as const).find((t) => t === formData.get("type")) ?? "OTHER" },
   });
   revalidatePath("/presences");
   redirect(`/presences/${event.id}`);
@@ -185,7 +185,11 @@ export async function addNewcomer(formData: FormData) {
   const phone = storePhone(rawPhone);
 
   // Même téléphone qu'une fiche existante : c'est quelqu'un qu'on connaît déjà.
-  const known = phone && !isChild ? (await findDuplicates({ firstName, lastName, phone }, undefined, 1)).find((d) => d.score >= 10) : undefined;
+  // Même nom complet (et pas un autre numéro) : on pointe la fiche existante
+  // au lieu d'en créer une seconde.
+  const known =
+    (phone && !isChild ? (await findDuplicates({ firstName, lastName, phone }, undefined, 1)).find((d) => d.score >= 10) : undefined) ??
+    (await findSamePerson({ firstName, lastName, phone, category }));
   const event = await prisma.serviceEvent.findUniqueOrThrow({ where: { id: eventId }, select: { startAt: true } });
   const member =
     known?.member ??

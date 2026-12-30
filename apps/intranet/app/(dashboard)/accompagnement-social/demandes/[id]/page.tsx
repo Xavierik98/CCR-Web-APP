@@ -42,7 +42,7 @@ export default async function EffectuerSoutienPage({
         <input type="hidden" name="retour" value={`/accompagnement-social/demandes/${request.id}`} />
         <Card>
           <h2 className="font-display text-lg font-bold">Ce qui est remis</h2>
-          <p className="text-xs text-ccr-ink/50">Les articles demandés sont mis en avant. Les quantités sont retirées du stock.</p>
+          <p className="text-xs text-ccr-ink/70">Les articles demandés sont mis en avant. Les quantités sont retirées du stock.</p>
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {items.map((it) => {
               const asked = wanted.has(it.name.toLowerCase());
@@ -50,7 +50,7 @@ export default async function EffectuerSoutienPage({
               return (
                 <label key={it.id} className={`block rounded-xl border p-3 ${asked ? "border-ccr-gold bg-ccr-gold/10" : "border-ccr-ink/10"}`}>
                   <span className="block truncate text-sm font-semibold">{it.name}</span>
-                  <span className={`block text-xs ${empty ? "text-ccr-magenta" : "text-ccr-ink/50"}`}>
+                  <span className={`block text-xs ${empty ? "text-ccr-magenta" : "text-ccr-ink/70"}`}>
                     {qty(it.quantity)} {it.unit} en stock{asked ? ", demandé" : ""}
                   </span>
                   <input
@@ -65,7 +65,7 @@ export default async function EffectuerSoutienPage({
             })}
           </div>
           {request.needs.some((n) => !items.some((i) => i.name.toLowerCase() === n.toLowerCase())) ? (
-            <p className="mt-3 text-xs text-ccr-ink/60">
+            <p className="mt-3 text-xs text-ccr-ink/70">
               Demandé aussi : {request.needs.filter((n) => !items.some((i) => i.name.toLowerCase() === n.toLowerCase())).join(", ")}
             </p>
           ) : null}

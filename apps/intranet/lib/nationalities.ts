@@ -52,4 +52,8 @@ export const NATIONALITIES = [
   "Tunisien(ne)",
   "Zambien(ne)",
   "Zimbabwéen(ne)",
+  "Autre nationalité",
 ] as const;
+
+export type Nationality = (typeof NATIONALITIES)[number];
+export const isNationality = (n: string | null | undefined): n is Nationality => !!n && (NATIONALITIES as readonly string[]).includes(n);

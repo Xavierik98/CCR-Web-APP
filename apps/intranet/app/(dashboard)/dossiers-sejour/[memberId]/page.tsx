@@ -68,7 +68,7 @@ export default async function DossierSejourPage({
                   </label>
                 ))}
               </div>
-              <Input name="missingOther" defaultValue={others.join(", ")} placeholder="Autres documents manquants (séparés par des virgules)" className="mt-2" />
+              <Input aria-label="Autres documents manquants (séparés par des virgules)" name="missingOther" defaultValue={others.join(", ")} placeholder="Autres documents manquants (séparés par des virgules)" className="mt-2" />
             </div>
             <Field label="Documents nécessaires au renouvellement réunis ?">
               <Select
@@ -89,7 +89,7 @@ export default async function DossierSejourPage({
       {r && editable ? (
         <form action={deleteSocialRecord} className="mt-6 space-y-2">
           <input type="hidden" name="memberId" value={member.id} />
-          <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+          <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
             <input type="checkbox" name="confirm" required />
             Je confirme la suppression de ce dossier
           </label>

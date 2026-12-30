@@ -76,7 +76,7 @@ export function CheckIn({ via }: { via?: string }) {
       <div className={card}>
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ccr-magenta">{chosen ? "C'est bien vous ?" : "Bon retour !"}</p>
         <p className="mt-2 font-display text-3xl font-black">{p.name}</p>
-        {p.hint ? <p className="text-sm text-ccr-ink/55">{p.hint}</p> : null}
+        {p.hint ? <p className="text-sm text-ccr-ink/70">{p.hint}</p> : null}
         <button type="button" disabled={pending} onClick={() => confirm(p)} className={`mt-6 ${primary}`}>
           {pending ? "Enregistrement…" : "Je confirme ma présence"}
         </button>
@@ -89,7 +89,7 @@ export function CheckIn({ via }: { via?: string }) {
               localStorage.removeItem(KEY);
             } catch {}
           }}
-          className="mt-3 w-full rounded-full px-6 py-3 text-sm font-semibold text-ccr-ink/60 hover:text-ccr-ink"
+          className="mt-3 w-full rounded-full px-6 py-3 text-sm font-semibold text-ccr-ink/70 hover:text-ccr-ink"
         >
           Ce n&rsquo;est pas moi
         </button>
@@ -110,7 +110,7 @@ export function CheckIn({ via }: { via?: string }) {
           className="mt-3 w-full rounded-2xl border border-ccr-ink/10 bg-ccr-cream/60 px-4 py-4 text-lg outline-none focus:border-ccr-gold focus:bg-white focus:ring-2 focus:ring-ccr-gold/30"
         />
       </label>
-      {query.trim().length > 0 && query.trim().length < 3 ? <p className="mt-2 text-xs text-ccr-ink/50">Encore quelques lettres…</p> : null}
+      {query.trim().length > 0 && query.trim().length < 3 ? <p className="mt-2 text-xs text-ccr-ink/70">Encore quelques lettres…</p> : null}
       {results ? (
         results.length ? (
           <ul className="mt-4 space-y-2">
@@ -118,19 +118,19 @@ export function CheckIn({ via }: { via?: string }) {
               <li key={r.id}>
                 <button type="button" onClick={() => setChosen(r)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-ccr-ink/10 px-4 py-3.5 text-left transition-colors hover:border-ccr-gold hover:bg-ccr-gold/5">
                   <span className="text-lg font-semibold">{r.name}</span>
-                  <span className="text-xs text-ccr-ink/50">{r.hint}</span>
+                  <span className="text-xs text-ccr-ink/70">{r.hint}</span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-ccr-ink/60">Aucun nom ne correspond.</p>
+          <p className="mt-4 text-sm text-ccr-ink/70">Aucun nom ne correspond.</p>
         )
       ) : null}
       {results ? (
         <div className="mt-6 rounded-2xl bg-ccr-cream p-4 text-sm">
           <p className="font-semibold">Je ne trouve pas mon nom</p>
-          <p className="mt-1 text-ccr-ink/60">Remplissez votre fiche : vous serez ajouté(e) à la liste. Le protocole peut aussi vous pointer.</p>
+          <p className="mt-1 text-ccr-ink/70">Remplissez votre fiche : vous serez ajouté(e) à la liste. Le protocole peut aussi vous pointer.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href="/ma-fiche?nouveau=1" className="rounded-full bg-ccr-ink px-4 py-2 font-semibold text-ccr-cream">Je suis nouveau / nouvelle</Link>
             <Link href="/ma-fiche?profil=membre" className="rounded-full border border-ccr-ink/15 bg-white px-4 py-2 font-semibold">Je suis membre</Link>

@@ -56,7 +56,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
               </span>
             </td>
             <td className="px-4 py-3 text-ccr-ink/70">{name(n.authorId)}</td>
-            <td className="px-4 py-3 text-xs text-ccr-ink/60">
+            <td className="px-4 py-3 text-xs text-ccr-ink/70">
               {when(n.updatedAt)}
               {n.updatedBy ? <span className="block">par {name(n.updatedBy)}</span> : null}
             </td>
@@ -85,7 +85,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
         ))}
         {items.length === 0 ? (
           <tr>
-            <td colSpan={6} className="px-4 py-6 text-center text-ccr-ink/50">
+            <td colSpan={6} className="px-4 py-6 text-center text-ccr-ink/70">
               Aucune actualité pour l&rsquo;instant.
             </td>
           </tr>
@@ -96,7 +96,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
         <h2 className="mb-3 font-display text-xl font-bold">Historique</h2>
         <Card className="p-0">
           {events.length === 0 ? (
-            <p className="p-5 text-sm text-ccr-ink/60">Aucune action enregistrée pour l&rsquo;instant.</p>
+            <p className="p-5 text-sm text-ccr-ink/70">Aucune action enregistrée pour l&rsquo;instant.</p>
           ) : (
             <ul className="divide-y divide-ccr-ink/5">
               {events.map((e) => (
@@ -104,7 +104,7 @@ export default async function CmsPage({ searchParams }: { searchParams: Promise<
                   <span>
                     <b>{name(e.byEmail)}</b> : {e.action.toLowerCase()} « {e.title} »
                   </span>
-                  <span className="text-xs text-ccr-ink/50">{when(e.at)}</span>
+                  <span className="text-xs text-ccr-ink/70">{when(e.at)}</span>
                 </li>
               ))}
             </ul>

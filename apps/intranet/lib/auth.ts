@@ -89,6 +89,13 @@ export function canEdit(role: Role, module: Module) {
   return MATRIX[role][module] === "edit";
 }
 
+// Pour les adresses /api et les exports : la personne, seulement si sa
+// session a suivi toute la procédure et n'a pas été révoquée depuis.
+export async function getVerifiedUser(): Promise<CurrentUser | null> {
+  const user = await getCurrentUser();
+  return user?.verified ? user : null;
+}
+
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login?erreur=acces");

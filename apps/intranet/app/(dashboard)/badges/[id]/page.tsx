@@ -40,11 +40,11 @@ export default async function BadgePage({ params, searchParams }: { params: Prom
       </div>
       <div className="ccr-badge-sheet flex flex-wrap justify-center gap-8 print:gap-4">
         <div className="text-center">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/40 print:hidden">Recto</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/65 print:hidden">Recto</p>
           <BadgeFront b={b} />
         </div>
         <div className="text-center">
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/40 print:hidden">Verso</p>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/65 print:hidden">Verso</p>
           <BadgeBack b={b} />
         </div>
       </div>
@@ -58,7 +58,7 @@ export default async function BadgePage({ params, searchParams }: { params: Prom
           {manage && !isSelf ? (
           <div className="mt-5 border-t border-ccr-ink/5 pt-4">
             <p className="text-sm font-semibold">Ou {b.firstName} l&rsquo;ajoute lui-même</p>
-            <p className="mt-1 text-xs text-ccr-ink/55">Un lien personnel : {b.firstName} prend sa photo avec son téléphone, elle arrive aussitôt sur ce badge.</p>
+            <p className="mt-1 text-xs text-ccr-ink/70">Un lien personnel : {b.firstName} prend sa photo avec son téléphone, elle arrive aussitôt sur ce badge.</p>
             <div className="mt-3">
               {phone ? (
                 <a href={waLink(phone, photoMessage)} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>

@@ -50,7 +50,7 @@ export default async function FichesPage({
     QRCode.toDataURL(newcomerUrl, { ...qrOptions, width: 1024 }),
   ]);
   const tab = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/60 hover:text-ccr-ink"}`;
+    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/70 hover:text-ccr-ink"}`;
 
   return (
     <>
@@ -101,7 +101,7 @@ export default async function FichesPage({
 
       {fiches.length === 0 ? (
         <Card>
-          <p className="text-sm text-ccr-ink/60">
+          <p className="text-sm text-ccr-ink/70">
             {historique ? "Aucune fiche traitée pour l'instant." : "Aucune fiche en attente."}
           </p>
         </Card>
@@ -115,15 +115,15 @@ export default async function FichesPage({
                   {f.isNewcomer ? <Badge tone="orange">Nouveau venu</Badge> : null}
                   {f.photoUrl ? <Badge tone="sky">Photo</Badge> : null}
                 </p>
-                <p className="text-xs text-ccr-ink/50">{[f.phone, f.email].filter(Boolean).join(" · ")}</p>
-                {f.howHeard ? <p className="text-xs text-ccr-ink/50">A connu la communauté : {f.howHeard}</p> : null}
+                <p className="text-xs text-ccr-ink/70">{[f.phone, f.email].filter(Boolean).join(" · ")}</p>
+                {f.howHeard ? <p className="text-xs text-ccr-ink/70">A connu la communauté : {f.howHeard}</p> : null}
               </td>
               <td className="px-4 py-3 text-ccr-ink/70">{formatDate(f.createdAt)}</td>
               {historique ? (
                 <>
                   <td className="px-4 py-3">
                     <Badge tone={STATUS[f.status].tone}>{STATUS[f.status].label}</Badge>
-                    {f.reviewedBy ? <p className="mt-1 text-xs text-ccr-ink/50">par {f.reviewedBy}</p> : null}
+                    {f.reviewedBy ? <p className="mt-1 text-xs text-ccr-ink/70">par {f.reviewedBy}</p> : null}
                   </td>
                   <td className="px-4 py-3">
                     {f.member ? (
@@ -139,7 +139,7 @@ export default async function FichesPage({
                     {suggestions[i] ? (
                       fullName(suggestions[i].member)
                     ) : (
-                      <span className="text-ccr-ink/50">Aucun : nouvelle personne</span>
+                      <span className="text-ccr-ink/70">Aucun : nouvelle personne</span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">

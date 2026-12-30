@@ -72,7 +72,7 @@ export function BadgeFront({ b }: { b: BadgeData }) {
         <div className="h-[64px] w-[64px] shrink-0 rounded-md bg-white p-1" dangerouslySetInnerHTML={{ __html: b.mapQr }} />
         <div className="min-w-0">
           <p className="text-[9px] font-bold uppercase tracking-[0.22em]">Localiser la salle de réunion</p>
-          <p className="text-[9px] text-ccr-ink/60">44 rue de Bazas, Gironde</p>
+          <p className="text-[9px] text-ccr-ink/70">44 rue de Bazas, Gironde</p>
           <p className="mt-1 h-0.5 w-10 rounded-full" style={{ background: `linear-gradient(90deg, ${b.from}, ${b.to})` }} />
         </div>
       </div>

@@ -28,7 +28,7 @@ export default async function TachesPage({
   const who = (u: (typeof users)[number]) => (u.member ? `${fullName(u.member)} (${ROLE_LABELS[u.role]})` : `${u.email} (${ROLE_LABELS[u.role]})`);
   const now = new Date();
   const tab = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/60 hover:text-ccr-ink"}`;
+    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/70 hover:text-ccr-ink"}`;
 
   return (
     <>
@@ -48,7 +48,7 @@ export default async function TachesPage({
           </div>
           {tasks.length === 0 ? (
             <Card>
-              <p className="text-sm text-ccr-ink/60">{done ? "Aucune tâche terminée." : "Aucune tâche en cours."}</p>
+              <p className="text-sm text-ccr-ink/70">{done ? "Aucune tâche terminée." : "Aucune tâche en cours."}</p>
             </Card>
           ) : (
             <Table head={["Tâche", "Responsable", "Échéance", ""]}>
@@ -58,7 +58,7 @@ export default async function TachesPage({
                   <tr key={t.id}>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{t.title}</p>
-                      {t.description ? <p className="mt-0.5 line-clamp-2 text-xs text-ccr-ink/60">{t.description}</p> : null}
+                      {t.description ? <p className="mt-0.5 line-clamp-2 text-xs text-ccr-ink/70">{t.description}</p> : null}
                     </td>
                     <td className="px-4 py-3 text-ccr-ink/70">{t.assignee.member ? fullName(t.assignee.member) : t.assignee.email}</td>
                     <td className="px-4 py-3">
@@ -90,7 +90,7 @@ export default async function TachesPage({
         <Card className="self-start">
           <h2 className="font-display text-lg font-bold">Assigner une tâche</h2>
           {users.length === 0 ? (
-            <p className="mt-2 text-sm text-ccr-ink/60">Donnez d&rsquo;abord un accès à l&rsquo;intranet au responsable (rubrique Accès et rôles).</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Donnez d&rsquo;abord un accès à l&rsquo;intranet au responsable (rubrique Accès et rôles).</p>
           ) : (
             <form action={createTask} className="mt-4 space-y-4">
               <Field label="Responsable">
@@ -113,7 +113,7 @@ export default async function TachesPage({
               <Button type="submit">Assigner</Button>
             </form>
           )}
-          <p className="mt-4 text-xs text-ccr-ink/50">
+          <p className="mt-4 text-xs text-ccr-ink/70">
             Seules les personnes ayant un accès à l&rsquo;intranet apparaissent dans la liste.
           </p>
         </Card>

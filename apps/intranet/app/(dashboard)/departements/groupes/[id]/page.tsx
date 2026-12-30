@@ -50,7 +50,7 @@ export default async function GroupePage({
                 <Link href={`/membres/${m.id}`} className="font-semibold hover:text-ccr-magenta">
                   {fullName(m)}
                 </Link>
-                <span className="flex items-center gap-4 text-ccr-ink/60">
+                <span className="flex items-center gap-4 text-ccr-ink/70">
                   {m.phone}
                   {editable ? (
                     <form action={setGroupMember}>
@@ -69,7 +69,7 @@ export default async function GroupePage({
           {editable ? (
             <form action={setGroupMember} className="mt-6 flex gap-3 border-t border-ccr-ink/10 pt-4">
               <input type="hidden" name="groupId" value={group.id} />
-              <Select name="memberId" empty="Ajouter une personne…" options={options} className="mt-0 flex-1" />
+              <Select aria-label="Membre" name="memberId" empty="Ajouter une personne…" options={options} className="mt-0 flex-1" />
               <Button type="submit">Ajouter</Button>
             </form>
           ) : null}
@@ -94,7 +94,7 @@ export default async function GroupePage({
             </Card>
             <form action={deleteGroup} className="space-y-2">
               <input type="hidden" name="id" value={group.id} />
-              <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+              <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
                 <input type="checkbox" name="confirm" required />
                 Je confirme la suppression (les membres ne sont pas supprimés)
               </label>

@@ -1,8 +1,10 @@
-import { prisma, type MemberCategory, type MembershipStatus, type Prisma } from "@ccr/database";
+import { prisma, type MemberCategory, type MembershipStatus } from "@ccr/database";
 import Link from "next/link";
-import { Badge, ButtonLink, Notice, PageHeader, Select, Table } from "@/components/ui";
+import { MemberFilterBar } from "@/components/member-filter-bar";
+import { Badge, ButtonLink, Notice, PageHeader, Table } from "@/components/ui";
+import { filterOptions } from "@/lib/filter-options";
+import { filterQuery, memberWhere, readFilters, readPage } from "@/lib/member-filters";
 import { canEdit, requireAccess } from "@/lib/auth";
-import { CHURCH_FUNCTIONS } from "@/lib/members";
 import { CATEGORY_LABELS, STATUS_LABELS, fullName, statusLabel } from "@/lib/labels";
 
 // Module Membres (section 3). Champs sensibles (titre de séjour) exclus de
@@ -12,33 +14,15 @@ const PAGE_SIZE = 50;
 export default async function MembresPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; categorie?: string; statut?: string; fonction?: string; page?: string; supprime?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const user = await requireAccess("membres");
   const editable = canEdit(user.role, "membres");
   const params = await searchParams;
-  const q = params.q?.trim() ?? "";
-  const page = Math.max(1, Number(params.page) || 1);
-
-  const where: Prisma.MemberWhereInput = {
-    ...(q
-      ? {
-          OR: [
-            { firstName: { contains: q, mode: "insensitive" } },
-            { title: { contains: q, mode: "insensitive" } },
-            { lastName: { contains: q, mode: "insensitive" } },
-            { phone: { contains: q } },
-          ],
-        }
-      : {}),
-    ...(params.categorie === "aucune"
-      ? { category: null }
-      : params.categorie
-        ? { category: params.categorie as MemberCategory }
-        : {}),
-    ...(params.statut ? { membershipStatus: params.statut as MembershipStatus } : {}),
-    ...(params.fonction ? { functions: { has: params.fonction } } : {}),
-  };
+  const filters = readFilters(params);
+  const page = readPage(params.page);
+  const where = memberWhere(filters);
+  const options = await filterOptions();
 
   const [total, membres, repartition] = await Promise.all([
     prisma.member.count({ where }),
@@ -62,8 +46,7 @@ export default async function MembresPage({
     { key: "CHILD", label: "Enfants", text: "text-ccr-gold-deep", ring: "border-ccr-gold/40" },
   ];
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const link = (p: number) =>
-    `/membres?${new URLSearchParams({ ...(q && { q }), ...(params.categorie && { categorie: params.categorie }), ...(params.statut && { statut: params.statut }), ...(params.fonction && { fonction: params.fonction }), page: String(p) })}`;
+  const link = (p: number) => `/membres${filterQuery(filters, { page: String(p) })}`;
 
   return (
     <>
@@ -73,8 +56,9 @@ export default async function MembresPage({
         subtitle={`${total} fiche${total > 1 ? "s" : ""}`}
         action={
           editable ? (
-            <div className="flex flex-wrap gap-2">
-              <ButtonLink href="/membres/mise-a-jour" variant="secondary">Mise à jour des fiches</ButtonLink>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>a]:justify-center [&>a]:text-center [&>a:last-child]:col-span-2">
+              <ButtonLink href="/membres/qualite" variant="secondary">Doublons</ButtonLink>
+              <ButtonLink href="/membres/mise-a-jour" variant="secondary">Mises à jour</ButtonLink>
               <ButtonLink href="/membres/nouveau">Ajouter un membre</ButtonLink>
             </div>
           ) : undefined
@@ -85,45 +69,35 @@ export default async function MembresPage({
       {/* Effectifs par catégorie : actifs et inactifs (cliquables pour filtrer). */}
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {SYNTHESE.map((c) => (
-          <div key={c.key} className={`rounded-2xl border bg-white p-4 ${c.ring}`}>
+          <div key={c.key} className={`glass-card lift rounded-3xl border p-4 ${c.ring}`}>
             <p className={`text-sm font-semibold ${c.text}`}>{c.label}</p>
             <div className="mt-1 flex items-baseline gap-4">
               <Link href={`/membres?categorie=${c.key}&statut=ACTIVE`} className="hover:underline">
                 <span className={`font-display text-3xl font-black ${c.text}`}>{effectif(c.key, "ACTIVE")}</span>{" "}
-                <span className="text-xs text-ccr-ink/60">{c.key === "WOMAN" ? "actives" : "actifs"}</span>
+                <span className="text-xs text-ccr-ink/70">{c.key === "WOMAN" ? "actives" : "actifs"}</span>
               </Link>
               <Link href={`/membres?categorie=${c.key}&statut=INACTIVE`} className="hover:underline">
-                <span className="font-display text-xl font-bold text-ccr-ink/60">{effectif(c.key, "INACTIVE")}</span>{" "}
-                <span className="text-xs text-ccr-ink/50">{c.key === "WOMAN" ? "inactives" : "inactifs"}</span>
+                <span className="font-display text-xl font-bold text-ccr-ink/70">{effectif(c.key, "INACTIVE")}</span>{" "}
+                <span className="text-xs text-ccr-ink/70">{c.key === "WOMAN" ? "inactives" : "inactifs"}</span>
               </Link>
               <Link href={`/membres?categorie=${c.key}&statut=DEPARTED`} className="hover:underline">
-                <span className="font-display text-xl font-bold text-ccr-ink/40">{effectif(c.key, "DEPARTED")}</span>{" "}
-                <span className="text-xs text-ccr-ink/40">{c.key === "WOMAN" ? "parties" : "partis"}</span>
+                <span className="font-display text-xl font-bold text-ccr-ink/65">{effectif(c.key, "DEPARTED")}</span>{" "}
+                <span className="text-xs text-ccr-ink/65">{c.key === "WOMAN" ? "parties" : "partis"}</span>
               </Link>
             </div>
           </div>
         ))}
       </div>
 
-      <form className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_200px_auto]">
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Rechercher un nom ou un téléphone"
-          className="rounded-lg border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold"
-        />
-        <Select
-          name="categorie"
-          defaultValue={params.categorie ?? ""}
-          empty="Toutes les catégories"
-          options={{ ...CATEGORY_LABELS, aucune: "À compléter" }}
-        />
-        <Select name="statut" defaultValue={params.statut ?? ""} empty="Tous les statuts" options={STATUS_LABELS} />
-        <Select name="fonction" defaultValue={params.fonction ?? ""} empty="Toutes les fonctions" options={CHURCH_FUNCTIONS.map((f) => [f, f])} />
-        <button type="submit" className="rounded-full bg-ccr-ink px-5 py-2 text-sm font-semibold text-ccr-cream">
-          Filtrer
-        </button>
-      </form>
+      <MemberFilterBar action="/membres" filters={filters} options={options} />
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="text-ccr-ink/70">
+          <span className="font-bold text-ccr-ink">{total}</span> résultat{total > 1 ? "s" : ""}
+        </p>
+        <Link href={`/statistiques${filterQuery(filters)}`} className="font-semibold text-ccr-blue hover:text-ccr-magenta">
+          Voir les statistiques de cette sélection &rarr;
+        </Link>
+      </div>
 
       <Table head={["Nom", "Catégorie", "Téléphone", "Statut", "Fonctions et départements", "Présences"]}>
         {membres.map((m) => (
@@ -160,7 +134,7 @@ export default async function MembresPage({
       {pages > 1 ? (
         <div className="mt-6 flex items-center justify-center gap-4 text-sm">
           {page > 1 ? <Link href={link(page - 1)} className="font-semibold hover:text-ccr-magenta">&larr; Précédent</Link> : null}
-          <span className="text-ccr-ink/50">Page {page} sur {pages}</span>
+          <span className="text-ccr-ink/70">Page {page} sur {pages}</span>
           {page < pages ? <Link href={link(page + 1)} className="font-semibold hover:text-ccr-magenta">Suivant &rarr;</Link> : null}
         </div>
       ) : null}

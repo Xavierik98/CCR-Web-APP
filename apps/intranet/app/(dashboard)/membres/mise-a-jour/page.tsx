@@ -86,13 +86,13 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
           {suspended ? (
             <>
               <h2 className="font-display text-2xl font-bold">Campagne gelée</h2>
-              <p className="mt-1 text-sm text-ccr-ink/60">{active && start ? `Lancée le ${longDate(start)}. ` : ""}La date limite reprendra à la réouverture.</p>
+              <p className="mt-1 text-sm text-ccr-ink/70">{active && start ? `Lancée le ${longDate(start)}. ` : ""}La date limite reprendra à la réouverture.</p>
             </>
           ) : active && end ? (
             <>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-orange">{over ? "Date limite passée" : "Campagne en cours"}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-gold-deep">{over ? "Date limite passée" : "Campagne en cours"}</p>
               <h2 className="mt-1 font-display text-2xl font-bold">Jusqu&rsquo;au {longDate(end)}</h2>
-              <p className="text-sm text-ccr-ink/60">Lancée le {longDate(start!)}.</p>
+              <p className="text-sm text-ccr-ink/70">Lancée le {longDate(start!)}.</p>
               <div className="mt-5 h-3 overflow-hidden rounded-full bg-ccr-ink/10">
                 <div className="h-full rounded-full bg-gradient-to-r from-ccr-sky via-ccr-magenta to-ccr-orange" style={{ width: `${pct}%` }} />
               </div>
@@ -101,11 +101,11 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
                   ["À compléter", target.length, "text-ccr-ink"],
                   ["Ont répondu", answered.length, "text-ccr-blue"],
                   ["Sans réponse", silent.length, "text-ccr-magenta"],
-                  ["Sans téléphone", noPhone.length, "text-ccr-orange"],
+                  ["Sans téléphone", noPhone.length, "text-ccr-gold-deep"],
                 ].map(([l, n, c]) => (
                   <div key={l as string} className="rounded-2xl bg-ccr-cream px-3 py-3">
                     <p className={`font-display text-3xl font-black ${c}`}>{n as number}</p>
-                    <p className="text-xs text-ccr-ink/60">{l as string}</p>
+                    <p className="text-xs text-ccr-ink/70">{l as string}</p>
                   </div>
                 ))}
               </div>
@@ -117,13 +117,13 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
                 <ConfirmButton message="Suspendre le recensement le temps de faire valider le formulaire ?" className="text-xs font-semibold text-ccr-blue hover:text-ccr-ink">Suspendre le recensement</ConfirmButton>
               </form>
               <form action={closeCampaign} className="mt-3">
-                <ConfirmButton message="Clore la campagne ? Les compteurs repartiront de zéro." className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">Clore la campagne</ConfirmButton>
+                <ConfirmButton message="Clore la campagne ? Les compteurs repartiront de zéro." className="text-xs font-semibold text-ccr-ink/70 hover:text-ccr-ink">Clore la campagne</ConfirmButton>
               </form>
             </>
           ) : (
             <>
               <h2 className="font-display text-2xl font-bold">Lancer la campagne</h2>
-              <p className="mt-1 text-sm text-ccr-ink/60">{target.length} adulte(s) ont une fiche incomplète. Choisissez la date limite (une à deux semaines) : un dimanche permet de le rappeler au rassemblement.</p>
+              <p className="mt-1 text-sm text-ccr-ink/70">{target.length} adulte(s) ont une fiche incomplète. Choisissez la date limite (une à deux semaines) : un dimanche permet de le rappeler au rassemblement.</p>
               <form action={saveCampaign} className="mt-4 flex flex-wrap items-end gap-2">
                 <label className="block text-sm font-semibold">Date limite<Input name="fin" type="date" required defaultValue={suggestedEnd()} className="mt-1" /></label>
                 <Button type="submit">Lancer la campagne</Button>
@@ -142,7 +142,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
               <a href={qrPng} download="QR-mise-a-jour-CCR.png" className="mt-2 inline-block rounded-full border border-ccr-ink/15 bg-white px-4 py-2 text-xs font-semibold hover:border-ccr-ink">Télécharger le QR code</a>
             </div>
           </div>
-          {end ? <div className="mt-4"><ShareLink url={UPDATE_LINK} message={groupMessage(end).replace(`\n${UPDATE_LINK}`, "")} /></div> : <p className="mt-3 text-xs text-ccr-ink/55">{suspended ? "Le message pour le groupe reviendra à la réouverture du recensement. Ne partagez pas le lien d'ici là." : "Le message pour le groupe apparaît une fois la campagne lancée."}</p>}
+          {end ? <div className="mt-4"><ShareLink url={UPDATE_LINK} message={groupMessage(end).replace(`\n${UPDATE_LINK}`, "")} /></div> : <p className="mt-3 text-xs text-ccr-ink/70">{suspended ? "Le message pour le groupe reviendra à la réouverture du recensement. Ne partagez pas le lien d'ici là." : "Le message pour le groupe apparaît une fois la campagne lancée."}</p>}
         </Card>
       </div>
 
@@ -169,7 +169,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
                       <input type="checkbox" name="ids" value={r.id} defaultChecked className="h-4 w-4 accent-ccr-magenta" />
                     )}
                     <span className="font-semibold">{fullName(r)}</span>
-                    <span className="text-xs text-ccr-ink/50">{r.protectedReason ?? `manque : ${r.missing.join(", ")}`}</span>
+                    <span className="text-xs text-ccr-ink/70">{r.protectedReason ?? `manque : ${r.missing.join(", ")}`}</span>
                   </li>
                 ))}
               </ul>
@@ -182,8 +182,8 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
         )
       ) : (
         <Card className="mt-4">
-          {vue === "sans-reponse" && end ? <p className="mb-3 text-sm text-ccr-ink/60">Touchez « Relancer » : WhatsApp s&rsquo;ouvre avec un message personnel, le lien et la date limite.</p> : null}
-          {vue === "sans-telephone" ? <p className="mb-3 text-sm text-ccr-ink/60">Pas de numéro : à prévenir de vive voix au rassemblement, ou par une personne qui les connaît.</p> : null}
+          {vue === "sans-reponse" && end ? <p className="mb-3 text-sm text-ccr-ink/70">Touchez « Relancer » : WhatsApp s&rsquo;ouvre avec un message personnel, le lien et la date limite.</p> : null}
+          {vue === "sans-telephone" ? <p className="mb-3 text-sm text-ccr-ink/70">Pas de numéro : à prévenir de vive voix au rassemblement, ou par une personne qui les connaît.</p> : null}
           {list.length ? (
             <ul className="divide-y divide-ccr-ink/5">
               {list.map((r) => (
@@ -192,7 +192,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
                   {r.status === "attente" ? <Badge tone="gold">Fiche à valider</Badge> : null}
                   {r.status === "repondu" ? <Badge tone="sky">Répondu</Badge> : null}
                   {r.protectedReason && vue === "sans-reponse" ? <Badge tone="neutral">Protégé</Badge> : null}
-                  {r.missing.length && r.status === "sans-reponse" ? <span className="text-xs text-ccr-ink/50">manque : {r.missing.join(", ")}</span> : null}
+                  {r.missing.length && r.status === "sans-reponse" ? <span className="text-xs text-ccr-ink/70">manque : {r.missing.join(", ")}</span> : null}
                   {vue === "sans-reponse" && r.phone && end ? (
                     <a href={waLink(r.phone, personalMessage(r.firstName, end))} target="_blank" rel="noreferrer" className={`ml-auto inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${WA_BUTTON}`}>
                       <WhatsAppGlyph /> Relancer
@@ -202,7 +202,7 @@ export default async function CampagnePage({ searchParams }: { searchParams: Pro
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-ccr-ink/55">Personne dans cette liste.</p>
+            <p className="text-sm text-ccr-ink/70">Personne dans cette liste.</p>
           )}
         </Card>
       )}

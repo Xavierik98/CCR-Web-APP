@@ -27,7 +27,7 @@ export async function saveChild(formData: FormData) {
   if (checkField("name", firstName) || (lastName && checkField("name", lastName))) redirect(`${back}?erreur=nom`);
   if (guardianPhone && checkField("phone", guardianPhone)) redirect(`${back}?erreur=telephone`);
   const guardianId = text(formData, "guardianId", 40);
-  if (guardianId && !(await prisma.member.findFirst({ where: { id: guardianId, NOT: { category: "CHILD" } }, select: { id: true } }))) redirect(`${back}?erreur=parent`);
+  if (guardianId && !(await prisma.member.findFirst({ where: { id: guardianId, OR: [{ category: null }, { category: { not: "CHILD" } }] }, select: { id: true } }))) redirect(`${back}?erreur=parent`);
   const data = {
     firstName,
     lastName,

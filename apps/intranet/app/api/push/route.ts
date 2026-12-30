@@ -1,6 +1,6 @@
 import { rejectRequest } from "@/lib/public-api";
 import { prisma } from "@ccr/database";
-import { getCurrentUser } from "@/lib/auth";
+import { getVerifiedUser } from "@/lib/auth";
 
 type Body = { endpoint?: string; keys?: { p256dh?: string; auth?: string }; device?: string };
 
@@ -8,7 +8,7 @@ type Body = { endpoint?: string; keys?: { p256dh?: string; auth?: string }; devi
 export async function POST(request: Request) {
   const refused = rejectRequest(request);
   if (refused) return refused;
-  const user = await getCurrentUser();
+  const user = await getVerifiedUser();
   if (!user) return Response.json({ ok: false }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as Body;
   const endpoint = body.endpoint?.slice(0, 1000);
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const refused = rejectRequest(request);
   if (refused) return refused;
-  const user = await getCurrentUser();
+  const user = await getVerifiedUser();
   if (!user) return Response.json({ ok: false }, { status: 401 });
   const { endpoint } = (await request.json().catch(() => ({}))) as Body;
   if (endpoint) await prisma.pushSubscription.deleteMany({ where: { endpoint, userId: user.id } });

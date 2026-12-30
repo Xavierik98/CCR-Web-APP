@@ -2,6 +2,11 @@
 // signale celles qui manquent, et toute variable secrète exposée par erreur au
 // navigateur (préfixe NEXT_PUBLIC_).
 export async function register() {
+  // Mise à niveau du schéma (nationalité, clés Face ID) avant de servir.
+  if (process.env.NEXT_RUNTIME === "nodejs" && (process.env.POSTGRES_PRISMA_URL ?? process.env.DATABASE_URL)) {
+    const { upgradeSchema } = await import("./lib/schema-upkeep");
+    await upgradeSchema();
+  }
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const required = ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "CRON_SECRET", "VAPID_PRIVATE_KEY", "NEXT_PUBLIC_VAPID_PUBLIC_KEY"];
   const db = process.env.POSTGRES_PRISMA_URL ?? process.env.DATABASE_URL;

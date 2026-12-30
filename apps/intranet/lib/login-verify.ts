@@ -2,7 +2,16 @@
 import { prisma } from "@ccr/database";
 import { cookies } from "next/headers";
 import { ACTIVITY_COOKIE, ACTIVITY_COOKIE_OPTIONS } from "./activity";
+import { ensurePasskeyTable } from "./passkeys";
 import { recordAuthEvent, requestInfo, sessionIdFromToken } from "./audit";
+
+// Mot de passe changé : toutes les sessions ouvertes sont fermées et les clés
+// Face ID retirées (un appareil volé ne garde aucun accès).
+export async function revokeSessions(email: string) {
+  await ensurePasskeyTable();
+  await prisma.user.updateMany({ where: { email }, data: { verifiedSessions: [] } });
+  await prisma.passkey.deleteMany({ where: { user: { email } } });
+}
 
 // Session ouverte par l'étape 2 (code saisi ou lien de l'e-mail) : elle est
 // enregistrée comme vérifiée, la seule que l'intranet accepte.
@@ -27,7 +36,10 @@ export async function markVerified(email: string, accessToken: string) {
   await recordAuthEvent("LOGIN", email, user.id);
   // Nouvelle session : l'heure d'activité d'une session précédente ne doit
   // pas la faire fermer aussitôt pour inactivité.
-  (await cookies()).set(ACTIVITY_COOKIE, String(Date.now()), ACTIVITY_COOKIE_OPTIONS);
+  const jar = await cookies();
+  jar.set(ACTIVITY_COOKIE, String(Date.now()), ACTIVITY_COOKIE_OPTIONS);
+  // Écran d'accueil animé au premier affichage (lu une fois par le navigateur).
+  jar.set("ccr_accueil", "1", { path: "/", maxAge: 120, sameSite: "lax", secure: process.env.NODE_ENV === "production" && !!process.env.VERCEL });
   return true;
 }
 

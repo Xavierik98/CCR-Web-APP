@@ -40,7 +40,7 @@ export function CampaignForm({ campaign }: { campaign?: Campaign | null }) {
         <input type="checkbox" name="monthly" defaultChecked={campaign?.monthly ?? false} className="mt-1 h-4 w-4 accent-ccr-gold" />
         <span>
           <span className="block text-sm font-semibold">Engagement mensuel</span>
-          <span className="block text-xs text-ccr-ink/60">
+          <span className="block text-xs text-ccr-ink/70">
             Pour le loyer de la communauté par exemple : chaque personne s&rsquo;engage sur un montant par mois, les paiements sont suivis mois par mois et la relance revient chaque mois.
           </span>
         </span>
@@ -49,7 +49,7 @@ export function CampaignForm({ campaign }: { campaign?: Campaign | null }) {
         <input type="checkbox" name="formOpen" defaultChecked={campaign?.formOpen ?? true} className="mt-1 h-4 w-4 accent-ccr-gold" />
         <span>
           <span className="block text-sm font-semibold">Formulaire d&rsquo;engagement ouvert</span>
-          <span className="block text-xs text-ccr-ink/60">Les personnes peuvent prendre leur engagement elles-mêmes avec le lien à partager.</span>
+          <span className="block text-xs text-ccr-ink/70">Les personnes peuvent prendre leur engagement elles-mêmes avec le lien à partager.</span>
         </span>
       </label>
       <Button type="submit">{campaign ? "Enregistrer la campagne" : "Créer la campagne"}</Button>

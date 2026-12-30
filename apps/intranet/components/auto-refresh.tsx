@@ -17,7 +17,7 @@ export function AutoRefresh({ seconds = 30 }: { seconds?: number }) {
     return () => clearInterval(id);
   }, [router, seconds]);
   return (
-    <span className="inline-flex items-center gap-2 text-xs text-ccr-ink/50">
+    <span className="inline-flex items-center gap-2 text-xs text-ccr-ink/70">
       <span className="relative flex h-2 w-2">
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ccr-sky opacity-60" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-ccr-sky" />

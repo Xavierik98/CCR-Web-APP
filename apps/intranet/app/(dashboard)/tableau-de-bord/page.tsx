@@ -1,3 +1,4 @@
+import { PasskeySetup } from "@/components/passkey-setup";
 import { visibleDepartmentIds } from "@/lib/department-programme";
 import { prisma } from "@ccr/database";
 import Link from "next/link";
@@ -21,7 +22,7 @@ const TONES = {
   gold: "bg-gradient-to-br from-ccr-gold/20 to-ccr-gold/10 text-ccr-gold",
   blue: "bg-gradient-to-br from-ccr-blue/20 to-ccr-blue/10 text-ccr-blue",
   magenta: "bg-gradient-to-br from-ccr-magenta/20 to-ccr-magenta/10 text-ccr-magenta",
-  ink: "bg-gradient-to-br from-ccr-ink/5 to-ccr-ink/10 text-ccr-ink/60",
+  ink: "bg-gradient-to-br from-ccr-ink/5 to-ccr-ink/10 text-ccr-ink/70",
   sky: "bg-gradient-to-br from-ccr-sky/25 to-ccr-sky/10 text-ccr-blue",
   orange: "bg-gradient-to-br from-ccr-orange/25 to-ccr-orange/10 text-ccr-orange",
 };
@@ -42,15 +43,15 @@ function StatCard({
   href?: string;
 }) {
   const body = (
-    <div className="h-full rounded-3xl bg-white/60 backdrop-blur-xl border border-white/40 p-4 md:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-all duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:bg-white/80 group md:p-5">
+    <div className="glass-card lift group h-full rounded-3xl p-4 md:p-5">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs leading-tight text-ccr-ink/60 md:text-sm">{label}</p>
+        <p className="text-xs leading-tight text-ccr-ink/70 md:text-sm">{label}</p>
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full md:h-10 md:w-10 ${TONES[tone]}`}>
           <Icon name={icon} className="h-4 w-4 md:h-5 md:w-5" />
         </span>
       </div>
       <p className="mt-1 font-display text-2xl font-black [font-variant-numeric:lining-nums] md:text-4xl">{value}</p>
-      {hint ? <p className="mt-1 text-[11px] leading-snug text-ccr-ink/50 md:text-xs">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[11px] leading-snug text-ccr-ink/70 md:text-xs">{hint}</p> : null}
     </div>
   );
   return href ? <Link href={href}>{body}</Link> : body;
@@ -209,13 +210,12 @@ export default async function TableauDeBordPage({
 
   return (
     <>
-
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-8 md:gap-4">
         <div>
-          <p className="text-sm capitalize text-ccr-ink/50">{today}</p>
+          <p className="text-sm capitalize text-ccr-ink/70">{today}</p>
           <h1 className="mt-1 font-display text-2xl font-black md:text-4xl">Bonjour {(await getDisplayName(user)).first} !</h1>
           <span aria-hidden="true" className="mt-2 block h-1 w-14 rounded-full bg-ccr-spectrum" />
-          <p className="mt-1 text-sm text-ccr-ink/60">Votre tableau de bord : la vie de la communauté en un coup d&rsquo;œil, calculée en direct.</p>
+          <p className="mt-1 text-sm text-ccr-ink/70">Votre tableau de bord : la vie de la communauté en un coup d&rsquo;œil, calculée en direct.</p>
         </div>
         {canEdit(user.role, "actualites") ? (
           <Link
@@ -226,6 +226,8 @@ export default async function TableauDeBordPage({
           </Link>
         ) : null}
       </div>
+
+      <PasskeySetup />
 
       {erreur === "role" ? <Notice tone="magenta">Votre rôle ne donne pas accès à cette rubrique.</Notice> : null}
 
@@ -264,26 +266,26 @@ export default async function TableauDeBordPage({
       {rapportPasteur ? (
         <section className="mb-6 grid gap-5 rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 md:grid-cols-[1fr_1.2fr] md:p-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold">Rapport du dernier rassemblement</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ccr-gold-deep">Rapport du dernier rassemblement</p>
             <p className="mt-1 font-display text-2xl font-bold">{formatDate(rapportPasteur.event.startAt)}</p>
-            <div className="mt-4 grid grid-cols-5 gap-2 text-center">
+            <div className="mt-4 grid grid-cols-6 gap-2 text-center sm:grid-cols-5">
               {[
                 ["Sur place", rapportPasteur.total],
                 ["Hommes", rapportPasteur.counts.MAN],
                 ["Femmes", rapportPasteur.counts.WOMAN],
                 ["Enfants", rapportPasteur.counts.CHILD],
                 ["En ligne", rapportPasteur.online],
-              ].map(([label, v]) => (
-                <div key={label} className="rounded-xl bg-ccr-cream p-2">
+              ].map(([label, v], i) => (
+                <div key={label} className={`rounded-xl bg-ccr-cream p-2 sm:col-span-1 ${i === 0 ? "order-1 col-span-3 sm:order-none" : i === 4 ? "order-2 col-span-3 sm:order-none" : "order-3 col-span-2 sm:order-none"}`}>
                   <p className="font-display text-2xl font-black">{v}</p>
-                  <p className="text-[11px] text-ccr-ink/60">{label}</p>
+                  <p className="text-[11px] text-ccr-ink/70">{label}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-3 text-xs text-ccr-ink/50">
+            <p className="mt-3 text-xs text-ccr-ink/70">
               {rapportPasteur.event.attendanceReportSentAt ? "Envoyé sur WhatsApp." : "Pas encore envoyé sur WhatsApp."}{" "}
               <Link href={`/presences/${rapportPasteur.event.id}`} className="font-semibold text-ccr-magenta hover:underline">
-                Voir le pointage &rarr;
+                Voir le pointage&nbsp;&rarr;
               </Link>
             </p>
           </div>
@@ -304,7 +306,7 @@ export default async function TableauDeBordPage({
               <span className="block font-semibold">
                 {demandesSoutien} demande{demandesSoutien > 1 ? "s" : ""} de soutien à traiter
               </span>
-              <span className="block text-xs text-ccr-ink/60">Envoyée(s) depuis le site de la communauté</span>
+              <span className="block text-xs text-ccr-ink/70">Envoyée(s) depuis le site de la communauté</span>
             </span>
           </span>
           <Icon name="arrow" className="h-5 w-5 text-ccr-magenta" />
@@ -331,7 +333,7 @@ export default async function TableauDeBordPage({
             </div>
           </div>
           {besoins.length === 0 ? (
-            <p className="mt-2 text-sm text-ccr-ink/60">Aucun état de besoin en cours.</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Aucun état de besoin en cours.</p>
           ) : (
             <ul className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
               {besoins.map((b) => (
@@ -339,7 +341,7 @@ export default async function TableauDeBordPage({
                   <Link href={`/besoins/${b.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-ccr-cream px-4 py-3 hover:bg-ccr-gold/10">
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{b.title}</span>
-                      <span className="block text-xs text-ccr-ink/60">
+                      <span className="block text-xs text-ccr-ink/70">
                         {b.department.name}
                         {b.total !== null ? `, ${madNeed(Number(b.total))}` : ""}
                         {b.urgent ? ", urgent" : ""}
@@ -369,12 +371,12 @@ export default async function TableauDeBordPage({
               <span className="block font-semibold">
                 Stock bas : {stockBas.length} article{stockBas.length > 1 ? "s" : ""} à réapprovisionner
               </span>
-              <span className="block text-xs text-ccr-ink/60">
+              <span className="block text-xs text-ccr-ink/70">
                 {stockBas.map((i) => `${i.name} : ${qty(i.quantity)} ${i.unit}`).join(", ")}
               </span>
             </span>
           </span>
-          <Icon name="arrow" className="h-5 w-5 text-ccr-ink/60" />
+          <Icon name="arrow" className="h-5 w-5 text-ccr-ink/70" />
         </Link>
       ) : null}
 
@@ -389,7 +391,7 @@ export default async function TableauDeBordPage({
             </span>
             <span>
               <span className="block font-semibold">{relancesCollecte} engagement{relancesCollecte > 1 ? "s" : ""} à relancer</span>
-              <span className="block text-xs text-ccr-ink/60">Relance WhatsApp en un clic depuis Mes tâches ou la Collecte</span>
+              <span className="block text-xs text-ccr-ink/70">Relance WhatsApp en un clic depuis Mes tâches ou la Collecte</span>
             </span>
           </span>
           <Icon name="arrow" className="h-5 w-5 text-ccr-magenta" />
@@ -408,7 +410,7 @@ export default async function TableauDeBordPage({
             {rappels.map((t) => (
               <li key={t.id} className="min-w-0 rounded-xl bg-white px-4 py-3">
                 <p className="line-clamp-2 text-sm font-semibold">{t.title}</p>
-                <p className={`text-xs ${t.dueAt < new Date() ? "font-semibold text-ccr-magenta" : "text-ccr-ink/60"}`}>{formatDue(t.dueAt)}</p>
+                <p className={`text-xs ${t.dueAt < new Date() ? "font-semibold text-ccr-magenta" : "text-ccr-ink/70"}`}>{formatDue(t.dueAt)}</p>
               </li>
             ))}
           </ul>
@@ -419,7 +421,7 @@ export default async function TableauDeBordPage({
         <Link href="/suivi" className="mb-6 block rounded-2xl border border-ccr-ink/[0.06] bg-white p-5 transition-colors hover:border-ccr-gold/40">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-lg font-bold">Suivi des personnes</h2>
-            <span className="text-sm text-ccr-ink/55">{suiviTotal} personne(s) suivie(s)</span>
+            <span className="text-sm text-ccr-ink/70">{suiviTotal} personne(s) suivie(s)</span>
           </div>
           <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-ccr-ink/5" aria-hidden="true">
             {FOLLOW_UP_ORDER.map((s) =>
@@ -432,7 +434,7 @@ export default async function TableauDeBordPage({
                 {FOLLOW_UP[s].label} : {suiviDe(s)}
               </li>
             ))}
-            <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/50">Sans niveau : {suiviDe(null)}</li>
+            <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/70">Sans niveau : {suiviDe(null)}</li>
           </ul>
         </Link>
       ) : null}
@@ -518,13 +520,13 @@ export default async function TableauDeBordPage({
               </div>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">{visibles === "all" ? "Équipes de service" : "Mon équipe"}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/70">{visibles === "all" ? "Équipes de service" : "Mon équipe"}</p>
               <ul className="mt-2 divide-y divide-ccr-ink/5">
                 {equipes.map((d) => (
                   <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{d.name}</p>
-                      <p className="truncate text-xs text-ccr-ink/50">
+                      <p className="truncate text-xs text-ccr-ink/70">
                         {d.memberships.length
                           ? d.memberships.map((m) => fullName(m.member)).join(", ")
                           : "Responsable non renseigné"}
@@ -546,10 +548,10 @@ export default async function TableauDeBordPage({
         </Panel>
 
         {see.membres ? (
-          <Panel title="Suivi pastoral" action={<span className="text-xs text-ccr-ink/50">{aSuivre.length} à appeler</span>}>
-            <p className="-mt-2 mb-3 text-xs text-ccr-ink/50">Absents des trois derniers rassemblements, présents avant.</p>
+          <Panel title="Suivi pastoral" action={<span className="text-xs text-ccr-ink/70">{aSuivre.length} à appeler</span>}>
+            <p className="-mt-2 mb-3 text-xs text-ccr-ink/70">Absents des trois derniers rassemblements, présents avant.</p>
             {aSuivre.length === 0 ? (
-              <p className="text-sm text-ccr-ink/60">Personne à relancer pour l&rsquo;instant.</p>
+              <p className="text-sm text-ccr-ink/70">Personne à relancer pour l&rsquo;instant.</p>
             ) : (
               <ul className="space-y-1">
                 {aSuivre.slice(0, 7).map((m) => (
@@ -560,14 +562,14 @@ export default async function TableauDeBordPage({
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{fullName(m)}</span>
-                        <span className="block text-xs text-ccr-ink/50">vu le {formatDate(m.vu)}</span>
+                        <span className="block text-xs text-ccr-ink/70">vu le {formatDate(m.vu)}</span>
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-            {aSuivre.length > 7 ? <p className="mt-2 text-xs text-ccr-ink/50">et {aSuivre.length - 7} autres</p> : null}
+            {aSuivre.length > 7 ? <p className="mt-2 text-xs text-ccr-ink/70">et {aSuivre.length - 7} autres</p> : null}
           </Panel>
         ) : null}
       </div>
@@ -582,7 +584,7 @@ export default async function TableauDeBordPage({
                     <span>{formatDate(event.startAt)}</span>
                     <span className="font-semibold">
                       {summary.total}{" "}
-                      <span className="font-normal text-ccr-ink/50">
+                      <span className="font-normal text-ccr-ink/70">
                         ({summary.byCategory.MAN} H, {summary.byCategory.WOMAN} F, {summary.byCategory.CHILD} E)
                       </span>
                     </span>
@@ -592,7 +594,7 @@ export default async function TableauDeBordPage({
                   </div>
                 </Link>
               ))}
-              {resumes.length === 0 ? <p className="text-sm text-ccr-ink/60">Aucun rassemblement enregistré.</p> : null}
+              {resumes.length === 0 ? <p className="text-sm text-ccr-ink/70">Aucun rassemblement enregistré.</p> : null}
             </div>
           </Panel>
         ) : null}
@@ -606,14 +608,14 @@ export default async function TableauDeBordPage({
               <h2 className="font-display text-xl font-bold">Publications</h2>
             </div>
             {contenus.length === 0 ? (
-              <p className="mt-4 text-sm text-ccr-ink/60">Aucune actualité pour l&rsquo;instant.</p>
+              <p className="mt-4 text-sm text-ccr-ink/70">Aucune actualité pour l&rsquo;instant.</p>
             ) : (
               <ul className="mt-4 space-y-3">
                 {contenus.map((c) => (
                   <li key={c.id}>
                     <Link href={`/cms/${c.id}`} className="block hover:text-ccr-magenta">
                       <span className="block truncate text-sm font-semibold">{c.title}</span>
-                      <span className="text-xs text-ccr-ink/50">
+                      <span className="text-xs text-ccr-ink/70">
                         {CONTENT_STATUS_LABELS[c.status]}, modifiée le {formatDate(c.updatedAt)}
                       </span>
                     </Link>

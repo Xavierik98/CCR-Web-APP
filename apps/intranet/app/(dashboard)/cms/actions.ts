@@ -1,6 +1,7 @@
 "use server";
 
-import { prisma, type ContentStatus } from "@ccr/database";
+import { prisma } from "@ccr/database";
+import { CONTENT_STATUS_LABELS, oneOf } from "@/lib/labels";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
@@ -28,7 +29,7 @@ export async function saveNews(formData: FormData) {
   const title = text(formData, "title");
   const body = text(formData, "body") ?? "";
   if (!title) redirect(`/cms/${id ?? "nouveau"}?erreur=titre`);
-  const status = (text(formData, "status") ?? "DRAFT") as ContentStatus;
+  const status = oneOf(CONTENT_STATUS_LABELS, text(formData, "status")) ?? "DRAFT";
 
   let slug = slugify(text(formData, "slug") ?? title);
   const clash = await prisma.content.findFirst({ where: { slug, NOT: id ? { id } : undefined } });

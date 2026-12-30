@@ -39,7 +39,7 @@ export default async function ConnexionsPage({
 }) {
   await requireAccess("utilisateurs", "edit");
   const { personne, type } = await searchParams;
-  const typeFilter = type && type in TYPES ? (type as AuthEventType) : undefined;
+  const typeFilter = type && Object.hasOwn(TYPES, type) ? (type as AuthEventType) : undefined;
 
   const [activity, events, last24h, suspects] = await Promise.all([
     prisma.user.findMany({
@@ -99,7 +99,7 @@ export default async function ConnexionsPage({
         ].map((s) => (
           <div key={s.label} className={`rounded-3xl bg-gradient-to-br p-4 ${s.cls}`}>
             <p className="font-display text-3xl font-black">{s.value}</p>
-            <p className="mt-1 text-xs font-semibold text-ccr-ink/60">{s.label}</p>
+            <p className="mt-1 text-xs font-semibold text-ccr-ink/70">{s.label}</p>
           </div>
         ))}
       </div>
@@ -117,14 +117,14 @@ export default async function ConnexionsPage({
             return (
               <Card key={u.id} className={on ? "ring-2 ring-ccr-sky/40" : ""}>
                 <div className="flex items-start gap-3">
-                  <span className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${on ? "bg-gradient-to-br from-ccr-sky to-ccr-blue text-white" : "bg-ccr-ink/5 text-ccr-ink/60"}`}>
+                  <span className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ${on ? "bg-gradient-to-br from-ccr-sky to-ccr-blue text-white" : "bg-ccr-ink/5 text-ccr-ink/70"}`}>
                     {initials(name)}
                     {on ? <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-ccr-sky" /> : null}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{name}</p>
-                    <p className="truncate text-xs text-ccr-ink/50">{u.email}</p>
-                    <p className={`mt-1 text-xs font-semibold ${on ? "text-ccr-blue" : "text-ccr-ink/45"}`}>
+                    <p className="truncate text-xs text-ccr-ink/70">{u.email}</p>
+                    <p className={`mt-1 text-xs font-semibold ${on ? "text-ccr-blue" : "text-ccr-ink/65"}`}>
                       {on ? "En ligne" : u.lastSeenAt ? `Vu ${since(u.lastSeenAt)}` : "Jamais connecté"}
                     </p>
                   </div>
@@ -135,7 +135,7 @@ export default async function ConnexionsPage({
                       <Icon name="pin" className="mt-0.5 h-4 w-4 shrink-0 text-ccr-magenta" />
                       <dd className="min-w-0">
                         {place({ city: u.lastSeenCity, country: u.lastSeenCountry })}
-                        {u.lastSeenIp ? <span className="ml-2 rounded-full bg-ccr-ink/5 px-2 py-0.5 font-mono text-[11px] text-ccr-ink/60">{u.lastSeenIp}</span> : null}
+                        {u.lastSeenIp ? <span className="ml-2 rounded-full bg-ccr-ink/5 px-2 py-0.5 font-mono text-[11px] text-ccr-ink/70">{u.lastSeenIp}</span> : null}
                       </dd>
                     </div>
                     <div className="flex items-start gap-2">
@@ -146,7 +146,7 @@ export default async function ConnexionsPage({
                       <Icon name="clock" className="mt-0.5 h-4 w-4 shrink-0 text-ccr-orange" />
                       <dd className="text-ccr-ink/70">
                         Activité : {when(u.lastSeenAt)}
-                        {u.lastLoginAt ? <span className="block text-xs text-ccr-ink/50">Connexion : {when(u.lastLoginAt)}{logout ? `, déconnexion : ${when(logout)}` : ""}</span> : null}
+                        {u.lastLoginAt ? <span className="block text-xs text-ccr-ink/70">Connexion : {when(u.lastLoginAt)}{logout ? `, déconnexion : ${when(logout)}` : ""}</span> : null}
                       </dd>
                     </div>
                   </dl>
@@ -155,27 +155,27 @@ export default async function ConnexionsPage({
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-ccr-ink/50">
+        <p className="mt-2 text-xs text-ccr-ink/70">
           « En ligne » : une page ouverte dans les 5 dernières minutes. Le lieu est déduit de l&rsquo;adresse IP : c&rsquo;est la ville de l&rsquo;opérateur, pas une adresse exacte.
         </p>
       </section>
 
       <section id="securite" className="mb-10 scroll-mt-24">
         <h2 className="mb-1 font-display text-xl font-bold">Sécurité : activités suspectes (7 jours)</h2>
-        <p className="mb-3 text-sm text-ccr-ink/60">Mots de passe ou codes refusés, adresses sans accès, blocages pour trop de tentatives, pages refusées. Au-delà de la limite, la personne est bloquée et le super administrateur reçoit une notification.</p>
+        <p className="mb-3 text-sm text-ccr-ink/70">Mots de passe ou codes refusés, adresses sans accès, blocages pour trop de tentatives, pages refusées. Au-delà de la limite, la personne est bloquée et le super administrateur reçoit une notification.</p>
         {suspects.length ? (
           <ul className="overflow-hidden rounded-3xl border border-ccr-ink/5 bg-white divide-y divide-ccr-ink/5">
             {suspects.map((g, i) => (
               <li key={i} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${g._count >= 5 ? "bg-ccr-magenta text-white" : "bg-ccr-cream"}`}>{g._count}×</span>
                 <span className="font-semibold">{TYPES[g.type].label}</span>
-                <span className="text-ccr-ink/60">{place(g)} · IP {g.ip ?? "inconnue"}</span>
-                <span className="ml-auto text-xs text-ccr-ink/45">dernière : {g._max.createdAt ? when(g._max.createdAt) : ""}</span>
+                <span className="text-ccr-ink/70">{place(g)} · IP {g.ip ?? "inconnue"}</span>
+                <span className="ml-auto text-xs text-ccr-ink/65">dernière : {g._max.createdAt ? when(g._max.createdAt) : ""}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="rounded-3xl bg-white p-5 text-sm text-ccr-ink/55">Rien à signaler cette semaine.</p>
+          <p className="rounded-3xl bg-white p-5 text-sm text-ccr-ink/70">Rien à signaler cette semaine.</p>
         )}
       </section>
 
@@ -199,7 +199,7 @@ export default async function ConnexionsPage({
 
         {events.length === 0 ? (
           <Card>
-            <p className="text-sm text-ccr-ink/60">Aucun événement pour ce filtre.</p>
+            <p className="text-sm text-ccr-ink/70">Aucun événement pour ce filtre.</p>
           </Card>
         ) : (
           <ul className="overflow-hidden rounded-3xl border border-ccr-ink/5 bg-white">
@@ -207,7 +207,7 @@ export default async function ConnexionsPage({
               <li key={e.id} className={`grid gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[9rem_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:items-center ${i ? "border-t border-ccr-ink/5" : ""}`}>
                 <div className="flex items-center justify-between gap-2 md:block">
                   <Badge tone={TYPES[e.type].tone}>{TYPES[e.type].label}</Badge>
-                  <span className="text-xs text-ccr-ink/50 md:mt-1 md:block">{when(e.createdAt)}</span>
+                  <span className="text-xs text-ccr-ink/70 md:mt-1 md:block">{when(e.createdAt)}</span>
                 </div>
                 <p className="min-w-0 truncate text-sm font-semibold">
                   {e.user?.member ? fullName(e.user.member) : e.email}
@@ -215,9 +215,9 @@ export default async function ConnexionsPage({
                 <p className="flex min-w-0 items-center gap-1.5 text-sm text-ccr-ink/70">
                   <Icon name="pin" className="h-3.5 w-3.5 shrink-0 text-ccr-magenta" />
                   <span className="truncate">{place(e)}</span>
-                  {e.ip ? <span className="shrink-0 rounded-full bg-ccr-ink/5 px-2 py-0.5 font-mono text-[11px] text-ccr-ink/60">{e.ip}</span> : null}
+                  {e.ip ? <span className="shrink-0 rounded-full bg-ccr-ink/5 px-2 py-0.5 font-mono text-[11px] text-ccr-ink/70">{e.ip}</span> : null}
                 </p>
-                <p className="flex min-w-0 items-center gap-1.5 text-sm text-ccr-ink/60" title={e.userAgent ?? undefined}>
+                <p className="flex min-w-0 items-center gap-1.5 text-sm text-ccr-ink/70" title={e.userAgent ?? undefined}>
                   <Icon name="device" className="h-3.5 w-3.5 shrink-0 text-ccr-blue" />
                   <span className="truncate">{e.device ?? "Appareil inconnu"}</span>
                 </p>

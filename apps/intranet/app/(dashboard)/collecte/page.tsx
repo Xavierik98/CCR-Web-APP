@@ -87,7 +87,7 @@ export default async function CollectePage({
             return (
               <div key={phase} className="mb-6">
                 <h2 className="mb-3 font-display text-xl font-bold">{titre}</h2>
-                {group.length === 0 ? <Card><p className="text-sm text-ccr-ink/60">Aucune campagne en cours.</p></Card> : null}
+                {group.length === 0 ? <Card><p className="text-sm text-ccr-ink/70">Aucune campagne en cours.</p></Card> : null}
                 <div className="space-y-3">
                   {group.map((c) => {
                     const p = c.pledges.reduce((s, x) => s + Number(x.amountPromised ?? 0), 0);
@@ -104,10 +104,10 @@ export default async function CollectePage({
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="font-display text-lg font-bold">{c.name}</p>
-                              <p className="text-xs text-ccr-ink/50">
+                              <p className="text-xs text-ccr-ink/70">
                                 {c.endDate ? `Du ${formatDate(c.startDate)} au ${formatDate(c.endDate)}` : `Depuis le ${formatDate(c.startDate)}`}, {c.pledges.length} engagements
                               </p>
-                              <p className="text-xs text-ccr-ink/40">
+                              <p className="text-xs text-ccr-ink/65">
                                 Mis à jour le {c.updatedAt.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Casablanca" })}
                                 {c.updatedBy ? ` par ${c.updatedBy}` : ""}
                               </p>
@@ -149,7 +149,7 @@ export default async function CollectePage({
           </h2>
           <Card className="p-0">
             {aRelancer.length === 0 ? (
-              <p className="p-5 text-sm text-ccr-ink/60">Personne à relancer pour l&rsquo;instant.</p>
+              <p className="p-5 text-sm text-ccr-ink/70">Personne à relancer pour l&rsquo;instant.</p>
             ) : (
               <ul className="divide-y divide-ccr-ink/5">
                 {aRelancer.slice(0, 25).map((p) => {
@@ -158,7 +158,7 @@ export default async function CollectePage({
                     <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3">
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{p.member ? fullName(p.member) : p.donorName}</p>
-                        <p className="truncate text-xs text-ccr-ink/50">
+                        <p className="truncate text-xs text-ccr-ink/70">
                           {p.campaign.name}, {pledgeSummary(p)}
                           {p.lastReminderAt ? `, relancé le ${formatDate(p.lastReminderAt)}` : ", jamais relancé"}
                         </p>
@@ -169,7 +169,7 @@ export default async function CollectePage({
                           <form action={markReminded}>
                             <input type="hidden" name="id" value={p.id} />
                             <input type="hidden" name="retour" value="/collecte" />
-                            <button type="submit" className="text-[11px] font-semibold text-ccr-ink/50 hover:text-ccr-ink hover:underline">Déjà relancé</button>
+                            <button type="submit" className="text-[11px] font-semibold text-ccr-ink/70 hover:text-ccr-ink hover:underline">Déjà relancé</button>
                           </form>
                         </div>
                       ) : null}
@@ -179,7 +179,7 @@ export default async function CollectePage({
               </ul>
             )}
           </Card>
-          <p className="mt-2 text-xs text-ccr-ink/50">
+          <p className="mt-2 text-xs text-ccr-ink/70">
             Une personne revient dans cette liste 14 jours après sa dernière relance, tant que son engagement n&rsquo;est pas
             entièrement payé. Pour un engagement mensuel (loyer), elle revient chaque mois tant que le mois n&rsquo;est pas réglé. Sans numéro de téléphone, elle n&rsquo;apparaît pas : ajoutez-le dans la campagne.
           </p>

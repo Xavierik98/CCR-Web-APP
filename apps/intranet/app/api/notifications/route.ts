@@ -1,5 +1,5 @@
 import { prisma } from "@ccr/database";
-import { canEdit, canView, getCurrentUser } from "@/lib/auth";
+import { canEdit, canView, getVerifiedUser } from "@/lib/auth";
 import { birthdayNames, todaysBirthdays } from "@/lib/birthdays";
 import { casablancaNow, casablancaToUtc } from "@/lib/programme";
 
@@ -14,7 +14,7 @@ const DAYS = 7;
 // N'entretient pas la session (voir middleware) : seule une vraie action
 // de la personne compte comme activité.
 export async function GET() {
-  const user = await getCurrentUser();
+  const user = await getVerifiedUser();
   if (!user) return Response.json({ items: [] }, { status: 401 });
   const since = new Date(Date.now() - DAYS * 86400000);
   const take = 20;

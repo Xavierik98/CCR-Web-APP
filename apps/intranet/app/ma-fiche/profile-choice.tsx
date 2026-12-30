@@ -19,7 +19,7 @@ export function ProfileChoice({ initial, field, membersClosed = false }: { initi
             <Icon name="heart" className="h-5 w-5" />
           </span>
           <span className="font-display text-xl font-black">Je suis nouveau / nouvelle</span>
-          <span className="text-sm text-ccr-ink/60">C&rsquo;est ma première venue, ou je viens depuis peu.</span>
+          <span className="text-sm text-ccr-ink/70">C&rsquo;est ma première venue, ou je viens depuis peu.</span>
         </label>
         <label className={`${card(choice === "membre")} ${membersClosed ? "pointer-events-none opacity-50" : ""}`}>
           <input type="radio" name="profil" value="membre" required disabled={membersClosed} checked={choice === "membre"} onChange={() => setChoice("membre")} className="sr-only" />
@@ -27,7 +27,7 @@ export function ProfileChoice({ initial, field, membersClosed = false }: { initi
             <Icon name="users" className="h-5 w-5" />
           </span>
           <span className="font-display text-xl font-black">Je suis déjà membre</span>
-          <span className="text-sm text-ccr-ink/60">{membersClosed ? "Recensement en cours de révision : bientôt rouvert." : "Je mets à jour mes informations."}</span>
+          <span className="text-sm text-ccr-ink/70">{membersClosed ? "Recensement en cours de révision : bientôt rouvert." : "Je mets à jour mes informations."}</span>
         </label>
       </div>
       {choice === "nouveau" ? (
@@ -39,7 +39,7 @@ export function ProfileChoice({ initial, field, membersClosed = false }: { initi
               <option key={h} value={h}>{h}</option>
             ))}
           </select>
-          <span className="mt-2 block text-xs text-ccr-ink/55">Bienvenue dans la famille CCR ! Une personne de la communauté vous contactera pour faire connaissance.</span>
+          <span className="mt-2 block text-xs text-ccr-ink/70">Bienvenue dans la famille CCR ! Une personne de la communauté vous contactera pour faire connaissance.</span>
         </label>
       ) : null}
     </>

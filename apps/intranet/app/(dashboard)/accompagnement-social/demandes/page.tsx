@@ -49,7 +49,7 @@ export default async function DemandesPage({
   ]);
   const count = (s: SupportRequestStatus) => counts.find((c) => c.status === s)?._count ?? 0;
   const tab = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/60 hover:text-ccr-ink"}`;
+    `rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/70 hover:text-ccr-ink"}`;
 
   return (
     <>
@@ -69,7 +69,7 @@ export default async function DemandesPage({
 
       {requests.length === 0 ? (
         <Card>
-          <p className="text-sm text-ccr-ink/60">Aucune demande dans « {vue.label} ».</p>
+          <p className="text-sm text-ccr-ink/70">Aucune demande dans « {vue.label} ».</p>
         </Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -78,17 +78,17 @@ export default async function DemandesPage({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-display text-lg font-bold">{fullName(r)}</p>
-                  <p className="text-xs text-ccr-ink/50">Reçue le {when(r.createdAt)}</p>
+                  <p className="text-xs text-ccr-ink/70">Reçue le {when(r.createdAt)}</p>
                 </div>
                 <Badge tone={vue.tone}>{vue.label === "Effectuées" ? "Effectuée" : vue.label === "Refusées" ? "Refusée" : vue.label}</Badge>
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-                <dt className="text-ccr-ink/50">Téléphone</dt>
+                <dt className="text-ccr-ink/70">Téléphone</dt>
                 <dd>{r.phone}</dd>
-                {r.email ? (<><dt className="text-ccr-ink/50">E-mail</dt><dd className="truncate">{r.email}</dd></>) : null}
-                {r.neighborhood ? (<><dt className="text-ccr-ink/50">Quartier</dt><dd>{r.neighborhood}</dd></>) : null}
-                {r.householdSize ? (<><dt className="text-ccr-ink/50">Au foyer</dt><dd>{r.householdSize} personne(s)</dd></>) : null}
-                <dt className="text-ccr-ink/50">Membre</dt>
+                {r.email ? (<><dt className="text-ccr-ink/70">E-mail</dt><dd className="truncate">{r.email}</dd></>) : null}
+                {r.neighborhood ? (<><dt className="text-ccr-ink/70">Quartier</dt><dd>{r.neighborhood}</dd></>) : null}
+                {r.householdSize ? (<><dt className="text-ccr-ink/70">Au foyer</dt><dd>{r.householdSize} personne(s)</dd></>) : null}
+                <dt className="text-ccr-ink/70">Membre</dt>
                 <dd>
                   {r.member ? (
                     <Link href={`/membres/${r.member.id}`} className="font-semibold hover:text-ccr-magenta">{fullName(r.member)}</Link>
@@ -105,7 +105,7 @@ export default async function DemandesPage({
               {r.message ? <p className="mt-3 whitespace-pre-line rounded-xl bg-ccr-cream p-3 text-sm text-ccr-ink/80">{r.message}</p> : null}
 
               {r.handledAt && r.status !== "NEW" ? (
-                <div className="mt-3 border-t border-ccr-ink/10 pt-3 text-xs text-ccr-ink/60">
+                <div className="mt-3 border-t border-ccr-ink/10 pt-3 text-xs text-ccr-ink/70">
                   <p>
                     {r.status === "WAITLIST" ? "Mise en attente" : r.status === "DONE" ? "Effectuée" : "Refusée"} le {when(r.handledAt)}
                     {r.handledBy ? ` par ${r.handledBy}` : ""}
@@ -132,11 +132,11 @@ export default async function DemandesPage({
                   {r.status !== "DONE" ? (
                   <details className="group">
                     <summary className="cursor-pointer list-none text-sm font-semibold text-ccr-ink/70 hover:text-ccr-ink">
-                      Changer le statut <span className="text-ccr-ink/40 group-open:hidden">▸</span>
+                      Changer le statut <span className="text-ccr-ink/65 group-open:hidden">▸</span>
                     </summary>
                     <form className="mt-3 space-y-2">
                       <input type="hidden" name="id" value={r.id} />
-                      <input name="note" placeholder="Motif (obligatoire pour un refus)" className="w-full rounded-lg border border-ccr-ink/15 px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
+                      <input aria-label="Motif (obligatoire pour un refus)" name="note" placeholder="Motif (obligatoire pour un refus)" className="w-full rounded-lg border border-ccr-ink/15 px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
                       <div className="flex flex-wrap gap-2">
                         {r.status !== "WAITLIST" ? (
                           <button formAction={decideRequest.bind(null, "WAITLIST")} data-decision="WAITLIST" className="rounded-full border border-ccr-gold px-4 py-1.5 text-sm font-semibold hover:bg-ccr-gold/10">

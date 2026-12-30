@@ -19,7 +19,7 @@ export function TopBar({ siteUrl }: { siteUrl: string }) {
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? router.back() : router.push("/tableau-de-bord"))}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ccr-ink/15 bg-white px-3 py-1.5 text-xs font-semibold text-ccr-ink/80 md:px-4 md:py-2 md:text-sm transition-colors hover:border-ccr-ink/40 hover:text-ccr-ink"
+          className="glass-card inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-ccr-ink/80 md:px-4 md:py-2 md:text-sm transition-colors hover:border-ccr-ink/40 hover:text-ccr-ink"
         >
           <Icon name="arrow" className="h-4 w-4 rotate-180" />
           Retour

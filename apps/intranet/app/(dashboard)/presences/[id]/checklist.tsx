@@ -137,7 +137,7 @@ export function Checklist({
       </div>
 
       <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-ccr-ink/10 bg-white/95 px-4 py-3 backdrop-blur md:top-0">
-        <input
+        <input aria-label="Rechercher un nom ou un prénom"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Rechercher un nom ou un prénom"
@@ -146,7 +146,7 @@ export function Checklist({
         <span className="text-sm font-semibold">
           {counts.onSite + counts.online - onlineWithoutName} présent(s)
         </span>
-        <span className={`text-xs ${status === "error" ? "text-ccr-magenta" : "text-ccr-ink/50"}`} aria-live="polite">
+        <span className={`text-xs ${status === "error" ? "text-ccr-magenta" : "text-ccr-ink/70"}`} aria-live="polite">
           {!editable
             ? "Consultation seule"
             : pending
@@ -174,7 +174,7 @@ export function Checklist({
       </div>
 
       {editable ? (
-        <p className="mb-4 text-xs text-ccr-ink/55">
+        <p className="mb-4 text-xs text-ccr-ink/70">
           Cochez les présents. Pour une personne qui a suivi le rassemblement à distance, touchez ensuite <span className="font-semibold text-ccr-blue">En ligne</span> à côté de son nom.
         </p>
       ) : null}
@@ -196,7 +196,7 @@ export function Checklist({
                   <span className={`h-2.5 w-2.5 rounded-full ${g.bar}`} />
                   {g.label}
                 </h2>
-                <span className="text-sm text-ccr-ink/60">
+                <span className="text-sm text-ccr-ink/70">
                   {g.key === "UNKNOWN" ? (
                     <span className="flex flex-wrap items-center justify-end gap-2">
                       <span>{withUnknown ? "Sexe pas encore enregistré : à vérifier" : "Choisissez H, F ou E pour chaque personne"}</span>
@@ -218,7 +218,7 @@ export function Checklist({
                 </span>
               </header>
               <fieldset disabled={!editable} className="grid gap-x-4 gap-y-0.5 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3">
-                {visible.length === 0 ? <p className="px-2 text-sm text-ccr-ink/50">Aucun résultat.</p> : null}
+                {visible.length === 0 ? <p className="px-2 text-sm text-ccr-ink/70">Aucun résultat.</p> : null}
                 {visible.map((row) => {
                   const isChecked = checked.has(row.id);
                   const isOnline = online.has(row.id);

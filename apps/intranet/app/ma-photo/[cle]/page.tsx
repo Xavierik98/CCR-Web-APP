@@ -44,20 +44,20 @@ export default async function MaPhotoPage({ params }: { params: Promise<{ cle: s
         {badges.length ? (
           <div className="mt-6 flex flex-col items-center gap-2 text-center">
             <PrintButton label="Télécharger mon badge" />
-            <p className="text-xs text-ccr-ink/55">Choisissez « Enregistrer en PDF » pour le garder sur votre téléphone.</p>
+            <p className="text-xs text-ccr-ink/70">Choisissez « Enregistrer en PDF » pour le garder sur votre téléphone.</p>
           </div>
         ) : null}
       </div>
       {badges.map((b) => (
         <div key={b.code} className="mt-8 print:mt-0">
-          {badges.length > 1 ? <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/40 print:hidden">{b.department}</p> : null}
+          {badges.length > 1 ? <p className="mb-3 text-center text-xs font-bold uppercase tracking-[0.3em] text-ccr-ink/65 print:hidden">{b.department}</p> : null}
           <div className="ccr-badge-sheet flex flex-wrap justify-center gap-6 print:gap-4">
             <BadgeFront b={b} />
             <BadgeBack b={b} />
           </div>
         </div>
       ))}
-      <p className="mt-8 text-center text-xs text-ccr-ink/45 print:hidden">Centre Chrétien de Restauration · Casablanca</p>
+      <p className="mt-8 text-center text-xs text-ccr-ink/65 print:hidden">Centre Chrétien de Restauration · Casablanca</p>
     </main>
   );
 }

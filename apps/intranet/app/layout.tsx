@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { Pwa } from "@/components/pwa";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -18,6 +19,21 @@ export const metadata: Metadata = {
   title: "CCR Famille - Intranet",
   description: "Espace de gestion interne CCR Famille Casablanca",
   robots: { index: false, follow: false },
+  applicationName: "CCR Famille",
+  // iPhone : application plein écran depuis l'écran d'accueil.
+  appleWebApp: { capable: true, title: "CCR Famille", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#201C16" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -27,7 +43,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr" className={`${montserrat.variable} ${playfair.variable}`}>
-      <body className="bg-ccr-cream font-body text-ccr-ink">{children}</body>
+      <body className="bg-ccr-cream font-body text-ccr-ink">
+        {children}
+        <Pwa />
+      </body>
     </html>
   );
 }

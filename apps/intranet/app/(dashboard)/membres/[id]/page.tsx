@@ -1,3 +1,4 @@
+import { NATIONALITIES } from "@/lib/nationalities";
 import { prisma } from "@ccr/database";
 import { QuartierField } from "@ccr/ui/src/quartier-field";
 import Link from "next/link";
@@ -9,6 +10,7 @@ const ERREURS: Record<string, string> = {
   nom: "Le nom ou le prénom n'est pas conforme : au moins 2 lettres, sans chiffres ni symboles.",
   telephone: "Le numéro de téléphone n'est pas conforme. Ex. : +212 6XX XX XX XX",
   email: "L'adresse e-mail n'est pas conforme. Exemple : prenom.nom@gmail.com",
+  comptes: "Ces deux fiches ont chacune un accès à l'intranet : retirez d'abord l'accès de trop, puis fusionnez.",
   parent: "Le parent choisi n'existe pas, ou c'est la fiche elle-même.",
 };
 import { canEdit, requireAccess, ROLE_LABELS } from "@/lib/auth";
@@ -105,7 +107,7 @@ export default async function MembrePage({
               </Field>
               <div className="si-enfant sm:col-span-2 rounded-2xl bg-ccr-sky/10 p-4">
                 <p className="text-sm font-semibold">Parent responsable</p>
-                <p className="text-xs text-ccr-ink/55">Un enfant n&rsquo;a ni téléphone ni e-mail : on joint son parent. Choisissez-le s&rsquo;il est membre, sinon indiquez son nom et son téléphone.</p>
+                <p className="text-xs text-ccr-ink/70">Un enfant n&rsquo;a ni téléphone ni e-mail : on joint son parent. Choisissez-le s&rsquo;il est membre, sinon indiquez son nom et son téléphone.</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label="Parent membre de la communauté">
                     <Select name="guardianId" defaultValue={member?.guardianId ?? ""} empty="Aucun / pas membre" options={adults.filter((a) => a.id !== member?.id).map((a) => [a.id, fullName(a)])} />
@@ -130,6 +132,9 @@ export default async function MembrePage({
                 <Select name="maritalStatus" defaultValue={member?.maritalStatus ?? ""} empty="À compléter" options={MARITAL_LABELS} />
               </Field>
               </div>
+              <Field label="Nationalité">
+                <Select name="nationality" defaultValue={member?.nationality ?? ""} empty="À compléter" options={Object.fromEntries(NATIONALITIES.map((n) => [n, n]))} />
+              </Field>
               <Field label="Adresse">
                 <QuartierField defaultValue={member?.neighborhood} className="mt-1 w-full rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm outline-none focus:border-ccr-gold" />
               </Field>
@@ -175,6 +180,7 @@ export default async function MembrePage({
                   ))}
                 </div>
                 <Input
+                  aria-label="Autres fonctions"
                   name="functionsOther"
                   defaultValue={customFunctions.join(", ")}
                   placeholder="Autres fonctions, séparées par des virgules"
@@ -213,7 +219,7 @@ export default async function MembrePage({
                   <li key={ms.id} className="flex items-start justify-between gap-2 text-sm">
                     <span>
                       <span className="font-semibold">{ms.department.name}</span>
-                      {ms.role ? <span className="block text-ccr-ink/60">{ms.role}</span> : null}
+                      {ms.role ? <span className="block text-ccr-ink/70">{ms.role}</span> : null}
                       <span className="mt-0.5 flex gap-1">
                         {ms.belongs ? <Badge tone="sky">Appartenance</Badge> : null}
                         {ms.serves ? <Badge tone="gold">Service</Badge> : null}
@@ -230,13 +236,13 @@ export default async function MembrePage({
                     ) : null}
                   </li>
                 ))}
-                {member.memberships.length === 0 ? <li className="text-sm text-ccr-ink/50">Aucun département.</li> : null}
+                {member.memberships.length === 0 ? <li className="text-sm text-ccr-ink/70">Aucun département.</li> : null}
               </ul>
               {editable ? (
                 <form action={addMembership} className="mt-4 space-y-2 border-t border-ccr-ink/10 pt-4">
                   <input type="hidden" name="memberId" value={member.id} />
-                  <Select name="departmentId" empty="Ajouter à un département…" options={departments.map((d) => [d.id, d.name])} />
-                  <Input name="role" placeholder="Rôle dans le département (facultatif)" />
+                  <Select aria-label="Département" name="departmentId" empty="Ajouter à un département…" options={departments.map((d) => [d.id, d.name])} />
+                  <Input aria-label="Rôle" name="role" placeholder="Rôle dans le département (facultatif)" />
                   <div className="flex flex-wrap gap-4 text-sm">
                     <label className="flex items-center gap-2"><input type="checkbox" name="belongs" className="h-4 w-4 accent-ccr-gold" /> Département d&rsquo;appartenance</label>
                     <label className="flex items-center gap-2"><input type="checkbox" name="serves" defaultChecked className="h-4 w-4 accent-ccr-gold" /> Y sert comme ouvrier</label>
@@ -253,13 +259,13 @@ export default async function MembrePage({
                   <>
                     <p className="mt-2 text-sm">
                       <Badge tone="gold">{ROLE_LABELS[member.user.role]}</Badge>{" "}
-                      <span className="text-ccr-ink/60">{member.user.email}</span>
+                      <span className="text-ccr-ink/70">{member.user.email}</span>
                     </p>
                     <form action={saveUser} className="mt-3 flex gap-2">
                       <input type="hidden" name="email" value={member.user.email} />
                       <input type="hidden" name="memberId" value={member.id} />
                       <input type="hidden" name="retour" value={retour} />
-                      <Select name="role" defaultValue={member.user.role} options={ROLE_LABELS} className="mt-0" />
+                      <Select aria-label="Rôle" name="role" defaultValue={member.user.role} options={ROLE_LABELS} className="mt-0" />
                       <Button type="submit" variant="secondary">OK</Button>
                     </form>
                     {member.user.email !== user.email ? (
@@ -276,12 +282,12 @@ export default async function MembrePage({
                   <form action={saveUser} className="mt-3 space-y-2">
                     <input type="hidden" name="memberId" value={member.id} />
                     <input type="hidden" name="retour" value={retour} />
-                    <p className="text-sm text-ccr-ink/60">Aucun accès. Donner un rôle à {member.email} :</p>
-                    <Select name="role" defaultValue="READ_ONLY" options={ROLE_LABELS} />
+                    <p className="text-sm text-ccr-ink/70">Aucun accès. Donner un rôle à {member.email} :</p>
+                    <Select aria-label="Rôle" name="role" defaultValue="READ_ONLY" options={ROLE_LABELS} />
                     <Button type="submit" variant="secondary">Attribuer</Button>
                   </form>
                 ) : (
-                  <p className="mt-2 text-sm text-ccr-ink/60">Ajoutez un e-mail à la fiche pour pouvoir donner un accès.</p>
+                  <p className="mt-2 text-sm text-ccr-ink/70">Ajoutez un e-mail à la fiche pour pouvoir donner un accès.</p>
                 )}
               </Card>
             ) : null}
@@ -289,7 +295,7 @@ export default async function MembrePage({
             {editable ? (
               <Card>
                 <h2 className="font-display text-lg font-bold">Fusionner un doublon</h2>
-                <p className="mt-1 text-xs text-ccr-ink/50">
+                <p className="mt-1 text-xs text-ccr-ink/70">
                   L&rsquo;autre fiche est supprimée ; ses présences, départements, engagements et informations
                   manquantes sont repris ici.
                 </p>
@@ -300,14 +306,14 @@ export default async function MembrePage({
                         <Link href={`/membres/${d.id}`} className="font-semibold hover:text-ccr-magenta">
                           {fullName(d)}
                         </Link>
-                        <span className="text-ccr-ink/50"> {d.phone ?? ""}</span>
+                        <span className="text-ccr-ink/70"> {d.phone ?? ""}</span>
                       </li>
                     ))}
                   </ul>
                 ) : null}
                 <form action={mergeInto} className="mt-3 space-y-2">
                   <input type="hidden" name="keepId" value={member.id} />
-                  <Select
+                  <Select aria-label="Fiche en double à fusionner"
                     name="removeId"
                     empty="Fiche à fusionner dans celle-ci…"
                     defaultValue={duplicates[0]?.member.id ?? ""}
@@ -317,7 +323,7 @@ export default async function MembrePage({
                     ]}
                     required
                   />
-                  <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+                  <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
                     <input type="checkbox" required />
                     Je confirme : c&rsquo;est la même personne
                   </label>
@@ -339,7 +345,7 @@ export default async function MembrePage({
             {editable ? (
               <form action={deleteMember} className="space-y-2">
                 <input type="hidden" name="id" value={member.id} />
-                <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+                <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
                   <input type="checkbox" name="confirm" required />
                   Je confirme la suppression définitive (présences comprises)
                 </label>

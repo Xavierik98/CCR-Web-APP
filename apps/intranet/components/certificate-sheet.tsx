@@ -22,7 +22,7 @@ export function CertificateSheet({ c }: { c: CertificateData }) {
         <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.42em] text-ccr-gold-deep">Centre chrétien de restauration · Casablanca</p>
         <p className="mt-6 font-display text-[54px] font-black leading-none">Certificat</p>
         <p className="mt-2 text-sm font-semibold uppercase tracking-[0.3em] text-ccr-magenta">{c.mention ?? "Participation"}</p>
-        <p className="mt-7 text-sm italic text-ccr-ink/60">décerné à</p>
+        <p className="mt-7 text-sm italic text-ccr-ink/70">décerné à</p>
         <p className="mt-1 font-display text-[48px] font-black leading-tight text-ccr-ink">{c.recipientName}</p>
         <span className="mt-2 block h-[3px] w-40 rounded-full bg-gradient-to-r from-ccr-gold-light to-ccr-orange" />
         <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ccr-ink/75">
@@ -32,10 +32,10 @@ export function CertificateSheet({ c }: { c: CertificateData }) {
           <div className="w-56 text-left">
             <div className="h-px w-full bg-ccr-ink/40" />
             <p className="mt-1.5 text-xs font-semibold">Le Pasteur principal</p>
-            <p className="text-[11px] text-ccr-ink/50">CCR Casablanca</p>
+            <p className="text-[11px] text-ccr-ink/70">CCR Casablanca</p>
           </div>
           <div className="flex items-end gap-3 text-right">
-            <div className="text-[11px] leading-snug text-ccr-ink/60">
+            <div className="text-[11px] leading-snug text-ccr-ink/70">
               <p className="font-bold uppercase tracking-[0.18em] text-ccr-ink">Certificat vérifiable</p>
               <p>Code <span className="font-mono font-bold text-ccr-ink">{c.code}</span></p>
               <p>Vérifier sur {c.verify.replace(/^https?:\/\//, "").replace(/\/certificats\/.*/, "/certificats")}</p>

@@ -17,9 +17,9 @@ export function PageHeader({
       {back ? (
         <Link
           href={back.href}
-          className="text-sm font-semibold text-ccr-ink/50 hover:text-ccr-magenta"
+          className="hidden text-xs font-bold uppercase tracking-[0.14em] text-ccr-gold-deep hover:text-ccr-magenta md:inline-block print:hidden"
         >
-          &larr; {back.label}
+          {back.label}
         </Link>
       ) : null}
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -27,7 +27,7 @@ export function PageHeader({
           <h1 className="font-display text-2xl font-black md:text-3xl">{title}</h1>
           <span aria-hidden="true" className="mt-2 block h-1 w-12 rounded-full bg-ccr-spectrum" />
           {subtitle ? (
-            <p className="mt-1 text-sm text-ccr-ink/60">{subtitle}</p>
+            <p className="mt-1 text-sm text-ccr-ink/70">{subtitle}</p>
           ) : null}
         </div>
         {action}
@@ -38,7 +38,7 @@ export function PageHeader({
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-3xl border border-white/40 bg-white/60 backdrop-blur-xl p-4 shadow-[0_8px_32px_rgba(0,0,0,0.08)] transition-all duration-300 hover:shadow-[0_16px_48px_rgba(0,0,0,0.12)] hover:bg-white/80 md:p-6 ${className}`}>
+    <div className={`glass-card lift rounded-3xl p-4 md:p-6 ${className}`}>
       {children}
     </div>
   );
@@ -47,9 +47,9 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
     <Card>
-      <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/50">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-ccr-ink/70">{label}</p>
       <p className="mt-2 font-display text-4xl font-black">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-ccr-ink/50">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-ccr-ink/70">{hint}</p> : null}
     </Card>
   );
 }
@@ -62,7 +62,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="block">
       <span className="text-sm font-semibold">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-ccr-ink/50">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-ccr-ink/70">{hint}</span> : null}
     </label>
   );
 }
@@ -132,7 +132,7 @@ export function Badge({ children, tone = "neutral" }: { children: ReactNode; ton
     magenta: "bg-ccr-magenta/10 text-ccr-magenta",
     blue: "bg-ccr-blue/10 text-ccr-blue",
     sky: "bg-ccr-sky/15 text-ccr-blue",
-    orange: "bg-ccr-orange/15 text-ccr-orange",
+    orange: "bg-ccr-orange/15 text-ccr-gold-deep",
   }[tone];
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles}`}>
@@ -155,9 +155,9 @@ export function Notice({ children, tone = "gold" }: { children: ReactNode; tone?
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-ccr-ink/10 bg-white/70 backdrop-blur-md">
+    <div className="glass-card overflow-x-auto rounded-2xl">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-ccr-ink/10 bg-ccr-ink/[0.03] text-xs uppercase tracking-wide text-ccr-ink/50">
+        <thead className="border-b border-ccr-ink/10 bg-ccr-ink/[0.03] text-xs uppercase tracking-wide text-ccr-ink/70">
           <tr>
             {head.map((h) => (
               <th key={h} className="px-4 py-3 font-semibold">

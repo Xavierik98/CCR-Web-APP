@@ -26,7 +26,6 @@ export function MobileHeader({
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const pending = items.reduce((s, i) => s + (i.count ?? 0), 0);
   const current =
     [...items].sort((a, b) => b.href.length - a.href.length).find((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)) ??
     items.find((i) => pathname.split("/")[1] === i.href.split("/")[1]);
@@ -46,15 +45,15 @@ export function MobileHeader({
       <header className="relative bg-ccr-ink/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl backdrop-saturate-150">
         <div className="flex h-16 items-center justify-between px-4">
           {/* Logo + section */}
-          <Link href="/tableau-de-bord" aria-label="CCR Casablanca, retour au tableau de bord" className="flex min-w-0 items-center gap-3">
+          <Link href="/tableau-de-bord" aria-label="CCR Casablanca, retour au tableau de bord" className="flex min-w-0 flex-1 items-center gap-3">
             <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-9 w-auto" />
             <div className="min-w-0">
-              <p className="font-display text-lg font-black leading-5 text-ccr-cream">{current?.label ?? "Tableau de bord"}</p>
+              <p className="truncate font-display text-lg font-black leading-6 text-ccr-cream">{current?.label ?? "Tableau de bord"}</p>
               <p className="text-xs font-medium text-ccr-gold-light/70">CCR Casablanca</p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
           <NotificationBell dark />
           {/* Menu button avec notifications */}
           <button
@@ -66,11 +65,6 @@ export function MobileHeader({
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-xs font-bold text-ccr-ink shadow-lg shadow-ccr-orange/25">
               {initials}
             </span>
-            {pending > 0 && (
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-ccr-pink to-ccr-magenta text-xs font-black text-white shadow-lg shadow-ccr-magenta/40">
-                {pending}
-              </span>
-            )}
           </button>
           </div>
         </div>
@@ -91,9 +85,10 @@ export function MobileHeader({
         />
 
         {/* Menu content */}
-        <div className={`relative z-10 ml-auto h-full w-full max-w-xs flex flex-col bg-ccr-ink text-ccr-cream shadow-2xl transition-transform duration-300 ease-out ${open ? "translate-x-0" : "translate-x-full"}`}>
+        <div className={`glass-dark relative z-10 ml-auto flex h-full w-full max-w-xs flex-col overflow-hidden text-ccr-cream transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "translate-x-0" : "translate-x-full"}`}>
+          <span aria-hidden="true" className="ccr-sidebar-glow" />
           {/* Header */}
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-ccr-cream/10 px-4 backdrop-blur-xl">
+          <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-ccr-cream/10 px-4 pt-[env(safe-area-inset-top)] box-content">
             <div className="flex items-center gap-3">
               <Image src="/logo-ccr-famille.png" alt="" width={20} height={36} className="h-8 w-auto" />
               <span className="font-display text-lg font-black">Menu</span>
@@ -109,7 +104,7 @@ export function MobileHeader({
           </div>
 
           {/* Profile card */}
-          <div className="mx-4 mt-4 mb-2 rounded-2xl bg-gradient-to-br from-ccr-gold/10 to-ccr-magenta/10 border border-ccr-cream/10 p-4 backdrop-blur">
+          <div className="relative mx-4 mt-4 mb-2 rounded-2xl bg-gradient-to-br from-ccr-gold/10 to-ccr-magenta/10 border border-ccr-cream/10 p-4 backdrop-blur">
             <div className="flex items-start gap-3">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold/80 text-sm font-black text-ccr-ink shadow-lg">
                 {initials}
@@ -123,12 +118,12 @@ export function MobileHeader({
           </div>
 
           {/* Navigation */}
-          <div className="flex-1 overflow-y-auto px-2 py-3">
+          <div className="relative flex-1 overflow-y-auto px-3 py-3">
             <SidebarNav items={items} onNavigate={() => setOpen(false)} />
           </div>
 
           {/* Actions */}
-          <div className="shrink-0 space-y-2 border-t border-ccr-cream/10 p-4">
+          <div className="relative shrink-0 space-y-2 border-t border-ccr-cream/10 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
             <a
               href={siteUrl}
               target="_blank"

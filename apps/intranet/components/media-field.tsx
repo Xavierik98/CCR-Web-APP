@@ -96,7 +96,7 @@ export function MediaField({
           }}
         />
       </div>
-      <input
+      <input aria-label={isVideo ? "ou collez un lien YouTube, Facebook, Instagram, TikTok…" : isAudio ? "ou collez l'adresse d'un fichier audio" : "ou collez l'adresse d'une image"}
         value={value}
         onChange={(e) => setValue(e.target.value.trim())}
         placeholder={isVideo ? "ou collez un lien YouTube, Facebook, Instagram, TikTok…" : isAudio ? "ou collez l'adresse d'un fichier audio" : "ou collez l'adresse d'une image"}
@@ -109,7 +109,7 @@ export function MediaField({
         <img src={value} alt="" className="max-h-56 rounded-xl border border-ccr-ink/10" />
       ) : null}
       {value && isVideo && isFile ? <video src={value} controls playsInline className="max-h-56 rounded-xl border border-ccr-ink/10" /> : null}
-      {value && isVideo && !isFile ? <p className="text-xs text-ccr-ink/60">Lien de vidéo enregistré : elle sera intégrée sur le site.</p> : null}
+      {value && isVideo && !isFile ? <p className="text-xs text-ccr-ink/70">Lien de vidéo enregistré : elle sera intégrée sur le site.</p> : null}
     </div>
   );
 }

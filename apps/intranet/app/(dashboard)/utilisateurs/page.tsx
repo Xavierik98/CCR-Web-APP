@@ -21,7 +21,7 @@ function AccessStatus({ email, accounts }: { email: string | null; accounts: Map
   }
   return (
     <span className="block">
-      <span className="font-semibold text-ccr-orange">Mot de passe pas encore choisi</span>
+      <span className="font-semibold text-ccr-gold-deep">Mot de passe pas encore choisi</span>
       <form action={sendPasswordLink} className="mt-1">
         <input type="hidden" name="email" value={email} />
         <button type="submit" className="font-semibold text-ccr-blue hover:underline">Préparer son lien</button>
@@ -121,13 +121,13 @@ export default async function UtilisateursPage({
 
       <section id="responsables" className="mb-8 scroll-mt-6">
         <h2 className="font-display text-xl font-bold">Responsables : e-mail et accès</h2>
-        <p className="mt-1 text-sm text-ccr-ink/60">
+        <p className="mt-1 text-sm text-ccr-ink/70">
           E-mail et téléphone obligatoires pour chaque responsable, qui reçoit un accès avec le rôle de sa fonction.{" "}
           {sansEmail || sansTel ? `Manquants : ${sansEmail} e-mail(s), ${sansTel} téléphone(s).` : "Tous les responsables ont leur e-mail et leur téléphone."}
         </p>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-ccr-ink/[0.06] bg-white">
           <table className="w-full min-w-[920px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-ccr-ink/50">
+            <thead className="text-xs uppercase tracking-wide text-ccr-ink/70">
               <tr>
                 <th className="px-4 py-3">Responsable</th>
                 <th className="px-4 py-3">E-mail</th>
@@ -145,7 +145,7 @@ export default async function UtilisateursPage({
                   <tr key={l.id} className={(!l.email && !l.user) || !l.phone ? "bg-ccr-magenta/[0.03]" : ""}>
                     <td className="px-4 py-3">
                       <p className="font-semibold">{fullName(l)}</p>
-                      <p className="text-xs text-ccr-ink/50">
+                      <p className="text-xs text-ccr-ink/70">
                         {[...l.functions, ...depts.map((d) => `${d.role} (${d.department.name})`)].join(", ") || l.title}
                       </p>
                     </td>
@@ -153,13 +153,13 @@ export default async function UtilisateursPage({
                       <form id={formId} action={saveLeaderAccess}>
                         <input type="hidden" name="memberId" value={l.id} />
                       </form>
-                      <Input form={formId} name="email" type="email" defaultValue={l.user?.email ?? l.email ?? ""} placeholder="adresse@exemple.com" className="mt-0 min-w-[220px]" required />
+                      <Input aria-label="Adresse e-mail" form={formId} name="email" type="email" defaultValue={l.user?.email ?? l.email ?? ""} placeholder="adresse@exemple.com" className="mt-0 min-w-[220px]" required />
                     </td>
                     <td className="px-4 py-3">
-                      <Input form={formId} name="phone" type="tel" defaultValue={l.phone ?? ""} placeholder="+212 6XX XX XX XX" className="mt-0 min-w-[150px]" required />
+                      <Input aria-label="Téléphone" form={formId} name="phone" type="tel" defaultValue={l.phone ?? ""} placeholder="+212 6XX XX XX XX" className="mt-0 min-w-[150px]" required />
                     </td>
                     <td className="px-4 py-3">
-                      <Select form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
+                      <Select aria-label="Rôle" form={formId} name="role" defaultValue={l.user?.role ?? suggestedRole(l.functions, depts.map((d) => d.role ?? ""), l.title)} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                     </td>
                     <td className="px-4 py-3 text-xs">
                       <AccessStatus email={l.user?.email ?? null} accounts={accounts} />
@@ -184,7 +184,7 @@ export default async function UtilisateursPage({
             <tr key={u.id}>
               <td className="px-4 py-3">
                 <p className="font-semibold">{u.member ? fullName(u.member) : u.email}</p>
-                {u.member ? <p className="text-xs text-ccr-ink/50">{u.email}</p> : null}
+                {u.member ? <p className="text-xs text-ccr-ink/70">{u.email}</p> : null}
                 <div className="mt-1 text-xs">
                   <AccessStatus email={u.email} accounts={accounts} />
                 </div>
@@ -192,7 +192,7 @@ export default async function UtilisateursPage({
               <td className="px-4 py-3">
                 <form action={saveUser} className="flex gap-2">
                   <input type="hidden" name="email" value={u.email} />
-                  <Select name="role" defaultValue={u.role} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
+                  <Select aria-label="Rôle" name="role" defaultValue={u.role} options={ASSIGNABLE_ROLE_LABELS} className="mt-0" />
                   <Button type="submit" variant="secondary">OK</Button>
                 </form>
               </td>
@@ -203,7 +203,7 @@ export default async function UtilisateursPage({
               </td>
               <td className="px-4 py-3">
                 <details className="mb-1">
-                  <summary className="cursor-pointer whitespace-nowrap text-xs font-semibold text-ccr-ink/60 hover:text-ccr-ink">Mot de passe</summary>
+                  <summary className="cursor-pointer whitespace-nowrap text-xs font-semibold text-ccr-ink/70 hover:text-ccr-ink">Mot de passe</summary>
                   <div className="mt-2 w-56 space-y-2 rounded-xl border border-ccr-ink/10 bg-white p-3">
                     <form action={sendPasswordLink}>
                       <input type="hidden" name="email" value={u.email} />
@@ -211,7 +211,7 @@ export default async function UtilisateursPage({
                     </form>
                     <form action={setTemporaryPassword} className="space-y-1.5">
                       <input type="hidden" name="email" value={u.email} />
-                      <input name="password" type="text" minLength={12} maxLength={128} required placeholder="12 car., Maj, min, chiffre, spécial" autoComplete="off" className="w-full rounded-lg border border-ccr-ink/15 px-2 py-1.5 text-xs" />
+                      <input aria-label="Mot de passe provisoire" name="password" type="text" minLength={12} maxLength={128} required placeholder="12 car., Maj, min, chiffre, spécial" autoComplete="off" className="w-full rounded-lg border border-ccr-ink/15 px-2 py-1.5 text-xs" />
                       <button type="submit" className="text-xs font-semibold text-ccr-ink hover:underline">Définir ce mot de passe</button>
                     </form>
                   </div>
@@ -232,12 +232,12 @@ export default async function UtilisateursPage({
         <div className="space-y-6">
           <Card>
             <h2 className="font-display text-lg font-bold">Donner un accès à un membre</h2>
-            <p className="mt-1 text-xs text-ccr-ink/50">
+            <p className="mt-1 text-xs text-ccr-ink/70">
               Membres actifs ayant un e-mail et pas encore d&rsquo;accès.
             </p>
             <form action={saveUser} className="mt-4 space-y-4">
-              <Select name="memberId" empty="Choisir un membre…" options={candidates.map((m) => [m.id, fullName(m)])} required />
-              <Select name="role" defaultValue="READ_ONLY" options={ASSIGNABLE_ROLE_LABELS} />
+              <Select aria-label="Membre" name="memberId" empty="Choisir un membre…" options={candidates.map((m) => [m.id, fullName(m)])} required />
+              <Select aria-label="Rôle" name="role" defaultValue="READ_ONLY" options={ASSIGNABLE_ROLE_LABELS} />
               <Button type="submit">Attribuer</Button>
             </form>
           </Card>
@@ -261,7 +261,7 @@ export default async function UtilisateursPage({
               {ASSIGNABLE_ROLES.map((r) => (
                 <div key={r}>
                   <dt className="font-semibold">{ROLE_LABELS[r]}</dt>
-                  <dd className="text-ccr-ink/60">{ROLE_DESCRIPTIONS[r]}</dd>
+                  <dd className="text-ccr-ink/70">{ROLE_DESCRIPTIONS[r]}</dd>
                 </div>
               ))}
             </dl>

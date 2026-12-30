@@ -62,7 +62,7 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
           {a.audioUrl ? <audio src={a.audioUrl} controls className="mb-3 w-full" /> : null}
           <WhatsAppPreview text={a.body} image={a.audioUrl ? null : a.images[0]} audioName={a.audioUrl ? `${a.title}.mp3` : null} className="max-w-md" />
           {a.images.length > (a.audioUrl ? 0 : 1) ? (
-            <p className="mt-2 text-xs text-ccr-ink/50">+ {a.images.length - (a.audioUrl ? 0 : 1)} photo(s) envoyée(s) après, sans texte.</p>
+            <p className="mt-2 text-xs text-ccr-ink/70">+ {a.images.length - (a.audioUrl ? 0 : 1)} photo(s) envoyée(s) après, sans texte.</p>
           ) : null}
         </Card>
         <Card>
@@ -76,16 +76,16 @@ export default async function AnnoncePage({ params, searchParams }: { params: Pr
                 <ConfirmButton message={"Retirer cette annonce de l'intranet ?\n\nLe message déjà envoyé reste dans WhatsApp : pour l'effacer aussi, appui long sur le message, puis « Supprimer pour tous »."} className="rounded-full border border-ccr-magenta/40 px-5 py-2.5 text-sm font-semibold text-ccr-magenta hover:bg-ccr-magenta/5">
                   Retirer l&rsquo;annonce
                 </ConfirmButton>
-                <p className="mt-2 text-xs text-ccr-ink/50">Elle disparaît de la liste. Dans WhatsApp, supprimez aussi le message (appui long, « Supprimer pour tous »).</p>
+                <p className="mt-2 text-xs text-ccr-ink/70">Elle disparaît de la liste. Dans WhatsApp, supprimez aussi le message (appui long, « Supprimer pour tous »).</p>
               </form>
             </>
           ) : a.status === "CANCELLED" ? (
-            <p className="text-sm text-ccr-ink/60">Cette annonce a été annulée.</p>
+            <p className="text-sm text-ccr-ink/70">Cette annonce a été annulée.</p>
           ) : (
             <>
               <h2 className="mb-3 font-display text-lg font-bold">{a.status === "REMINDED" ? "C'est l'heure : publiez" : "Publier"}</h2>
               {a.status === "SCHEDULED" ? (
-                <p className="mb-3 text-sm text-ccr-ink/60">Le responsable Communication sera prévenu le {when(a.scheduledAt)}. Vous pouvez aussi publier dès maintenant.</p>
+                <p className="mb-3 text-sm text-ccr-ink/70">Le responsable Communication sera prévenu le {when(a.scheduledAt)}. Vous pouvez aussi publier dès maintenant.</p>
               ) : null}
               <AnnouncementPublish id={a.id} title={a.title} body={a.body} images={a.images} audioUrl={a.audioUrl} groupUrl={groupUrl} phoneQr={phoneQr} />
               <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-ccr-ink/5 pt-4">

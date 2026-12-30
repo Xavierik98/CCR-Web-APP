@@ -35,15 +35,15 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="font-display text-xl font-bold">{c.neighborhood}</h2>
-                  <p className="text-sm text-ccr-ink/60">
+                  <p className="text-sm text-ccr-ink/70">
                     {c.leader ? <>Responsable : <Link href={`/membres/${c.leader.id}`} className="font-semibold text-ccr-ink hover:text-ccr-magenta">{fullName(c.leader)}</Link></> : "Responsable à désigner"}
                     {c.leader?.phone ? `, ${c.leader.phone}` : ""}
                   </p>
-                  {c.meetingInfo ? <p className="text-sm text-ccr-ink/60">{c.meetingInfo}</p> : null}
+                  {c.meetingInfo ? <p className="text-sm text-ccr-ink/70">{c.meetingInfo}</p> : null}
                 </div>
                 {c.toVerify ? <Badge tone="gold">À vérifier</Badge> : null}
               </div>
-              <p className="mt-2 text-xs text-ccr-ink/50">{habitants.length} membre(s) habitent {c.neighborhood} d&rsquo;après leur fiche.</p>
+              <p className="mt-2 text-xs text-ccr-ink/70">{habitants.length} membre(s) habitent {c.neighborhood} d&rsquo;après leur fiche.</p>
               {habitants.length ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {habitants.slice(0, 30).map((m) => (
@@ -57,8 +57,8 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
                   <form action={saveHouseChurch} className="mt-3 space-y-3">
                     <input type="hidden" name="id" value={c.id} />
                     <input type="hidden" name="neighborhood" value={c.neighborhood} />
-                    <Select name="leaderId" defaultValue={c.leaderId ?? ""} empty="Responsable à désigner" options={options} className="mt-0" />
-                    <Input name="meetingInfo" defaultValue={c.meetingInfo ?? ""} placeholder="Jour, heure, lieu de la réunion" className="mt-0" />
+                    <Select aria-label="Responsable" name="leaderId" defaultValue={c.leaderId ?? ""} empty="Responsable à désigner" options={options} className="mt-0" />
+                    <Input aria-label="Jour, heure, lieu de la réunion" name="meetingInfo" defaultValue={c.meetingInfo ?? ""} placeholder="Jour, heure, lieu de la réunion" className="mt-0" />
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="toVerify" defaultChecked={c.toVerify} className="h-4 w-4 accent-ccr-gold" /> À vérifier
                     </label>
@@ -81,8 +81,8 @@ export default async function EglisesDeMaisonPage({ searchParams }: { searchPara
           <h2 className="font-display text-lg font-bold">Ajouter un rassemblement de maison</h2>
           <form action={saveHouseChurch} className="mt-3 space-y-3">
             <QuartierField className={fieldClass} required />
-            <Select name="leaderId" empty="Responsable à désigner" options={options} className="mt-0" />
-            <Input name="meetingInfo" placeholder="Jour, heure, lieu de la réunion" className="mt-0" />
+            <Select aria-label="Responsable" name="leaderId" empty="Responsable à désigner" options={options} className="mt-0" />
+            <Input aria-label="Jour, heure, lieu de la réunion" name="meetingInfo" placeholder="Jour, heure, lieu de la réunion" className="mt-0" />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="toVerify" className="h-4 w-4 accent-ccr-gold" /> À vérifier
             </label>

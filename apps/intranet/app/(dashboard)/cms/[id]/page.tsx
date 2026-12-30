@@ -81,7 +81,7 @@ export default async function ActualitePage({
       {item && editable ? (
         <form action={deleteNews} className="mt-6 space-y-2">
           <input type="hidden" name="id" value={item.id} />
-          <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+          <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
             <input type="checkbox" name="confirm" required />
             Je confirme la suppression définitive
           </label>

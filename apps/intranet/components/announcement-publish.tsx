@@ -140,7 +140,7 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
             <WhatsAppGlyph />
             {media && !file && !loadError ? `Préparation ${isAudio ? "de l'audio" : "de l'image"}…` : "Publier sur WhatsApp"}
           </button>
-          <p className="text-xs text-ccr-ink/60">
+          <p className="text-xs text-ccr-ink/70">
             Choisissez WhatsApp, puis le groupe <strong>Annonces</strong> de la communauté.{" "}
             {media ? <>{isAudio ? "Le MP3" : "L'image"} part avec le texte en légende, dans un seul message. </> : null}
             Le texte est aussi copié : si la légende est vide, appuyez longuement dessus puis « Coller ».
@@ -174,7 +174,7 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
           {media ? (
             <Step n={1}>
               {isAudio ? download : <button type="button" onClick={copyImage} className={ghost}>{done.image ? "Image copiée ✓" : "Copier l'image"}</button>}
-              <span className="mt-1 block text-ccr-ink/60">{isAudio ? "Le MP3 est enregistré dans vos téléchargements." : "Elle est gardée en mémoire pour la coller dans WhatsApp."}</span>
+              <span className="mt-1 block text-ccr-ink/70">{isAudio ? "Le MP3 est enregistré dans vos téléchargements." : "Elle est gardée en mémoire pour la coller dans WhatsApp."}</span>
             </Step>
           ) : null}
           <Step n={media ? 2 : 1}>
@@ -184,18 +184,18 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
               </a>
               <a href="whatsapp://" onClick={() => mark("open")} className="text-xs font-semibold text-ccr-blue hover:underline">ou l&rsquo;application WhatsApp</a>
             </span>
-            <span className="mt-1 block text-ccr-ink/60">
+            <span className="mt-1 block text-ccr-ink/70">
               {groupUrl ? "" : "Ouvrez le groupe Annonces de la communauté. "}
               {media ? (isAudio ? "Trombone, Document, choisissez le MP3." : "Collez l'image (Ctrl+V) : la zone « Ajouter une légende » apparaît.") : "Le texte se colle à l'étape suivante."}
             </span>
           </Step>
           <Step n={media ? 3 : 2}>
             <button type="button" onClick={copyText} className={ghost}>{done.text ? "Texte copié ✓" : "Copier le texte"}</button>
-            <span className="mt-1 block text-ccr-ink/60">{media ? "Revenez ici, copiez, puis collez dans la légende et envoyez : un seul message." : "Collez-le dans le groupe et envoyez."}</span>
+            <span className="mt-1 block text-ccr-ink/70">{media ? "Revenez ici, copiez, puis collez dans la légende et envoyez : un seul message." : "Collez-le dans le groupe et envoyez."}</span>
           </Step>
-          {media && !isAudio ? <p className="flex flex-wrap items-center gap-2 text-xs text-ccr-ink/50">La copie de l&rsquo;image ne marche pas ? {download}</p> : null}
-          {!groupUrl ? <p className="text-xs text-ccr-ink/50">Astuce : enregistrez le lien du groupe Annonces sur la page du département Communication, ce bouton ouvrira directement le bon groupe.</p> : null}
-          <p className="text-xs text-ccr-ink/50">Sur ordinateur, WhatsApp ne permet pas à un site de lui remettre l&rsquo;image et le texte d&rsquo;un seul coup : ces 3 gestes donnent le même message final, une seule bulle.</p>
+          {media && !isAudio ? <p className="flex flex-wrap items-center gap-2 text-xs text-ccr-ink/70">La copie de l&rsquo;image ne marche pas ? {download}</p> : null}
+          {!groupUrl ? <p className="text-xs text-ccr-ink/70">Astuce : enregistrez le lien du groupe Annonces sur la page du département Communication, ce bouton ouvrira directement le bon groupe.</p> : null}
+          <p className="text-xs text-ccr-ink/70">Sur ordinateur, WhatsApp ne permet pas à un site de lui remettre l&rsquo;image et le texte d&rsquo;un seul coup : ces 3 gestes donnent le même message final, une seule bulle.</p>
         </ol>
         </details>
         </>
@@ -204,7 +204,7 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
       {extras.length ? (
         <div className="rounded-2xl border border-ccr-ink/10 px-4 py-3 text-sm">
           <p className="font-semibold">Photos en plus ({extras.length})</p>
-          <p className="text-xs text-ccr-ink/55">À envoyer après le message principal, sans texte.</p>
+          <p className="text-xs text-ccr-ink/70">À envoyer après le message principal, sans texte.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {extras.map((src, i) =>
               mobile ? (
@@ -234,7 +234,7 @@ export function AnnouncementPublish({ id, title, body, images, audioUrl, groupUr
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setActed(true)} className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink">
+        <button type="button" onClick={() => setActed(true)} className="text-xs font-semibold text-ccr-ink/70 hover:text-ccr-ink">
           Déjà publiée autrement ? La marquer comme publiée
         </button>
       )}

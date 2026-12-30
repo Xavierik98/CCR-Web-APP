@@ -63,11 +63,11 @@ export default async function DossiersSejourPage({ searchParams }: { searchParam
               <td className="px-4 py-3">
                 <div className="flex flex-wrap gap-1">{alerts.map((a) => <Badge key={a.key} tone={a.tone}>{a.label}</Badge>)}</div>
               </td>
-              <td className="px-4 py-3 text-xs text-ccr-ink/50">{formatDate(r.updatedAt)}</td>
+              <td className="px-4 py-3 text-xs text-ccr-ink/70">{formatDate(r.updatedAt)}</td>
             </tr>
           ))}
           {shown.length === 0 ? (
-            <tr><td colSpan={5} className="px-4 py-6 text-center text-ccr-ink/50">Aucun dossier dans cette catégorie.</td></tr>
+            <tr><td colSpan={5} className="px-4 py-6 text-center text-ccr-ink/70">Aucun dossier dans cette catégorie.</td></tr>
           ) : null}
         </Table>
 
@@ -75,10 +75,10 @@ export default async function DossiersSejourPage({ searchParams }: { searchParam
           <Card>
             <h2 className="font-display text-lg font-bold">Ouvrir un dossier</h2>
             <form action="/dossiers-sejour/ouvrir" className="mt-4 space-y-4">
-              <Select name="membre" empty="Choisir un membre…" options={withoutRecord.map((m) => [m.id, fullName(m)])} required />
+              <Select aria-label="Membre" name="membre" empty="Choisir un membre…" options={withoutRecord.map((m) => [m.id, fullName(m)])} required />
               <Button type="submit">Continuer</Button>
             </form>
-            <p className="mt-4 text-xs text-ccr-ink/50">
+            <p className="mt-4 text-xs text-ccr-ink/70">
               Chaque membre peut aussi signaler sa situation (procédure en cours, documents manquants, date d&rsquo;expiration) depuis le formulaire « Ma fiche », dans une partie confidentielle. Le signalement arrive ici après validation de la fiche.
             </p>
           </Card>

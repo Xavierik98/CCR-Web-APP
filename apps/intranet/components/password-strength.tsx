@@ -4,11 +4,11 @@ import { useState } from "react";
 import { PASSWORD_CHECKS, passwordProblem } from "@/lib/password-policy";
 
 const LEVELS = [
-  { label: "Trop faible", bar: "bg-ccr-magenta", text: "text-ccr-magenta" },
+  { label: "Trop faible", bar: "bg-ccr-magenta", text: "text-ccr-pink" },
   { label: "Faible", bar: "bg-ccr-orange", text: "text-ccr-orange" },
-  { label: "Moyen", bar: "bg-ccr-gold", text: "text-ccr-gold-deep" },
-  { label: "Presque", bar: "bg-ccr-sky", text: "text-ccr-blue" },
-  { label: "Solide", bar: "bg-ccr-blue", text: "text-ccr-blue" },
+  { label: "Moyen", bar: "bg-ccr-gold", text: "text-ccr-gold-light" },
+  { label: "Presque", bar: "bg-ccr-sky", text: "text-ccr-sky" },
+  { label: "Solide", bar: "bg-ccr-blue", text: "text-ccr-sky" },
 ];
 
 // Champ de mot de passe avec jauge de couleur (rouge à vert) et critères
@@ -35,10 +35,10 @@ export function PasswordStrength({ name = "password", className, email }: { name
       />
       <div className="mt-2 flex gap-1" aria-hidden="true">
         {LEVELS.map((l, i) => (
-          <span key={l.label} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < filled && level ? level.bar : "bg-ccr-ink/10"}`} />
+          <span key={l.label} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < filled && level ? level.bar : "bg-white/10"}`} />
         ))}
       </div>
-      <p className={`mt-1 text-xs font-semibold ${level?.text ?? "text-ccr-ink/50"}`} aria-live="polite">
+      <p className={`mt-1 text-xs font-semibold ${level?.text ?? "text-ccr-cream/55"}`} aria-live="polite">
         {level ? level.label : "Choisissez un mot de passe"}
         {problem && passed === PASSWORD_CHECKS.length ? ` : ${problem}` : ""}
       </p>
@@ -46,8 +46,8 @@ export function PasswordStrength({ name = "password", className, email }: { name
         {PASSWORD_CHECKS.map((c) => {
           const ok = c.test(value);
           return (
-            <li key={c.label} className={ok ? "text-ccr-blue" : "text-ccr-ink/45"}>
-              <span aria-hidden="true" className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${ok ? "bg-ccr-sky" : "bg-ccr-ink/20"}`} />
+            <li key={c.label} className={ok ? "text-ccr-sky" : "text-ccr-cream/50"}>
+              <span aria-hidden="true" className={`mr-1 inline-block h-1.5 w-1.5 rounded-full align-middle ${ok ? "bg-ccr-sky" : "bg-white/20"}`} />
               {c.label}
             </li>
           );

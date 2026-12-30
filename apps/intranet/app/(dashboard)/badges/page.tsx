@@ -64,7 +64,7 @@ export default async function BadgesPage() {
                       <span className="h-9 w-9 shrink-0 rounded-xl" style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold">{m.department.name}</span>
-                        <span className="block text-xs text-ccr-ink/55">{m.role ?? "Membre"}{m.badgeNumber ? ` · ${badgeCode(t, m.badgeNumber)}` : ""}</span>
+                        <span className="block text-xs text-ccr-ink/70">{m.role ?? "Membre"}{m.badgeNumber ? ` · ${badgeCode(t, m.badgeNumber)}` : ""}</span>
                       </span>
                       <span className="shrink-0 text-sm font-semibold text-ccr-blue">Ouvrir</span>
                     </Link>
@@ -74,14 +74,14 @@ export default async function BadgesPage() {
             </ul>
           </Card>
         ) : (
-          <Card><p className="text-sm text-ccr-ink/60">{account?.memberId ? "Vous n'êtes encore inscrit(e) dans aucun département : le badge est remis aux membres d'un département. Parlez-en au responsable du département où vous servez." : "Votre compte n'est relié à aucune fiche membre : demandez à l'administration de le relier pour obtenir votre badge."}</p></Card>
+          <Card><p className="text-sm text-ccr-ink/70">{account?.memberId ? "Vous n'êtes encore inscrit(e) dans aucun département : le badge est remis aux membres d'un département. Parlez-en au responsable du département où vous servez." : "Votre compte n'est relié à aucune fiche membre : demandez à l'administration de le relier pour obtenir votre badge."}</p></Card>
         )}
       </section>
 
       {withPeople.length ? (
         <section>
           <h2 className="mb-1 font-display text-xl font-bold">{seesAll ? "Tous les départements" : withPeople.length > 1 ? "Mes départements" : `Mon département : ${withPeople[0]!.name}`}</h2>
-          <p className="mb-4 text-sm text-ccr-ink/60">Touchez le rond à gauche d&rsquo;un nom pour ajouter sa photo (le « + » orange signale une photo manquante). Le bouton à droite imprime ce seul badge.</p>
+          <p className="mb-4 text-sm text-ccr-ink/70">Touchez le rond à gauche d&rsquo;un nom pour ajouter sa photo (le « + » orange signale une photo manquante). Le bouton à droite imprime ce seul badge.</p>
           <div className="space-y-6">
             {withPeople.map((d) => {
               const t = badgeTheme(d.name);
@@ -92,7 +92,7 @@ export default async function BadgesPage() {
                       <span className="h-8 w-8 rounded-xl" style={{ background: `linear-gradient(135deg, ${t.from}, ${t.to})` }} />
                       <div>
                         <h3 className="font-display text-lg font-bold">{d.name}</h3>
-                        <p className="text-xs text-ccr-ink/55">{d.memberships.length} badge(s) · code CCR-{t.code}{t.protocol ? " · QR code de présence au verso" : ""}</p>
+                        <p className="text-xs text-ccr-ink/70">{d.memberships.length} badge(s) · code CCR-{t.code}{t.protocol ? " · QR code de présence au verso" : ""}</p>
                       </div>
                     </div>
                     {d.memberships.length ? (
@@ -107,17 +107,17 @@ export default async function BadgesPage() {
                           <Link href={`/badges/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-ccr-ink/10 bg-white px-3 py-2.5 hover:border-ccr-gold">
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-sm font-semibold">{fullName(m.member)}</span>
-                              <span className="block text-xs text-ccr-ink/55">{m.role ?? "Membre"}{m.badgeNumber ? ` · ${badgeCode(t, m.badgeNumber)}` : ""}</span>
+                              <span className="block text-xs text-ccr-ink/70">{m.role ?? "Membre"}{m.badgeNumber ? ` · ${badgeCode(t, m.badgeNumber)}` : ""}</span>
                             </span>
                           </Link>
-                          <Link href={`/badges/${m.id}?imprimer=1`} title={`Imprimer le badge de ${fullName(m.member)}`} aria-label={`Imprimer le badge de ${fullName(m.member)}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-ccr-ink/10 bg-white text-ccr-ink/60 hover:border-ccr-gold hover:text-ccr-ink">
+                          <Link href={`/badges/${m.id}?imprimer=1`} title={`Imprimer le badge de ${fullName(m.member)}`} aria-label={`Imprimer le badge de ${fullName(m.member)}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-ccr-ink/10 bg-white text-ccr-ink/70 hover:border-ccr-gold hover:text-ccr-ink">
                             {printIcon}
                           </Link>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-3 text-sm text-ccr-ink/55">Personne dans ce département pour l&rsquo;instant.</p>
+                    <p className="mt-3 text-sm text-ccr-ink/70">Personne dans ce département pour l&rsquo;instant.</p>
                   )}
                 </Card>
               );

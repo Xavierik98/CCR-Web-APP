@@ -46,7 +46,7 @@ export default async function MesTachesPage({
                 <p className="font-display text-lg font-bold">Engagements à relancer ({relances.length})</p>
                 <a href="/collecte" className="text-sm font-semibold text-ccr-magenta hover:underline">Voir la collecte &rarr;</a>
               </div>
-              <p className="mt-1 text-xs text-ccr-ink/50">Un clic ouvre WhatsApp avec le message prêt ; la personne disparaît de cette liste et de votre agenda.</p>
+              <p className="mt-1 text-xs text-ccr-ink/70">Un clic ouvre WhatsApp avec le message prêt ; la personne disparaît de cette liste et de votre agenda.</p>
               <ul className="mt-3 divide-y divide-ccr-ink/5">
                 {relances.slice(0, 15).map((p) => {
                   const link = reminderLink(p);
@@ -54,7 +54,7 @@ export default async function MesTachesPage({
                     <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold">{p.member ? fullName(p.member) : p.donorName}</p>
-                        <p className="truncate text-xs text-ccr-ink/50">
+                        <p className="truncate text-xs text-ccr-ink/70">
                           {p.campaign.name}, {pledgeSummary(p)}
                           {p.lastReminderAt ? `, relancé le ${formatDate(p.lastReminderAt)}` : ""}
                         </p>
@@ -68,7 +68,7 @@ export default async function MesTachesPage({
           ) : null}
           {open.length === 0 && relances.length === 0 ? (
             <Card>
-              <p className="text-sm text-ccr-ink/60">Aucune tâche en cours.</p>
+              <p className="text-sm text-ccr-ink/70">Aucune tâche en cours.</p>
             </Card>
           ) : (
             open.map((t) => {
@@ -78,7 +78,7 @@ export default async function MesTachesPage({
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-base font-bold md:text-lg">{t.title}</p>
-                      <p className={`text-sm ${late ? "font-semibold text-ccr-magenta" : "text-ccr-ink/60"}`}>
+                      <p className={`text-sm ${late ? "font-semibold text-ccr-magenta" : "text-ccr-ink/70"}`}>
                         {formatDue(t.dueAt)} {late ? <Badge tone="magenta">En retard</Badge> : null}
                       </p>
                       {t.description ? (
@@ -122,7 +122,7 @@ export default async function MesTachesPage({
               <ul className="mt-3 divide-y divide-ccr-ink/5">
                 {finished.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                    <span className="text-ccr-ink/60 line-through">{t.title}</span>
+                    <span className="text-ccr-ink/70 line-through">{t.title}</span>
                     <form action={toggleTask}>
                       <input type="hidden" name="id" value={t.id} />
                       <button type="submit" className="text-xs font-semibold text-ccr-blue hover:underline">Rouvrir</button>
@@ -154,7 +154,7 @@ export default async function MesTachesPage({
                   Ajouter à Google Agenda
                 </a>
               </div>
-              <p className="mt-3 text-xs text-ccr-ink/50">Ce lien est personnel : ne le partagez pas.</p>
+              <p className="mt-3 text-xs text-ccr-ink/70">Ce lien est personnel : ne le partagez pas.</p>
               <form action={renewCalendarToken} className="mt-3">
                 <button type="submit" className="text-xs font-semibold text-ccr-magenta hover:underline">
                   Changer de lien (l&rsquo;ancien ne marchera plus)

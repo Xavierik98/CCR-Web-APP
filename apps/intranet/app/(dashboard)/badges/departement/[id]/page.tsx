@@ -39,7 +39,7 @@ export default async function DepartmentBadgesPage({ params }: { params: Promise
             <div className="mb-3 flex flex-wrap items-center justify-center gap-3 text-sm print:hidden">
               <PhotoQuick photoUrl={b.photoUrl} initials={`${b.firstName[0] ?? ""}${b.lastName[0] ?? ""}`.toUpperCase()} gradient={`linear-gradient(135deg, ${b.from}, ${b.to})`} save={setMemberPhoto.bind(null, b.memberId)} />
               <span className="font-semibold">{b.firstName} {b.lastName}</span>
-              {b.photoUrl ? null : <span className="text-xs font-semibold text-ccr-orange">sans photo : touchez le rond</span>}
+              {b.photoUrl ? null : <span className="text-xs font-semibold text-ccr-gold-deep">sans photo : touchez le rond</span>}
               <Link href={`/badges/${b.membershipId}?imprimer=1`} className="rounded-full border border-ccr-ink/15 bg-white px-3 py-1 text-xs font-semibold hover:border-ccr-ink">Imprimer ce badge seul</Link>
               <Link href={`/badges/${b.membershipId}#photo`} className="text-xs font-semibold text-ccr-blue hover:underline">Lien photo pour {b.firstName}</Link>
             </div>

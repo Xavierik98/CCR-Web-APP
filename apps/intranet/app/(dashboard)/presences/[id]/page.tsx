@@ -97,7 +97,7 @@ export default async function PointagePage({
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-bold">Rapport pour le pasteur</h2>
-              <p className="mt-1 text-sm text-ccr-ink/60">
+              <p className="mt-1 text-sm text-ccr-ink/70">
                 {event.attendanceReportSentAt
                   ? `Envoyé le ${event.attendanceReportSentAt.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Casablanca" })}.`
                   : isSunday && auto
@@ -109,7 +109,7 @@ export default async function PointagePage({
               <form action={setOnlineCount} className="flex items-end gap-2">
                 <input type="hidden" name="eventId" value={event.id} />
                 <label className="block">
-                  <span className="text-xs font-semibold text-ccr-ink/60">Connectés sans nom</span>
+                  <span className="text-xs font-semibold text-ccr-ink/70">Connectés sans nom</span>
                   <Input name="onlineCount" type="number" min={0} defaultValue={event.onlineCount ?? ""} placeholder="0" className="w-28" />
                 </label>
                 <Button type="submit" variant="secondary">OK</Button>
@@ -130,7 +130,7 @@ export default async function PointagePage({
                   <Button type="submit" variant="secondary">Envoyer automatiquement maintenant</Button>
                 </form>
               ) : (
-                <span className="text-xs text-ccr-ink/50">Envoi automatique non configuré : le bouton ouvre WhatsApp avec le message prêt.</span>
+                <span className="text-xs text-ccr-ink/70">Envoi automatique non configuré : le bouton ouvre WhatsApp avec le message prêt.</span>
               )}
             </div>
           ) : null}
@@ -140,7 +140,7 @@ export default async function PointagePage({
       {editable && !kids ? (
         <form action={deleteEvent} className="mt-6 space-y-2">
           <input type="hidden" name="id" value={event.id} />
-          <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+          <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
             <input type="checkbox" name="confirm" required />
             Je confirme la suppression de ce rassemblement et de son pointage
           </label>
@@ -199,7 +199,7 @@ async function NewcomerCard({ eventId, editable, added, known, error, childrenOn
             <span className="flex items-center justify-between gap-3">
               <span>
                 <span className="block font-display text-lg font-bold">Un nouveau venu ?</span>
-                <span className="block text-sm text-ccr-ink/60">Ajoutez-le en 10 secondes : il est marqué présent et confié au suivi.</span>
+                <span className="block text-sm text-ccr-ink/70">Ajoutez-le en 10 secondes : il est marqué présent et confié au suivi.</span>
               </span>
               <span className="shrink-0 whitespace-nowrap rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream">+ Ajouter</span>
             </span>
@@ -209,7 +209,7 @@ async function NewcomerCard({ eventId, editable, added, known, error, childrenOn
             <input type="hidden" name="eventId" value={eventId} />
             <label className="block text-sm font-semibold">Prénom *<input name="firstName" required className={`mt-1 ${field}`} /></label>
             <label className="block text-sm font-semibold">Nom<input name="lastName" className={`mt-1 ${field}`} /></label>
-            <label className="block text-sm font-semibold">Téléphone <span className="font-normal text-ccr-ink/50">(pour un enfant : celui du parent)</span><input name="phone" type="tel" placeholder="06 12 34 56 78" className={`mt-1 ${field}`} /></label>
+            <label className="block text-sm font-semibold">Téléphone <span className="font-normal text-ccr-ink/70">(pour un enfant : celui du parent)</span><input name="phone" type="tel" placeholder="06 12 34 56 78" className={`mt-1 ${field}`} /></label>
             <fieldset className="flex gap-1.5">
               <legend className="mb-1 text-sm font-semibold">C&rsquo;est *</legend>
               {(childrenOnly ? [["CHILD", "Un enfant"]] : [["MAN", "Un homme"], ["WOMAN", "Une femme"], ["CHILD", "Un enfant"]]).map(([v, l]) => (

@@ -22,11 +22,11 @@ export default async function NouveauMotDePassePage({ searchParams }: { searchPa
       {erreur === "trop" ? <AuthNotice tone="magenta">Trop de tentatives : patientez une heure avant de réessayer.</AuthNotice> : readFlash(erreur) ? <AuthNotice tone="magenta">{readFlash(erreur)}</AuthNotice> : null}
       <form action={setNewPassword} className="flex flex-col gap-4">
         <label className="block">
-          <span className="text-sm font-semibold text-ccr-ink">Nouveau mot de passe</span>
+          <span className="text-sm font-semibold text-ccr-cream/85">Nouveau mot de passe</span>
           <PasswordStrength className={authInput} email={data.user!.email ?? undefined} />
         </label>
         <label className="block">
-          <span className="text-sm font-semibold text-ccr-ink">Confirmer</span>
+          <span className="text-sm font-semibold text-ccr-cream/85">Confirmer</span>
           <input name="confirm" type="password" required minLength={12} maxLength={128} autoComplete="new-password" className={authInput} />
         </label>
         <SubmitButton className={authButton} pendingLabel="Enregistrement…">Enregistrer</SubmitButton>

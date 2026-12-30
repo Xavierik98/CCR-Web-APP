@@ -29,7 +29,7 @@ export function SharePoster({ title, variants }: { title: string; variants: Vari
                 role="tab"
                 aria-selected={x.key === current}
                 onClick={() => setCurrent(x.key)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${x.key === current ? "bg-gradient-to-r from-ccr-gold-light to-ccr-orange text-ccr-ink shadow" : "text-ccr-ink/60 hover:text-ccr-ink"}`}
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${x.key === current ? "bg-gradient-to-r from-ccr-gold-light to-ccr-orange text-ccr-ink shadow" : "text-ccr-ink/70 hover:text-ccr-ink"}`}
               >
                 {x.label}
               </button>

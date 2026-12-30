@@ -100,14 +100,14 @@ export default async function PresencesPage({
               key={day}
               className={`flex flex-col rounded-2xl border p-4 ${i === 0 ? "border-ccr-ink bg-ccr-ink text-ccr-cream" : "border-ccr-ink/[0.06] bg-white"}`}
             >
-              <p className={`text-[11px] font-semibold uppercase tracking-wide ${i === 0 ? "text-ccr-gold-light" : "text-ccr-ink/50"}`}>
+              <p className={`text-[11px] font-semibold uppercase tracking-wide ${i === 0 ? "text-ccr-gold-light" : "text-ccr-ink/70"}`}>
                 {label ?? "Dimanche"}
               </p>
               <p className="mt-1 font-semibold first-letter:uppercase">{formatDay(day).replace(/ \d{4}$/, "")}</p>
               <p className={`mt-2 font-display text-3xl font-black [font-variant-numeric:lining-nums] ${c ? "" : "opacity-40"}`}>
                 {c?.total ?? 0}
               </p>
-              <p className={`text-xs ${i === 0 ? "text-ccr-cream/60" : "text-ccr-ink/50"}`}>
+              <p className={`text-xs ${i === 0 ? "text-ccr-cream/60" : "text-ccr-ink/70"}`}>
                 {c ? `${c.MAN} H, ${c.WOMAN} F, ${c.CHILD} E` : event ? "aucun présent coché" : "pas encore pointé"}
               </p>
               <div className="mt-auto pt-3">
@@ -162,7 +162,7 @@ export default async function PresencesPage({
           <Card className="self-start">
             <details>
               <summary className="cursor-pointer font-display text-lg font-bold">Rassemblement exceptionnel</summary>
-              <p className="mt-2 text-sm text-ccr-ink/60">Seulement pour un événement en dehors du dimanche.</p>
+              <p className="mt-2 text-sm text-ccr-ink/70">Seulement pour un événement en dehors du dimanche.</p>
               <form action={createEvent} className="mt-4 space-y-4">
                 <Field label="Intitulé">
                   <Input name="title" placeholder="Ex. Nuit de prière" required />

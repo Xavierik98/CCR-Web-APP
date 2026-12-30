@@ -51,9 +51,9 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
         </div>
         {byService.map(({ s, n, total: t }) => (
           <Card key={s}>
-            <p className="text-xs text-ccr-ink/60">{SERVICE_LABELS[s].split(" (")[0]}</p>
+            <p className="text-xs text-ccr-ink/70">{SERVICE_LABELS[s].split(" (")[0]}</p>
             <p className="font-display text-2xl font-black">{mad(t)}</p>
-            <p className="text-xs text-ccr-ink/50">{n} rassemblement(s)</p>
+            <p className="text-xs text-ccr-ink/70">{n} rassemblement(s)</p>
           </Card>
         ))}
       </section>
@@ -68,9 +68,9 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
               <td className="whitespace-nowrap px-4 py-3">{mad(Number(r.tithe))}</td>
               <td className="whitespace-nowrap px-4 py-3">{mad(Number(r.other))}</td>
               <td className="whitespace-nowrap px-4 py-3 font-semibold">{mad(Number(r.offering) + Number(r.tithe) + Number(r.other))}</td>
-              <td className="px-4 py-3 text-xs text-ccr-ink/60">
+              <td className="px-4 py-3 text-xs text-ccr-ink/70">
                 {r.countedBy}
-                <span className="block text-ccr-ink/40">Saisi par {name(r.recordedBy)}</span>
+                <span className="block text-ccr-ink/65">Saisi par {name(r.recordedBy)}</span>
               </td>
               {editable ? (
                 <td className="px-4 py-3">
@@ -83,7 +83,7 @@ export default async function OffrandesPage({ searchParams }: { searchParams: Pr
             </tr>
           ))}
           {rows.length === 0 ? (
-            <tr><td colSpan={8} className="px-4 py-6 text-center text-ccr-ink/50">Aucune collecte enregistrée pour ce mois.</td></tr>
+            <tr><td colSpan={8} className="px-4 py-6 text-center text-ccr-ink/70">Aucune collecte enregistrée pour ce mois.</td></tr>
           ) : null}
         </Table>
 

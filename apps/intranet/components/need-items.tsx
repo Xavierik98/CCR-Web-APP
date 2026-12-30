@@ -33,7 +33,7 @@ export function NeedItems({
         name="items"
         value={JSON.stringify(filled.map((r) => ({ label: r.label.trim(), quantity: num(r.quantity) || 1, unit: r.unit.trim() || null, unitPrice: r.unitPrice.trim() ? num(r.unitPrice) : null })))}
       />
-      <div className="hidden grid-cols-[3fr_1.3fr_1fr_1.2fr_auto] gap-2 px-1 text-xs font-semibold text-ccr-ink/50 sm:grid">
+      <div className="hidden grid-cols-[3fr_1.3fr_1fr_1.2fr_auto] gap-2 px-1 text-xs font-semibold text-ccr-ink/70 sm:grid">
         <span>Désignation</span>
         <span>Combien</span>
         <span>En quoi (unité)</span>
@@ -44,17 +44,17 @@ export function NeedItems({
         {rows.map((r, i) => (
           <div key={i} className="grid grid-cols-[1.2fr_1.15fr_0.9fr_auto] gap-2 rounded-xl border border-ccr-ink/10 p-2 sm:grid-cols-[3fr_1.3fr_1fr_1.2fr_auto] sm:border-0 sm:p-0">
             <label className="col-span-4 sm:col-span-1">
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Désignation</span>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/70 sm:hidden">Désignation</span>
               <input value={r.label} onChange={(e) => set(i, "label", e.target.value)} placeholder="Ex. câble micro, rame de papier" className={input} />
             </label>
             <div>
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Combien</span>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/70 sm:hidden">Combien</span>
               <div className="flex h-[38px] items-stretch overflow-hidden rounded-lg border border-ccr-ink/15 bg-white focus-within:border-ccr-gold">
                 <button
                   type="button"
                   aria-label="Diminuer la quantité"
                   onClick={() => set(i, "quantity", String(Math.max(1, (num(r.quantity) || 1) - 1)))}
-                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/60 hover:bg-ccr-cream"
+                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/70 hover:bg-ccr-cream"
                 >
                   −
                 </button>
@@ -71,14 +71,14 @@ export function NeedItems({
                   type="button"
                   aria-label="Augmenter la quantité"
                   onClick={() => set(i, "quantity", String((num(r.quantity) || 0) + 1))}
-                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/60 hover:bg-ccr-cream"
+                  className="w-8 shrink-0 text-lg font-semibold text-ccr-ink/70 hover:bg-ccr-cream"
                 >
                   +
                 </button>
               </div>
             </div>
             <label>
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">En quoi</span>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/70 sm:hidden">En quoi</span>
               <select value={r.unit} onChange={(e) => set(i, "unit", e.target.value)} aria-label="Unité" className={input}>
                 <option value="">Unité…</option>
                 {[...new Set([...UNITS, ...(r.unit && !UNITS.includes(r.unit) ? [r.unit] : [])])].map((u) => (
@@ -87,10 +87,10 @@ export function NeedItems({
               </select>
             </label>
             <label>
-              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/50 sm:hidden">Prix unitaire</span>
+              <span className="mb-0.5 block text-[11px] font-semibold text-ccr-ink/70 sm:hidden">Prix unitaire</span>
               <input value={r.unitPrice} onChange={(e) => set(i, "unitPrice", e.target.value.replace(/[^\d.,\s]/g, ""))} inputMode="decimal" placeholder="MAD" aria-label="Prix unitaire estimé" className={input} />
             </label>
-            <button type="button" onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : [empty()]))} className="w-6 self-end pb-2 text-lg leading-none text-ccr-ink/40 hover:text-ccr-magenta" aria-label="Retirer la ligne">
+            <button type="button" onClick={() => setRows((x) => (x.length > 1 ? x.filter((_, j) => j !== i) : [empty()]))} className="w-6 self-end pb-2 text-lg leading-none text-ccr-ink/65 hover:text-ccr-magenta" aria-label="Retirer la ligne">
               ×
             </button>
           </div>

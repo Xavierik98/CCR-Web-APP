@@ -53,7 +53,7 @@ export default async function DepensesPage({ searchParams }: { searchParams: Pro
               <td className="whitespace-nowrap px-4 py-3">{formatDate(r.spentAt)}</td>
               <td className="px-4 py-3">
                 <span className="font-semibold">{r.label}</span>
-                <span className="block text-xs text-ccr-ink/50">
+                <span className="block text-xs text-ccr-ink/70">
                   {[r.paidTo, r.department?.name, `saisi par ${name(r.recordedBy)}`].filter(Boolean).join(", ")}
                 </span>
               </td>
@@ -70,7 +70,7 @@ export default async function DepensesPage({ searchParams }: { searchParams: Pro
               ) : null}
             </tr>
           ))}
-          {rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-ccr-ink/50">Aucune dépense pour ce mois.</td></tr> : null}
+          {rows.length === 0 ? <tr><td colSpan={6} className="px-4 py-6 text-center text-ccr-ink/70">Aucune dépense pour ce mois.</td></tr> : null}
         </Table>
 
         {editable ? (

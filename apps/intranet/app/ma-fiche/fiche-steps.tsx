@@ -43,7 +43,7 @@ export function FicheSteps({ steps }: { steps: Step[] }) {
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-ccr-magenta">
             Étape {current + 1} sur {steps.length}
           </p>
-          <p className="text-xs text-ccr-ink/50">{steps[current + 1] ? `Ensuite : ${steps[current + 1].title}` : "Dernière étape"}</p>
+          <p className="text-xs text-ccr-ink/70">{steps[current + 1] ? `Ensuite : ${steps[current + 1].title}` : "Dernière étape"}</p>
         </div>
         <div className="mt-2 flex gap-1.5" aria-hidden="true">
           {steps.map((s, i) => (
@@ -56,7 +56,7 @@ export function FicheSteps({ steps }: { steps: Step[] }) {
         <div key={step.title} ref={(el) => { panels.current[i] = el; }} hidden={i !== current}>
           <div className="rounded-3xl border border-ccr-ink/[0.06] bg-white p-5 shadow-[0_20px_50px_-30px_rgba(32,28,22,0.35)] sm:p-7">
             <h2 className="font-display text-2xl font-black">{step.title}</h2>
-            {step.hint ? <p className="mt-1 text-sm text-ccr-ink/60">{step.hint}</p> : null}
+            {step.hint ? <p className="mt-1 text-sm text-ccr-ink/70">{step.hint}</p> : null}
             <div className="mt-5 space-y-4">{step.content}</div>
           </div>
         </div>

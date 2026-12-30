@@ -85,7 +85,7 @@ export function CheckedField({
         className={`${inputClassName} ${error ? "!border-ccr-magenta !ring-ccr-magenta/20" : ""}`}
       />
       <span
-        className={`mt-1 text-xs ${error ? "block font-semibold text-ccr-magenta" : `text-ccr-ink/50 ${compact ? "hidden sm:block" : "block"}`}`}
+        className={`mt-1 text-xs ${error ? "block font-semibold text-ccr-magenta" : `text-ccr-ink/70 ${compact ? "hidden sm:block" : "block"}`}`}
         role={error ? "alert" : undefined}
       >
         {error ?? hint ?? FIELD_HINTS[kind]}

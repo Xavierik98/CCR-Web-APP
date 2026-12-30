@@ -77,14 +77,45 @@ export async function findDuplicates(
   return scored.slice(0, limit);
 }
 
+// La même personne à coup sûr par le nom : au moins un nom et un prénom, tous
+// identiques, même catégorie, et pas de numéros qui se contredisent.
+export async function findSamePerson(p: { firstName: string; lastName: string; phone: string | null; category: "MAN" | "WOMAN" | "CHILD" }) {
+  const mine = nameTokens(p.firstName, p.lastName);
+  if (mine.size < 2) return undefined;
+  const candidates = await prisma.member.findMany({
+    where: { OR: [{ category: p.category }, { category: null }] },
+    select: { id: true, firstName: true, lastName: true, phone: true, guardianPhone: true },
+  });
+  const phone = normalizePhone(p.phone);
+  const same = candidates.filter((m) => {
+    const other = nameTokens(m.firstName, m.lastName);
+    const theirs = normalizePhone(p.category === "CHILD" ? m.guardianPhone : m.phone);
+    return other.size === mine.size && [...mine].every((t) => other.has(t)) && !(phone && theirs && phone !== theirs);
+  });
+  // Deux homonymes déjà connus : impossible de choisir à leur place.
+  return same.length === 1 ? { member: same[0] } : undefined;
+}
+
 const FILLABLE: (keyof Member)[] = [
+  "title",
   "firstName",
   "lastName",
   "phone",
   "email",
   "neighborhood",
+  "address",
+  "maritalStatus",
+  "nationality",
+  "photoUrl",
   "category",
   "birthDate",
+  "guardianId",
+  "guardianName",
+  "guardianPhone",
+  "followUpStatus",
+  "followUpNote",
+  "followUpAt",
+  "followUpBy",
   "professionalStatus",
   "groupId",
   "departedAt",
@@ -94,15 +125,24 @@ const FILLABLE: (keyof Member)[] = [
 // Fusionne `removeId` dans `keepId` puis supprime `removeId`. La fiche gardée
 // est prioritaire ; ses champs vides sont complétés par l'autre. Présences,
 // départements, engagements, dossier social, accès et fiches soumises sont
-// rattachés à la fiche gardée : rien n'est perdu.
-export async function mergeMembers(keepId: string, removeId: string) {
+// rattachés à la fiche gardée : rien n'est perdu. Une copie de la fiche
+// retirée est gardée 90 jours. Refusé si les deux ont un accès à l'intranet :
+// il faut d'abord choisir lequel garder.
+export async function mergeMembers(keepId: string, removeId: string, by?: string): Promise<"ok" | "comptes"> {
   if (keepId === removeId) throw new Error("Une fiche ne peut pas être fusionnée avec elle-même.");
+  const accounts = await prisma.user.count({ where: { memberId: { in: [keepId, removeId] } } });
+  if (accounts > 1) return "comptes";
 
   await prisma.$transaction(async (tx) => {
     const [keep, remove] = await Promise.all([
       tx.member.findUniqueOrThrow({ where: { id: keepId }, include: { socialSupport: true, user: true, ledGroup: true } }),
       tx.member.findUniqueOrThrow({ where: { id: removeId }, include: { socialSupport: true, user: true, ledGroup: true } }),
     ]);
+
+    const { socialSupport: _social, user: _user, ledGroup: _group, qrToken: _qr, ...fiche } = remove;
+    const memberships = await tx.departmentMembership.findMany({ where: { memberId: removeId }, select: { departmentId: true, role: true, belongs: true, serves: true, subgroupId: true } });
+    await tx.mergeLog.create({ data: { keptId: keepId, removedId: removeId, mergedBy: by ?? null, snapshot: JSON.parse(JSON.stringify({ fiche, memberships })) } });
+    await tx.mergeLog.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 90 * 86400000) } } });
 
     const data: Record<string, unknown> = {};
     for (const key of FILLABLE) {
@@ -134,8 +174,32 @@ export async function mergeMembers(keepId: string, removeId: string) {
     for (const ms of await tx.departmentMembership.findMany({ where: { memberId: removeId } })) {
       const existing = keptMemberships.find((k) => k.departmentId === ms.departmentId);
       if (!existing) await tx.departmentMembership.update({ where: { id: ms.id }, data: { memberId: keepId } });
-      else if (!existing.role && ms.role) await tx.departmentMembership.update({ where: { id: existing.id }, data: { role: ms.role } });
+      else {
+        await tx.departmentMembership.update({
+          where: { id: existing.id },
+          data: { role: existing.role ?? ms.role, subgroupId: existing.subgroupId ?? ms.subgroupId, belongs: existing.belongs || ms.belongs, serves: existing.serves || ms.serves },
+        });
+      }
     }
+    // Un seul département d'appartenance : celui de la fiche gardée prime.
+    const belongs = await tx.departmentMembership.findMany({ where: { memberId: keepId, belongs: true }, select: { id: true } });
+    if (belongs.length > 1) {
+      const first = keptMemberships.find((k) => k.belongs)?.id ?? belongs[0].id;
+      await tx.departmentMembership.updateMany({ where: { memberId: keepId, belongs: true, NOT: { id: first } }, data: { belongs: false } });
+    }
+
+    // Tout ce qui désigne la personne ailleurs suit la fiche gardée.
+    await tx.member.updateMany({ where: { guardianId: removeId, NOT: { id: keepId } }, data: { guardianId: keepId } });
+    await tx.serviceLead.updateMany({ where: { memberId: removeId }, data: { memberId: keepId } });
+    await tx.stockMovement.updateMany({ where: { beneficiaryMemberId: removeId }, data: { beneficiaryMemberId: keepId } });
+    await tx.supportRequest.updateMany({ where: { memberId: removeId }, data: { memberId: keepId } });
+    await tx.houseChurch.updateMany({ where: { leaderId: removeId }, data: { leaderId: keepId } });
+    await tx.departmentSubgroup.updateMany({ where: { leaderMemberId: removeId }, data: { leaderMemberId: keepId } });
+    await tx.certificate.updateMany({ where: { memberId: removeId }, data: { memberId: keepId } });
+    await tx.attendance.updateMany({ where: { viaMemberId: removeId }, data: { viaMemberId: keepId } });
+    const seen = (await tx.ecodimProgress.findMany({ where: { memberId: keepId }, select: { lessonId: true } })).map((p) => p.lessonId);
+    await tx.ecodimProgress.updateMany({ where: { memberId: removeId, lessonId: { notIn: seen } }, data: { memberId: keepId } });
+    await tx.ecodimProgress.deleteMany({ where: { memberId: removeId } });
 
     await tx.pledge.updateMany({ where: { memberId: removeId }, data: { memberId: keepId } });
     await tx.memberSubmission.updateMany({ where: { memberId: removeId }, data: { memberId: keepId } });
@@ -150,6 +214,11 @@ export async function mergeMembers(keepId: string, removeId: string) {
           where: { memberId: keepId },
           data: {
             documentNumber: k.documentNumber ?? s.documentNumber,
+            documentExpiry: k.documentExpiry ?? s.documentExpiry,
+            procedureStartedAt: k.procedureStartedAt ?? s.procedureStartedAt,
+            lastProgressAt: k.lastProgressAt ?? s.lastProgressAt,
+            lastReportedAt: k.lastReportedAt ?? s.lastReportedAt,
+            missingDocuments: k.missingDocuments.length ? k.missingDocuments : s.missingDocuments,
             hasRenewalDocuments: k.hasRenewalDocuments ?? s.hasRenewalDocuments,
             renewalDifficulty: k.renewalDifficulty ?? s.renewalDifficulty,
           },
@@ -165,9 +234,10 @@ export async function mergeMembers(keepId: string, removeId: string) {
       });
     }
 
-    await tx.member.update({ where: { id: keepId }, data: { ...data, qrToken } });
+    await tx.member.update({ where: { id: keepId }, data: { ...data, ...(data.guardianId === keepId ? { guardianId: null } : {}), qrToken } });
     await tx.member.delete({ where: { id: removeId } });
-  });
+  }, { timeout: 20000 });
+  return "ok";
 }
 
 // Titre qui indique le sexe (Mme, Maman, Sœur… ou M., Papa, Frère) : la

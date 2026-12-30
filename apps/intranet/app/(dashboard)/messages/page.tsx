@@ -18,7 +18,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
     prisma.contactMessage.count({ where: { status: "NEW" } }),
   ]);
   const tab = (active: boolean) =>
-    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/60 hover:text-ccr-ink"}`;
+    `rounded-full px-4 py-1.5 text-sm font-semibold ${active ? "bg-ccr-ink text-ccr-cream" : "text-ccr-ink/70 hover:text-ccr-ink"}`;
 
   return (
     <>
@@ -29,7 +29,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       </div>
       {messages.length === 0 ? (
         <Card>
-          <p className="text-sm text-ccr-ink/60">{traites ? "Aucun message traité." : "Aucun nouveau message."}</p>
+          <p className="text-sm text-ccr-ink/70">{traites ? "Aucun message traité." : "Aucun nouveau message."}</p>
         </Card>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -40,7 +40,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <p className="font-display text-lg font-bold">
                     {m.lastName} {m.firstName}
                   </p>
-                  <p className="text-xs text-ccr-ink/50">Reçu le {when(m.createdAt)}</p>
+                  <p className="text-xs text-ccr-ink/70">Reçu le {when(m.createdAt)}</p>
                 </div>
                 <Badge tone={m.kind === "BESOIN" ? "magenta" : "blue"}>{m.kind === "BESOIN" ? "La communauté a un besoin" : "Contact"}</Badge>
               </div>
@@ -49,7 +49,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
               ) : null}
               <p className="mt-2 whitespace-pre-line rounded-xl bg-ccr-cream p-3 text-sm text-ccr-ink/85">{m.message}</p>
               <p className="mt-2 text-sm text-ccr-ink/70">
-                {m.phone} <span className="text-ccr-ink/40">/</span> {m.email}
+                {m.phone} <span className="text-ccr-ink/65">/</span> {m.email}
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-ccr-ink/10 pt-3 text-sm font-semibold">
                 <a href={waLink(m.phone, `Bonjour ${m.firstName}, merci pour votre message sur le site de CCR Famille.`)} target="_blank" rel="noreferrer" className="text-ccr-blue hover:underline">
@@ -70,7 +70,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   </form>
                 ) : null}
               </div>
-              {m.handledAt ? <p className="mt-2 text-xs text-ccr-ink/40">Traité le {when(m.handledAt)}{m.handledBy ? ` par ${m.handledBy}` : ""}</p> : null}
+              {m.handledAt ? <p className="mt-2 text-xs text-ccr-ink/65">Traité le {when(m.handledAt)}{m.handledBy ? ` par ${m.handledBy}` : ""}</p> : null}
             </Card>
           ))}
         </div>

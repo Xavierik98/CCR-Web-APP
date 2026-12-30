@@ -8,6 +8,8 @@ import { cookies, headers } from "next/headers";
 import { PASSWORD_LINK_COOKIE, passwordProblem } from "@/lib/login-step";
 import { checkField } from "@ccr/ui/src/validation";
 import { requireAccess, ROLE_LABELS } from "@/lib/auth";
+import { revokeSessions } from "@/lib/login-verify";
+import { storePhone } from "@/lib/members";
 import { authAdmin, findAuthAccount, passwordLink, renameAuthAccount } from "@/lib/auth-accounts";
 
 async function origin() {
@@ -41,7 +43,7 @@ export async function saveUser(formData: FormData) {
   }
   const role = String(formData.get("role") ?? "READ_ONLY") as Role;
   const sep = retour.includes("?") ? "&" : "?";
-  if (!email.includes("@") || !(role in ROLE_LABELS)) redirect(`${retour}${sep}erreur=email`);
+  if (!email.includes("@") || !Object.hasOwn(ROLE_LABELS, role)) redirect(`${retour}${sep}erreur=email`);
   if (email === me.email && role !== "SUPER_ADMIN") redirect(`${retour}${sep}erreur=soi`);
 
   // Un même membre ne peut être lié qu'à un seul compte.
@@ -79,13 +81,13 @@ export async function saveLeaderAccess(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = String(formData.get("role") ?? "DEPARTMENT_LEADER") as Role;
   const phone = String(formData.get("phone") ?? "").trim();
-  if (!memberId || !email || checkField("email", email) || !(role in ROLE_LABELS)) redirect("/utilisateurs?erreur=email#responsables");
+  if (!memberId || !email || checkField("email", email) || !Object.hasOwn(ROLE_LABELS, role)) redirect("/utilisateurs?erreur=email#responsables");
   // Téléphone exigé pour chaque responsable (relances, rapports WhatsApp).
   if (!phone || checkField("phone", phone)) redirect("/utilisateurs?erreur=telephone#responsables");
   const taken = await prisma.user.findUnique({ where: { email } });
   if (taken && taken.memberId && taken.memberId !== memberId) redirect("/utilisateurs?erreur=pris#responsables");
   if (email === me.email && role !== "SUPER_ADMIN") redirect("/utilisateurs?erreur=soi#responsables");
-  await prisma.member.update({ where: { id: memberId }, data: { email, phone } });
+  await prisma.member.update({ where: { id: memberId }, data: { email, phone: storePhone(phone) } });
   // Un membre n'a qu'un compte. Adresse corrigée (faute de frappe) : le compte
   // existant change d'adresse, avec son rôle, au lieu d'en créer un second.
   const previous = await prisma.user.findFirst({ where: { memberId } });
@@ -119,7 +121,8 @@ export async function setTemporaryPassword(formData: FormData) {
     ? await admin!.auth.admin.updateUserById(existing.id, { password })
     : await admin!.auth.admin.createUser({ email, password, email_confirm: true });
   if (res.error) redirect(`/utilisateurs?erreur=mdp&detail=${encodeURIComponent(res.error.message)}`);
-  await prisma.user.update({ where: { email }, data: { verifiedSessions: [] } });
+  // Accès repris en main : sessions ouvertes et clés Face ID sont retirées.
+  await revokeSessions(email);
   redirect("/utilisateurs?mdp=1");
 }
 

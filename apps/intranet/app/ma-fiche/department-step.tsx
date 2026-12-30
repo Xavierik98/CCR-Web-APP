@@ -23,7 +23,7 @@ export function DepartmentStep({ departments, field, subgroups = {} }: { departm
       <div>
         <label className="block">
           <span className="text-sm font-semibold text-ccr-ink">Département d&rsquo;appartenance</span>
-          <span className="block text-xs text-ccr-ink/55">
+          <span className="block text-xs text-ccr-ink/70">
             Le département dont vous faites partie comme membre, même si vous n&rsquo;y rendez pas de service. Exemple : un jeune fait partie de la Jeunesse (JCCR). Un seul choix.
           </span>
           <select name="belongsId" className={field} value={belongs} onChange={(e) => setBelongs(e.target.value)}>
@@ -42,14 +42,14 @@ export function DepartmentStep({ departments, field, subgroups = {} }: { departm
                 <option key={g.id} value={g.id}>{g.name}</option>
               ))}
             </select>
-            <span className="mt-1 block text-xs text-ccr-ink/55">Sans groupe, un responsable vous contactera pour vous accueillir.</span>
+            <span className="mt-1 block text-xs text-ccr-ink/70">Sans groupe, un responsable vous contactera pour vous accueillir.</span>
           </label>
         ) : null}
       </div>
 
       <fieldset>
         <legend className="text-sm font-semibold text-ccr-ink">Département(s) de service</legend>
-        <p className="text-xs text-ccr-ink/55">
+        <p className="text-xs text-ccr-ink/70">
           Les départements où vous servez régulièrement comme ouvrier. Cochez-en autant que nécessaire, puis précisez votre rôle dans chacun. Ne cochez rien si vous ne servez pas encore.
         </p>
         <div className="mt-2 space-y-2">
@@ -90,12 +90,12 @@ export function DepartmentStep({ departments, field, subgroups = {} }: { departm
           <input type="checkbox" name="chercheService" checked={looking} onChange={(e) => setLooking(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-ccr-gold" />
           <span>
             <span className="font-semibold">Je souhaite servir, mais je ne sais pas encore où</span>
-            <span className="block text-xs text-ccr-ink/55">Un responsable vous contactera pour en parler.</span>
+            <span className="block text-xs text-ccr-ink/70">Un responsable vous contactera pour en parler.</span>
           </span>
         </label>
         {looking ? (
           <div className="mt-3 grid gap-1.5 pl-8 sm:grid-cols-2">
-            <p className="text-xs text-ccr-ink/60 sm:col-span-2">Les départements qui vous attirent (facultatif) :</p>
+            <p className="text-xs text-ccr-ink/70 sm:col-span-2">Les départements qui vous attirent (facultatif) :</p>
             {departments.map((d) => (
               <label key={d.id} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="souhaits" value={d.id} className="h-4 w-4 accent-ccr-gold" />

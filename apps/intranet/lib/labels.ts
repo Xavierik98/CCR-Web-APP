@@ -71,3 +71,9 @@ export function formatDate(d: Date | null | undefined) {
 export function toDateInput(d: Date | null | undefined) {
   return d ? d.toISOString().slice(0, 10) : "";
 }
+
+// Valeur d'un formulaire ou d'une adresse, seulement si elle fait partie de
+// la liste (une valeur trafiquée est ignorée au lieu de faire échouer la page).
+export function oneOf<T extends string>(labels: Record<T, string>, v: string | null | undefined): T | null {
+  return v && Object.hasOwn(labels, v) ? (v as T) : null;
+}

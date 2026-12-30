@@ -17,6 +17,7 @@ const LABELS: Record<string, string> = {
   address: "Complément d'adresse",
   neighborhood: "Adresse (quartier)",
   maritalStatus: "Situation matrimoniale",
+  nationality: "Nationalité",
   category: "Catégorie",
   professionalStatus: "Situation professionnelle",
 };
@@ -75,7 +76,7 @@ export default async function FichePage({
       {Array.isArray(sub.children) && sub.children.length ? (
         <Card className="mb-6">
           <h2 className="font-display text-lg font-bold">Enfants déclarés</h2>
-          <p className="text-sm text-ccr-ink/60">Ils seront inscrits à l&rsquo;Écodim, avec ce parent comme responsable, à la validation.</p>
+          <p className="text-sm text-ccr-ink/70">Ils seront inscrits à l&rsquo;Écodim, avec ce parent comme responsable, à la validation.</p>
           <ul className="mt-2 space-y-1 text-sm">
             {(sub.children as { firstName?: string; lastName?: string; birthDate?: string | null }[]).map((c, i) => (
               <li key={i}><span className="font-semibold">{c.firstName} {c.lastName}</span>{c.birthDate ? ` · né(e) le ${new Date(`${c.birthDate}T12:00:00Z`).toLocaleDateString("fr-FR")}` : ""}</li>
@@ -121,14 +122,14 @@ export default async function FichePage({
             {target ? `Comparer avec ${fullName(target)}` : "Contenu de la fiche"}
           </h2>
           {target ? (
-            <p className="mt-1 text-sm text-ccr-ink/60">
+            <p className="mt-1 text-sm text-ccr-ink/70">
               Les cases cochées remplacent la valeur actuelle par celle de la fiche. Par défaut, toute
               information nouvelle ou différente est cochée.
             </p>
           ) : null}
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-ccr-ink/50">
+              <thead className="text-xs uppercase tracking-wide text-ccr-ink/70">
                 <tr>
                   {target ? <th className="w-10 py-2" /> : null}
                   <th className="py-2 pr-4">Champ</th>
@@ -157,8 +158,8 @@ export default async function FichePage({
                         </td>
                       ) : null}
                       <td className="py-2 pr-4 font-semibold">{LABELS[key]}</td>
-                      <td className="py-2 pr-4">{next || <span className="text-ccr-ink/30">vide</span>}</td>
-                      {target ? <td className="py-2 text-ccr-ink/60">{current || <span className="text-ccr-ink/30">vide</span>}</td> : null}
+                      <td className="py-2 pr-4">{next || <span className="text-ccr-ink/65">vide</span>}</td>
+                      {target ? <td className="py-2 text-ccr-ink/70">{current || <span className="text-ccr-ink/65">vide</span>}</td> : null}
                     </tr>
                   );
                 })}
@@ -193,14 +194,14 @@ export default async function FichePage({
                     {subDepts.map((d) => (
                       <p key={d.departmentId}>
                         {deptName.get(d.departmentId) ?? "Département supprimé"}
-                        {d.role ? <span className="text-ccr-ink/50"> ({d.role})</span> : null}
+                        {d.role ? <span className="text-ccr-ink/70"> ({d.role})</span> : null}
                         {d.belongs ? <Badge tone="sky">Appartenance</Badge> : null}
                         {d.serves ?? true ? <Badge tone="gold">Service</Badge> : null}
                       </p>
                     ))}
                   </td>
                   {target ? (
-                    <td className="py-2 text-ccr-ink/60">
+                    <td className="py-2 text-ccr-ink/70">
                       {target.memberships.map((m) => (
                         <p key={m.id}>
                           {m.department.name}
@@ -222,7 +223,7 @@ export default async function FichePage({
                     <td className="py-2 pr-4 align-top font-semibold">Remarques</td>
                     <td className="py-2 pr-4 whitespace-pre-line" colSpan={target ? 2 : 1}>
                       {sub.message}
-                      {target ? <span className="block text-xs text-ccr-ink/50">Ajoutées aux notes du membre si cochées.</span> : null}
+                      {target ? <span className="block text-xs text-ccr-ink/70">Ajoutées aux notes du membre si cochées.</span> : null}
                     </td>
                   </tr>
                 ) : null}

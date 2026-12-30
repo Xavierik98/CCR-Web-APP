@@ -151,7 +151,7 @@ export default async function CampagnePage({
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
             {history.map((h) => (
               <div key={h.m} className={`rounded-xl p-2 text-center ${h.m === month ? "bg-ccr-gold/15" : "bg-ccr-cream"}`}>
-                <p className="text-[11px] capitalize text-ccr-ink/60">{new Date(`${h.m}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })}</p>
+                <p className="text-[11px] capitalize text-ccr-ink/70">{new Date(`${h.m}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })}</p>
                 <p className="text-sm font-bold">{mad(h.total)}</p>
               </div>
             ))}
@@ -170,7 +170,7 @@ export default async function CampagnePage({
         </div>
         {(["PAYE", "PARTIEL", "NON_PAYE"] as const).map((s) => (
           <Card key={s}>
-            <p className="text-sm text-ccr-ink/60">{STATUS_LABELS[s].label}</p>
+            <p className="text-sm text-ccr-ink/70">{STATUS_LABELS[s].label}</p>
             <p className="font-display text-3xl font-black">{rows.filter((r) => r.status === s).length}</p>
           </Card>
         ))}
@@ -195,7 +195,7 @@ export default async function CampagnePage({
 
       <Card className="p-0">
         <ul className="divide-y divide-ccr-ink/5">
-          {shown.length === 0 ? <li className="p-5 text-sm text-ccr-ink/60">Aucun engagement dans cette catégorie.</li> : null}
+          {shown.length === 0 ? <li className="p-5 text-sm text-ccr-ink/70">Aucun engagement dans cette catégorie.</li> : null}
           {shown.map(({ p, status, relance, link, paidMonths }) => (
             <li key={p.id} className={`p-4 ${relance ? "bg-ccr-magenta/[0.03]" : ""}`}>
               <form action={savePledge} className="grid items-end gap-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.4fr_auto]">
@@ -210,22 +210,22 @@ export default async function CampagnePage({
                       {p.fromForm ? <Badge tone="gold">Formulaire</Badge> : null}
                       {p.anonymous ? <Badge tone="neutral">Anonyme</Badge> : null}
                       {p.lastReminderAt ? (
-                        <span className="text-xs text-ccr-ink/50">
+                        <span className="text-xs text-ccr-ink/70">
                           Relancé le {formatDate(p.lastReminderAt)}
                           {p.reminderCount > 1 ? ` (${p.reminderCount} fois)` : ""}
                         </span>
                       ) : p.followUpDone ? (
-                        <span className="text-xs text-ccr-ink/50">Relance faite (ancien suivi)</span>
+                        <span className="text-xs text-ccr-ink/70">Relance faite (ancien suivi)</span>
                       ) : null}
                     </div>
                     <Input name="donorName" defaultValue={p.donorName} className="mt-0" />
                     {p.member ? (
-                      <Link href={`/membres/${p.member.id}`} className="text-xs text-ccr-ink/50 hover:text-ccr-magenta">
+                      <Link href={`/membres/${p.member.id}`} className="text-xs text-ccr-ink/70 hover:text-ccr-magenta">
                         Fiche : {fullName(p.member)}
                       </Link>
                     ) : null}
                     {paidMonths.length ? (
-                      <p className="text-xs text-ccr-ink/50">
+                      <p className="text-xs text-ccr-ink/70">
                         Payé : {paidMonths.map((m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })).join(", ")}
                       </p>
                     ) : null}
@@ -247,11 +247,11 @@ export default async function CampagnePage({
                   {editable ? <Button type="submit" variant="secondary">OK</Button> : null}
                   {editable && link && status !== "PAYE" ? <RemindButton pledgeId={p.id} href={link} compact /> : null}
                   {editable && relance ? (
-                    <button type="submit" formAction={markReminded} className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-ink hover:underline">
+                    <button type="submit" formAction={markReminded} className="text-xs font-semibold text-ccr-ink/70 hover:text-ccr-ink hover:underline">
                       Déjà relancé
                     </button>
                   ) : null}
-                  {editable && !pledgePhone(p) && status !== "PAYE" ? <span className="text-xs text-ccr-ink/40">Sans numéro</span> : null}
+                  {editable && !pledgePhone(p) && status !== "PAYE" ? <span className="text-xs text-ccr-ink/65">Sans numéro</span> : null}
                   {editable ? (
                     <button type="submit" formAction={deletePledge} className="text-xs font-semibold text-ccr-magenta hover:underline">
                       Supprimer
@@ -266,10 +266,10 @@ export default async function CampagnePage({
         {editable ? (
           <form action={savePledge} className="grid gap-3 border-t border-ccr-ink/10 p-4 lg:grid-cols-[2fr_2fr_1fr_1fr_auto]">
             <input type="hidden" name="campaignId" value={campaign.id} />
-            <Select name="memberId" empty="Membre (facultatif)…" options={members.map((m) => [m.id, fullName(m)])} className="mt-0" />
-            <Input name="donorName" placeholder="ou nom libre (ex. Couple KIFILA)" className="mt-0" />
-            <Input name="amountPromised" inputMode="decimal" placeholder={campaign.monthly ? "Montant par mois" : "Montant promis"} className="mt-0" />
-            <Input name="phone" inputMode="tel" placeholder="Téléphone" className="mt-0" />
+            <Select aria-label="Membre" name="memberId" empty="Membre (facultatif)…" options={members.map((m) => [m.id, fullName(m)])} className="mt-0" />
+            <Input aria-label="ou nom libre (ex. Couple KIFILA)" name="donorName" placeholder="ou nom libre (ex. Couple KIFILA)" className="mt-0" />
+            <Input aria-label={campaign.monthly ? "Montant par mois" : "Montant promis"} name="amountPromised" inputMode="decimal" placeholder={campaign.monthly ? "Montant par mois" : "Montant promis"} className="mt-0" />
+            <Input aria-label="Téléphone" name="phone" inputMode="tel" placeholder="Téléphone" className="mt-0" />
             <Button type="submit">Ajouter</Button>
           </form>
         ) : null}
@@ -281,13 +281,13 @@ export default async function CampagnePage({
             <h2 className="font-display text-lg font-bold">Formulaire d&rsquo;engagement</h2>
             {campaign.formOpen && phase !== "TERMINEE" ? (
               <>
-                <p className="mt-1 text-xs text-ccr-ink/60">
+                <p className="mt-1 text-xs text-ccr-ink/70">
                   À envoyer aux membres : chacun indique son nom, son téléphone et son montant{campaign.monthly ? " par mois" : ""}. L&rsquo;engagement apparaît ici avec le badge « Formulaire ».
                 </p>
                 <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
                   <div className="min-w-0 space-y-2">
                     <ShareLink url={formUrl} message={shareText} />
-                    <p className="text-xs text-ccr-ink/50">
+                    <p className="text-xs text-ccr-ink/70">
                       « Partager sur WhatsApp » permet de choisir une personne ou un groupe. La campagne s&rsquo;affiche aussi sur le site, page « Prendre un engagement » et section des dons de l&rsquo;accueil.
                     </p>
                   </div>
@@ -305,7 +305,7 @@ export default async function CampagnePage({
                 </div>
               </>
             ) : (
-              <p className="mt-1 text-sm text-ccr-ink/60">
+              <p className="mt-1 text-sm text-ccr-ink/70">
                 {phase === "TERMINEE" ? "Campagne terminée : le formulaire est fermé." : "Formulaire fermé : cochez « Formulaire d'engagement ouvert » ci-dessous pour le rouvrir."}
               </p>
             )}
@@ -316,7 +316,7 @@ export default async function CampagnePage({
           </Card>
           <form action={deleteCampaign} className="space-y-2">
             <input type="hidden" name="id" value={campaign.id} />
-            <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+            <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
               <input type="checkbox" name="confirm" required />
               Je confirme la suppression de la campagne et de tous ses engagements
             </label>

@@ -53,7 +53,7 @@ export default async function EnfantsPage({ params, searchParams }: { params: Pr
             <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3">
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{fullName(c)}</span>
-                <span className="block text-xs text-ccr-ink/55">
+                <span className="block text-xs text-ccr-ink/70">
                   {age(c.birthDate) !== null ? `${age(c.birthDate)} ans · ` : "Âge inconnu · "}
                   {c.guardian ? `Parent : ${fullName(c.guardian)}` : c.guardianName ? `Parent : ${c.guardianName}` : "Parent à renseigner"}
                 </span>

@@ -52,7 +52,7 @@ export function PhotoQuick({ photoUrl, initials, save, size = "sm", gradient, re
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className={`flex h-full w-full items-center justify-center font-bold ${gradient ? "text-white" : "text-ccr-ink/40"} ${lg ? "text-3xl" : "text-xs"}`}>{initials}</span>
+          <span className={`flex h-full w-full items-center justify-center font-bold ${gradient ? "text-white" : "text-ccr-ink/65"} ${lg ? "text-3xl" : "text-xs"}`}>{initials}</span>
         )}
         <span className={`absolute inset-0 flex items-center justify-center bg-ccr-ink/55 text-white opacity-0 transition-opacity group-hover:opacity-100 ${state === "busy" ? "opacity-100" : ""}`}>
           {state === "busy" ? (
@@ -68,7 +68,7 @@ export function PhotoQuick({ photoUrl, initials, save, size = "sm", gradient, re
           <button type="button" onClick={() => input.current?.click()} disabled={state === "busy"} className="rounded-full bg-ccr-ink px-5 py-2.5 font-semibold text-ccr-cream hover:bg-ccr-ink/85 disabled:opacity-60">
             {state === "busy" ? "Enregistrement…" : preview ? "Changer la photo" : "Ajouter la photo"}
           </button>
-          <p className="mt-2 text-xs text-ccr-ink/55">De face, visage bien visible, fond clair. Elle est enregistrée tout de suite.</p>
+          <p className="mt-2 text-xs text-ccr-ink/70">De face, visage bien visible, fond clair. Elle est enregistrée tout de suite.</p>
           {state === "done" ? <p className="mt-1 text-xs font-semibold text-ccr-blue">Photo enregistrée sur le badge.</p> : null}
           {state === "error" ? <p className="mt-1 text-xs font-semibold text-ccr-magenta">La photo n&rsquo;a pas pu être enregistrée. Réessayez.</p> : null}
           {removable && preview && state !== "busy" ? (

@@ -39,7 +39,7 @@ function Champ({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <label className="block">
       <span className="text-sm font-semibold text-ccr-ink">{label}</span>
-      {hint ? <span className="block text-xs text-ccr-ink/55">{hint}</span> : null}
+      {hint ? <span className="block text-xs text-ccr-ink/70">{hint}</span> : null}
       {children}
     </label>
   );
@@ -169,12 +169,12 @@ export default async function MaFichePage({
                       </Champ>
                       <div className="rounded-2xl bg-ccr-sky/10 p-4">
                         <p className="text-sm font-semibold">Vos enfants (facultatif)</p>
-                        <p className="text-xs text-ccr-ink/55">Un enfant ne remplit pas cette fiche : c&rsquo;est vous, parent, qui l&rsquo;inscrivez ici, avec son prénom, son nom et sa date de naissance. Il rejoindra l&rsquo;Écodim.</p>
+                        <p className="text-xs text-ccr-ink/70">Un enfant ne remplit pas cette fiche : c&rsquo;est vous, parent, qui l&rsquo;inscrivez ici, avec son prénom, son nom et sa date de naissance. Il rejoindra l&rsquo;Écodim.</p>
                         <div className="mt-3 space-y-2">
                           {[0, 1, 2, 3].map((i) => (
                             <div key={i} className="grid grid-cols-[1fr_1fr] gap-2 sm:grid-cols-[1fr_1fr_9.5rem]">
-                              <input name={`enfant${i}_prenom`} placeholder={`Prénom de l'enfant ${i + 1}`} autoComplete="off" className={field} />
-                              <input name={`enfant${i}_nom`} placeholder="NOM" autoComplete="off" className={field} />
+                              <input aria-label={`Prénom de l'enfant ${i + 1}`} name={`enfant${i}_prenom`} placeholder={`Prénom de l'enfant ${i + 1}`} autoComplete="off" className={field} />
+                              <input aria-label={`Nom de l'enfant ${i + 1}`} name={`enfant${i}_nom`} placeholder="NOM" autoComplete="off" className={field} />
                               <input name={`enfant${i}_naissance`} type="date" aria-label={`Date de naissance de l'enfant ${i + 1}`} className={`col-span-2 sm:col-span-1 ${field}`} />
                             </div>
                           ))}
@@ -190,7 +190,7 @@ export default async function MaFichePage({
                     <>
                       <fieldset>
                         <legend className="text-sm font-semibold text-ccr-ink">Fonctions et responsabilités</legend>
-                        <p className="text-xs text-ccr-ink/55">Cochez toutes celles que vous exercez aujourd&rsquo;hui. Ne cochez rien si vous n&rsquo;avez pas de responsabilité particulière.</p>
+                        <p className="text-xs text-ccr-ink/70">Cochez toutes celles que vous exercez aujourd&rsquo;hui. Ne cochez rien si vous n&rsquo;avez pas de responsabilité particulière.</p>
                         <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
                           {FORM_FUNCTIONS.map((f) => (
                             <label key={f} className="flex items-start gap-2 rounded-xl border border-ccr-ink/10 bg-white px-3 py-2 text-sm">

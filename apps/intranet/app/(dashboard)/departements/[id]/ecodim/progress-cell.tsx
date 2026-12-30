@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { setProgress } from "./actions";
 
 const LEVELS: Record<string, { label: string; cls: string }> = {
-  "": { label: "–", cls: "border-ccr-ink/10 bg-white text-ccr-ink/40" },
+  "": { label: "–", cls: "border-ccr-ink/10 bg-white text-ccr-ink/65" },
   ACQUIS: { label: "Acquis", cls: "border-transparent bg-ccr-sky/25 text-ccr-blue" },
   EN_COURS: { label: "En cours", cls: "border-transparent bg-ccr-gold-light/40 text-ccr-gold-deep" },
   A_REVOIR: { label: "À revoir", cls: "border-transparent bg-ccr-magenta/15 text-ccr-magenta" },

@@ -27,7 +27,7 @@ export function RemindButton({ pledgeId, href, compact = false }: { pledgeId: st
       }}
       className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold transition-colors ${
         compact ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm"
-      } ${done ? "bg-ccr-ink/5 text-ccr-ink/60" : WA_BUTTON}`}
+      } ${done ? "bg-ccr-ink/5 text-ccr-ink/70" : WA_BUTTON}`}
     >
       <WhatsAppGlyph />
       {done ? (pending ? "Relance notée…" : "Relancé") : "Relancer"}

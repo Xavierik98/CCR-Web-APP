@@ -63,7 +63,7 @@ export default async function DepartementsPage() {
         action={all ? <ButtonLink href="/departements/eglises-de-maison" variant="secondary">Rassemblements de maison</ButtonLink> : undefined}
       />
       {!all && departments.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">
+        <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/70">
           Votre compte n&rsquo;est rattaché à aucun département. Demandez au super administrateur de relier votre compte à votre fiche membre.
         </p>
       ) : null}
@@ -72,7 +72,7 @@ export default async function DepartementsPage() {
       <section className="mb-8">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-bold">À orienter</h2>
-          <p className="text-sm text-ccr-ink/55">
+          <p className="text-sm text-ccr-ink/70">
             Nouveaux arrivés par « Ma fiche » (moins de {NOUVEAU_DEPUIS_JOURS} jours) ou personnes qui cherchent un département, sans département pour l&rsquo;instant.
           </p>
         </div>
@@ -83,8 +83,8 @@ export default async function DepartementsPage() {
                 <li key={f.id} className="flex flex-wrap items-center gap-2 py-2.5">
                   <Link href={`/fiches/${f.id}`} className="font-semibold hover:text-ccr-magenta">{f.firstName} {f.lastName}</Link>
                   <span className="rounded-full bg-ccr-magenta/10 px-2 py-0.5 text-[11px] font-semibold text-ccr-magenta">Veut servir</span>
-                  <span className="rounded-full bg-ccr-ink/5 px-2 py-0.5 text-[11px] text-ccr-ink/60">fiche à valider</span>
-                  {wishesOf(f.message) ? <span className="text-xs text-ccr-ink/60">Intéressé(e) par : {wishesOf(f.message)}</span> : null}
+                  <span className="rounded-full bg-ccr-ink/5 px-2 py-0.5 text-[11px] text-ccr-ink/70">fiche à valider</span>
+                  {wishesOf(f.message) ? <span className="text-xs text-ccr-ink/70">Intéressé(e) par : {wishesOf(f.message)}</span> : null}
                 </li>
               ))}
               {nouveaux.map((m) => (
@@ -95,13 +95,13 @@ export default async function DepartementsPage() {
                   ) : (
                     <span className="rounded-full bg-ccr-gold/20 px-2 py-0.5 text-[11px] font-semibold text-ccr-ink/70">Nouveau</span>
                   )}
-                  {wishesOf(m.notes) ? <span className="text-xs text-ccr-ink/60">Intéressé(e) par : {wishesOf(m.notes)}</span> : null}
+                  {wishesOf(m.notes) ? <span className="text-xs text-ccr-ink/70">Intéressé(e) par : {wishesOf(m.notes)}</span> : null}
                 </li>
               ))}
             </ul>
           </Card>
         ) : (
-          <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">Personne à orienter pour le moment.</p>
+          <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/70">Personne à orienter pour le moment.</p>
         )}
       </section>
       ) : null}
@@ -115,12 +115,12 @@ export default async function DepartementsPage() {
                 <Link href={`/departements/${d.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-ccr-gold/5">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold group-hover:text-ccr-magenta">{d.name}</span>
-                    <span className="block truncate text-xs text-ccr-ink/55">
+                    <span className="block truncate text-xs text-ccr-ink/70">
                       {d.memberships.length ? d.memberships.map((m) => fullName(m.member)).join(", ") : "Responsable à désigner"}
                     </span>
                   </span>
-                  <span className="text-sm text-ccr-ink/60">{d._count.memberships}</span>
-                  <span aria-hidden="true" className="text-lg text-ccr-ink/30">&rsaquo;</span>
+                  <span className="text-sm text-ccr-ink/70">{d._count.memberships}</span>
+                  <span aria-hidden="true" className="text-lg text-ccr-ink/65">&rsaquo;</span>
                 </Link>
               </li>
             ))}
@@ -128,7 +128,7 @@ export default async function DepartementsPage() {
           {editable ? (
             <Card className="mt-4">
               <form action={saveDepartment} className="flex flex-wrap gap-3">
-                <Input name="name" placeholder="Nom du nouveau département" required className="mt-0 flex-1" />
+                <Input aria-label="Nom du nouveau département" name="name" placeholder="Nom du nouveau département" required className="mt-0 flex-1" />
                 <Button type="submit">Ajouter</Button>
               </form>
             </Card>
@@ -147,10 +147,10 @@ export default async function DepartementsPage() {
                 <Link href={`/departements/groupes/${g.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-ccr-gold/5">
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold group-hover:text-ccr-magenta">{g.name}</span>
-                    <span className="block truncate text-xs text-ccr-ink/55">{g.leader ? fullName(g.leader) : "Responsable à désigner"}</span>
+                    <span className="block truncate text-xs text-ccr-ink/70">{g.leader ? fullName(g.leader) : "Responsable à désigner"}</span>
                   </span>
-                  <span className="text-sm text-ccr-ink/60">{g._count.members}</span>
-                  <span aria-hidden="true" className="text-lg text-ccr-ink/30">&rsaquo;</span>
+                  <span className="text-sm text-ccr-ink/70">{g._count.members}</span>
+                  <span aria-hidden="true" className="text-lg text-ccr-ink/65">&rsaquo;</span>
                 </Link>
               </li>
             ))}
@@ -158,7 +158,7 @@ export default async function DepartementsPage() {
           {editable ? (
             <Card className="mt-4">
               <form action={saveGroup} className="flex flex-wrap gap-3">
-                <Input name="name" placeholder="Nom du nouveau groupe" required className="mt-0 flex-1" />
+                <Input aria-label="Nom du nouveau groupe" name="name" placeholder="Nom du nouveau groupe" required className="mt-0 flex-1" />
                 <Button type="submit">Ajouter</Button>
               </form>
             </Card>

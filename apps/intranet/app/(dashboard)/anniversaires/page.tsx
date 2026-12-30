@@ -18,7 +18,7 @@ const when = (d: number) => (d === 0 ? "Aujourd'hui" : d === 1 ? "Demain" : `Dan
 
 function Wish({ b, dark = false }: { b: Birthday; dark?: boolean }) {
   const phone = b.phone ?? (b.isChild ? b.guardianPhone : null);
-  if (!phone) return <span className={`text-xs ${dark ? "text-ccr-cream/50" : "text-ccr-ink/40"}`}>{b.isChild ? "Numéro du parent inconnu" : "Pas de numéro"}</span>;
+  if (!phone) return <span className={`text-xs ${dark ? "text-ccr-cream/50" : "text-ccr-ink/65"}`}>{b.isChild ? "Numéro du parent inconnu" : "Pas de numéro"}</span>;
   return (
     <a
       href={waLink(phone, wishMessage(b))}
@@ -37,14 +37,14 @@ function Row({ b, showAge }: { b: Birthday; showAge: boolean }) {
     <li className="flex items-center gap-3 py-3">
       <span className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl bg-ccr-cream text-ccr-ink">
         <span className="font-display text-base font-black leading-none">{b.day}</span>
-        <span className="text-[9px] font-semibold uppercase tracking-wide text-ccr-ink/50">{ABR[b.month - 1]}</span>
+        <span className="text-[9px] font-semibold uppercase tracking-wide text-ccr-ink/70">{ABR[b.month - 1]}</span>
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">
           {b.firstName} {b.lastName}
           {b.isChild ? <span className="ml-2 rounded-full bg-ccr-sky/15 px-2 py-0.5 text-[10px] font-semibold text-ccr-blue">Enfant</span> : null}
         </p>
-        <p className="truncate text-xs text-ccr-ink/55">
+        <p className="truncate text-xs text-ccr-ink/70">
           {when(b.inDays)}
           {showAge ? ` · ${b.age} ans` : ""}
           {b.departments.length ? ` · ${b.departments.join(", ")}` : ""}
@@ -115,7 +115,7 @@ export default async function AnniversairesPage() {
       ) : (
         <Card>
           <p className="font-display text-lg font-bold">Pas d&apos;anniversaire aujourd&apos;hui</p>
-          <p className="mt-1 text-sm text-ccr-ink/60">
+          <p className="mt-1 text-sm text-ccr-ink/70">
             {list[0] ? `Le prochain : ${list[0].firstName} ${list[0].lastName}, le ${birthdayLabel(list[0])} (${when(list[0].inDays).toLowerCase()}).` : "Aucune date de naissance n'est encore connue."}
           </p>
         </Card>
@@ -145,7 +145,7 @@ export default async function AnniversairesPage() {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-ccr-ink/55">Aucun anniversaire dans les 7 prochains jours.</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Aucun anniversaire dans les 7 prochains jours.</p>
           )}
         </Card>
 
@@ -155,7 +155,7 @@ export default async function AnniversairesPage() {
             <div className="mt-2 space-y-4">
               {[...byMonth].map(([month, rows]) => (
                 <div key={month}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-ink/45">{month}</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-ink/65">{month}</p>
                   <ul className="divide-y divide-ccr-ink/5">
                     {rows.map((b) => (
                       <Row key={b.id} b={b} showAge={showAge} />
@@ -165,7 +165,7 @@ export default async function AnniversairesPage() {
               ))}
             </div>
           ) : (
-            <p className="mt-2 text-sm text-ccr-ink/55">Rien d&apos;autre pour le moment.</p>
+            <p className="mt-2 text-sm text-ccr-ink/70">Rien d&apos;autre pour le moment.</p>
           )}
         </Card>
       </div>

@@ -43,7 +43,7 @@ export default async function BilanPage() {
           </tr>
         ))}
       </Table>
-      <p className="mt-3 text-xs text-ccr-ink/50 print:hidden">
+      <p className="mt-3 text-xs text-ccr-ink/70 print:hidden">
         Les engagements ponctuels (collectes exceptionnelles) ne sont pas datés au mois : ils restent suivis dans « Campagnes et engagements ».
       </p>
       <div className="mt-4 print:hidden"><PrintButton /></div>

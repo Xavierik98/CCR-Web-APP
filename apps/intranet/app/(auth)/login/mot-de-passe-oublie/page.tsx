@@ -16,7 +16,7 @@ export default async function OubliePage({ searchParams }: { searchParams: Promi
           {sp.erreur === "email" ? <AuthNotice tone="magenta">Indiquez votre adresse e-mail.</AuthNotice> : null}
           <form action={forgotPassword} className="flex flex-col gap-4">
             <label className="block">
-              <span className="text-sm font-semibold text-ccr-ink">Adresse e-mail</span>
+              <span className="text-sm font-semibold text-ccr-cream/85">Adresse e-mail</span>
               <input name="email" type="email" required autoComplete="email" className={authInput} />
             </label>
             <SubmitButton className={authButton} pendingLabel="Envoi…">Recevoir le lien</SubmitButton>
@@ -24,7 +24,7 @@ export default async function OubliePage({ searchParams }: { searchParams: Promi
         </>
       )}
       <p className="mt-5 text-center text-sm">
-        <Link href="/login" className="font-semibold text-ccr-magenta hover:underline">Retour à la connexion</Link>
+        <Link href="/login" className="font-semibold text-ccr-gold-light hover:underline">Retour à la connexion</Link>
       </p>
     </AuthCard>
   );

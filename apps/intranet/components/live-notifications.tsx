@@ -39,18 +39,20 @@ const store = {
 
 // --- Sonnerie : deux notes douces, générées sans fichier audio. Le
 // navigateur n'autorise le son qu'après un premier toucher ou clic.
+// Sur iPhone, le son est coupé (« interrupted ») après un appel, la mise en
+// veille ou le passage en arrière-plan : on le réveille à chaque toucher, et
+// on recrée le lecteur s'il a été fermé.
 let audio: AudioContext | null = null;
 function unlockAudio() {
   try {
-    audio ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-    if (audio.state === "suspended") void audio.resume();
+    if (!audio || audio.state === "closed") audio = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    if (audio.state !== "running") void audio.resume();
   } catch {}
 }
 function ring() {
-  navigator.vibrate?.([120, 60, 120]);
+  navigator.vibrate?.([180, 80, 180]);
   if (!audio) return;
-  // Le téléphone met le son en pause quand l'onglet passe en arrière-plan.
-  if (audio.state === "suspended") void audio.resume();
+  if (audio.state !== "running") void audio.resume();
   const t = audio.currentTime + 0.05;
   for (const [freq, start] of [[880, 0], [1318.5, 0.16], [1760, 0.32]] as const) {
     const osc = audio.createOscillator();
@@ -68,7 +70,7 @@ function ring() {
 
 async function systemNotify(item: LiveItem) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const options = { body: item.body, icon: "/icon.png", badge: "/icon.png", tag: item.id, data: { href: item.href } };
+  const options = { body: item.body, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: item.id, silent: false, data: { href: item.href } };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) return void (await reg.showNotification(item.title, options));
@@ -129,15 +131,20 @@ export function LiveNotifications() {
       permission: "Notification" in window ? Notification.permission : "unsupported",
     });
     if ("Notification" in window && Notification.permission === "granted") void ensurePush();
+    // Chaque toucher réveille le son (et pas seulement le premier).
     const unlock = () => unlockAudio();
-    window.addEventListener("pointerdown", unlock, { once: true });
-    window.addEventListener("keydown", unlock, { once: true });
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock);
 
     let stopped = false;
+    // Session en veille (15 min sans activité) : on ne s'arrête plus pour de
+    // bon, on réessaie plus lentement ; les alertes push prennent le relais.
+    let idle = false;
     const check = async () => {
       try {
         const res = await fetch("/api/notifications", { cache: "no-store" });
-        if (res.status === 401) return void (stopped = true);
+        idle = res.status === 401;
+        if (idle) return;
         if (!res.ok) return;
         const { items } = (await res.json()) as { items: LiveItem[] };
         const raw = store.get(SEEN_KEY);
@@ -158,11 +165,12 @@ export function LiveNotifications() {
     };
     const loop = async () => {
       await check();
-      if (!stopped) timer.current = setTimeout(loop, POLL_MS);
+      if (!stopped) timer.current = setTimeout(loop, idle ? 60000 : POLL_MS);
     };
     void loop();
     const onVisible = () => {
       if (document.visibilityState === "visible" && !stopped) {
+        unlockAudio();
         clearTimeout(timer.current);
         void loop();
       }
@@ -172,6 +180,8 @@ export function LiveNotifications() {
       stopped = true;
       clearTimeout(timer.current);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
     };
   }, [router]);
 
@@ -202,7 +212,7 @@ export function LiveNotifications() {
             <span className="block text-sm font-bold">{t.title}</span>
             <span className="block truncate text-sm text-ccr-ink/65">{t.body}</span>
           </Link>
-          <button type="button" aria-label="Fermer" onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))} className="-mr-1 -mt-1 rounded-full p-1.5 text-ccr-ink/40 hover:bg-ccr-ink/5 hover:text-ccr-ink">
+          <button type="button" aria-label="Fermer" onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))} className="-mr-1 -mt-1 rounded-full p-1.5 text-ccr-ink/65 hover:bg-ccr-ink/5 hover:text-ccr-ink">
             ×
           </button>
         </div>
@@ -255,7 +265,7 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
         type="button"
         onClick={toggle}
         aria-label={`Notifications${live.unread ? ` (${live.unread} nouvelles)` : ""}`}
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${dark ? "text-ccr-cream hover:bg-ccr-cream/10" : "border border-ccr-ink/15 bg-white text-ccr-ink hover:border-ccr-ink/40"}`}
+        className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-colors ${dark ? "text-ccr-cream hover:bg-ccr-cream/10" : "glass-card text-ccr-ink hover:text-ccr-magenta"}`}
       >
         <Icon name="bell" className="h-5 w-5" />
         {live.unread ? (
@@ -290,11 +300,11 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
               <Icon name="bell" className="h-4 w-4 shrink-0 text-ccr-gold" />
               <span>
                 <span className="block font-semibold">Recevoir aussi les alertes du téléphone</span>
-                <span className="block text-xs text-ccr-ink/55">Avec la sonnerie du téléphone, même quand l&rsquo;intranet est fermé.</span>
+                <span className="block text-xs text-ccr-ink/70">Avec la sonnerie du téléphone, même quand l&rsquo;intranet est fermé.</span>
               </span>
             </button>
           ) : live.permission === "denied" ? (
-            <p className="bg-ccr-cream px-4 py-2.5 text-xs text-ccr-ink/60">Alertes du téléphone bloquées : autorisez les notifications de ce site dans les réglages du navigateur.</p>
+            <p className="bg-ccr-cream px-4 py-2.5 text-xs text-ccr-ink/70">Alertes du téléphone bloquées : autorisez les notifications de ce site dans les réglages du navigateur.</p>
           ) : null}
           <ul className="max-h-[60vh] divide-y divide-ccr-ink/5 overflow-y-auto">
             {live.items.length ? (
@@ -303,14 +313,14 @@ export function NotificationBell({ dark = false }: { dark?: boolean }) {
                   <Link href={i.href} onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-ccr-gold/5">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-sm font-semibold">{i.title}</span>
-                      <span className="shrink-0 text-[11px] text-ccr-ink/45">{ago(i.at)}</span>
+                      <span className="shrink-0 text-[11px] text-ccr-ink/65">{ago(i.at)}</span>
                     </span>
-                    <span className="block truncate text-sm text-ccr-ink/60">{i.body}</span>
+                    <span className="block truncate text-sm text-ccr-ink/70">{i.body}</span>
                   </Link>
                 </li>
               ))
             ) : (
-              <li className="px-4 py-6 text-center text-sm text-ccr-ink/50">Rien de nouveau pour le moment.</li>
+              <li className="px-4 py-6 text-center text-sm text-ccr-ink/70">Rien de nouveau pour le moment.</li>
             )}
           </ul>
         </div>

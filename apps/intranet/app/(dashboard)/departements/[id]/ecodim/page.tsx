@@ -45,13 +45,13 @@ export default async function EcodimPage({ params, searchParams }: { params: Pro
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-bold">Ligne du temps</h2>
-            <p className="text-sm text-ccr-ink/60">{faites} sur {lessons.length} faite(s) · {lessons.length - faites} à venir</p>
+            <p className="text-sm text-ccr-ink/70">{faites} sur {lessons.length} faite(s) · {lessons.length - faites} à venir</p>
           </div>
           <div className="w-full max-w-xs">
             <div className="h-2.5 overflow-hidden rounded-full bg-ccr-ink/5">
               <div className="h-full rounded-full bg-ccr-spectrum" style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-1 text-right text-xs font-semibold text-ccr-ink/60">{pct} % du programme</p>
+            <p className="mt-1 text-right text-xs font-semibold text-ccr-ink/70">{pct} % du programme</p>
           </div>
         </div>
         {lessons.length ? (
@@ -64,12 +64,12 @@ export default async function EcodimPage({ params, searchParams }: { params: Pro
                   }`}
                 />
                 {i === nextIndex ? <span className="mb-1 inline-block rounded-full bg-ccr-magenta px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Prochaine</span> : null}
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-ccr-ink/45">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-ccr-ink/65">
                   {l.kind === "ACTIVITE" ? "Activité d'évaluation" : `Leçon ${lessons.slice(0, i + 1).filter((x) => x.kind === "LECON").length}`}
                   {l.plannedFor ? ` · ${fmt(l.plannedFor)}` : ""}
                 </p>
                 <p className={`font-semibold leading-snug ${l.done ? "text-ccr-ink" : "text-ccr-ink/80"}`}>{l.title}</p>
-                {l.summary ? <p className="mt-0.5 text-xs text-ccr-ink/55">{l.summary}</p> : null}
+                {l.summary ? <p className="mt-0.5 text-xs text-ccr-ink/70">{l.summary}</p> : null}
                 {manage ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                     <form action={toggleLesson}>
@@ -78,8 +78,8 @@ export default async function EcodimPage({ params, searchParams }: { params: Pro
                         {l.done ? "Faite ✓" : "Marquer faite"}
                       </button>
                     </form>
-                    <form action={moveLesson}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="dir" value="up" /><button type="submit" title="Avancer" className="text-ccr-ink/50 hover:text-ccr-ink">←</button></form>
-                    <form action={moveLesson}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="dir" value="down" /><button type="submit" title="Reculer" className="text-ccr-ink/50 hover:text-ccr-ink">→</button></form>
+                    <form action={moveLesson}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="dir" value="up" /><button type="submit" title="Avancer" className="text-ccr-ink/70 hover:text-ccr-ink">←</button></form>
+                    <form action={moveLesson}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="dir" value="down" /><button type="submit" title="Reculer" className="text-ccr-ink/70 hover:text-ccr-ink">→</button></form>
                     <form action={deleteLesson}><input type="hidden" name="id" value={l.id} /><button type="submit" className="text-ccr-magenta hover:underline">Retirer</button></form>
                   </div>
                 ) : null}
@@ -87,7 +87,7 @@ export default async function EcodimPage({ params, searchParams }: { params: Pro
             ))}
           </ol>
         ) : (
-          <p className="mt-4 text-sm text-ccr-ink/55">Aucune leçon pour l&rsquo;instant : ajoutez la première ci-dessous.</p>
+          <p className="mt-4 text-sm text-ccr-ink/70">Aucune leçon pour l&rsquo;instant : ajoutez la première ci-dessous.</p>
         )}
         {manage ? (
           <details className="mt-4 border-t border-ccr-ink/10 pt-3" open={!lessons.length}>
@@ -106,16 +106,16 @@ export default async function EcodimPage({ params, searchParams }: { params: Pro
 
       <Card>
         <h2 className="font-display text-lg font-bold">Niveau des enfants</h2>
-        <p className="text-sm text-ccr-ink/60">Pour chaque activité d&rsquo;évaluation : acquis, en cours ou à revoir. Enregistré dès le choix.</p>
+        <p className="text-sm text-ccr-ink/70">Pour chaque activité d&rsquo;évaluation : acquis, en cours ou à revoir. Enregistré dès le choix.</p>
         {!enfants.length ? (
-          <p className="mt-3 text-sm text-ccr-ink/55">Aucun enfant rattaché à l&rsquo;Écodim.</p>
+          <p className="mt-3 text-sm text-ccr-ink/70">Aucun enfant rattaché à l&rsquo;Écodim.</p>
         ) : !activites.length ? (
-          <p className="mt-3 text-sm text-ccr-ink/55">Ajoutez une « Activité d&rsquo;évaluation » à la ligne du temps pour noter le niveau des {enfants.length} enfants.</p>
+          <p className="mt-3 text-sm text-ccr-ink/70">Ajoutez une « Activité d&rsquo;évaluation » à la ligne du temps pour noter le niveau des {enfants.length} enfants.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-ccr-ink/45">
+                <tr className="text-left text-xs uppercase tracking-wide text-ccr-ink/65">
                   <th className="sticky left-0 bg-white/90 py-2 pr-3 font-semibold">Enfant</th>
                   {activites.map((a) => (
                     <th key={a.id} className="px-1 py-2 font-semibold normal-case tracking-normal">{a.title}</th>

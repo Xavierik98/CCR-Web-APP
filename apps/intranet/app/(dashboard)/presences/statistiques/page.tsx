@@ -20,8 +20,8 @@ const plural = (n: number, w: string) => `${n} ${w}${n > 1 ? "s" : ""}`;
 const avg = (l: { total: number }[]) => (l.length ? Math.round(l.reduce((s, x) => s + x.total, 0) / l.length) : 0);
 
 function Delta({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-xs text-ccr-ink/40">premier dimanche</span>;
-  if (value === 0) return <span className="rounded-full bg-ccr-ink/5 px-2 py-0.5 text-xs font-semibold text-ccr-ink/60">= stable</span>;
+  if (value === null) return <span className="text-xs text-ccr-ink/65">premier dimanche</span>;
+  if (value === 0) return <span className="rounded-full bg-ccr-ink/5 px-2 py-0.5 text-xs font-semibold text-ccr-ink/70">= stable</span>;
   return value > 0 ? (
     <span className="rounded-full bg-ccr-sky/15 px-2 py-0.5 text-xs font-semibold text-ccr-blue">+{value} vs dimanche précédent</span>
   ) : (
@@ -72,17 +72,17 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <div className="rounded-3xl bg-gradient-to-br from-ccr-gold-light/30 to-ccr-orange/10 p-4">
           <p className="font-display text-3xl font-black">{moyenne}</p>
-          <p className="mt-1 text-xs font-semibold text-ccr-ink/60">Présents en moyenne par dimanche</p>
+          <p className="mt-1 text-xs font-semibold text-ccr-ink/70">Présents en moyenne par dimanche</p>
         </div>
         <div className={`rounded-3xl p-4 ${evolution === null ? "bg-ccr-ink/5" : evolution >= 0 ? "bg-gradient-to-br from-ccr-sky/20 to-ccr-blue/10" : "bg-gradient-to-br from-ccr-pink/20 to-ccr-magenta/10"}`}>
-          <p className={`font-display text-3xl font-black ${evolution === null ? "text-ccr-ink/40" : evolution >= 0 ? "text-ccr-blue" : "text-ccr-magenta"}`}>
+          <p className={`font-display text-3xl font-black ${evolution === null ? "text-ccr-ink/65" : evolution >= 0 ? "text-ccr-blue" : "text-ccr-magenta"}`}>
             {evolution === null ? "–" : `${evolution > 0 ? "+" : ""}${evolution} %`}
           </p>
-          <p className="mt-1 text-xs font-semibold text-ccr-ink/60">Par rapport à {monthLabel(shiftMonth(month, -1))} ({moyennePrec} en moyenne)</p>
+          <p className="mt-1 text-xs font-semibold text-ccr-ink/70">Par rapport à {monthLabel(shiftMonth(month, -1))} ({moyennePrec} en moyenne)</p>
         </div>
         <div className="rounded-3xl bg-gradient-to-br from-ccr-blue/15 to-ccr-sky/5 p-4">
           <p className="font-display text-3xl font-black text-ccr-blue">{best?.total ?? 0}</p>
-          <p className="mt-1 text-xs font-semibold text-ccr-ink/60">Meilleur dimanche{best ? ` (${dayLabel(best.day)})` : ""}</p>
+          <p className="mt-1 text-xs font-semibold text-ccr-ink/70">Meilleur dimanche{best ? ` (${dayLabel(best.day)})` : ""}</p>
         </div>
         <div className="rounded-3xl bg-ccr-ink p-4 text-ccr-cream">
           <p className="font-display text-3xl font-black">{current.length}</p>
@@ -92,7 +92,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
 
       <Card className="mb-8">
         <h3 className="font-display text-lg font-bold">Dimanche par dimanche</h3>
-        <ul className="mt-2 flex flex-wrap gap-3 text-xs text-ccr-ink/60">
+        <ul className="mt-2 flex flex-wrap gap-3 text-xs text-ccr-ink/70">
           <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ccr-blue" /> Hommes</li>
           <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ccr-magenta" /> Femmes</li>
           <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ccr-gold" /> Enfants</li>
@@ -100,7 +100,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
           <li className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-ccr-ink/30" /> Non classés</li>
         </ul>
         {current.length === 0 ? (
-          <p className="mt-4 text-sm text-ccr-ink/55">Aucun dimanche pointé ce mois-ci.</p>
+          <p className="mt-4 text-sm text-ccr-ink/70">Aucun dimanche pointé ce mois-ci.</p>
         ) : (
           <ul className="mt-4 space-y-4">
             {current.map((s) => (
@@ -117,7 +117,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
                     s[k] ? <span key={k} className={cls} style={{ width: `${(100 * s[k]) / Math.max(1, s.total)}%` }} /> : null,
                   )}
                 </div>
-                <p className="mt-1 text-xs text-ccr-ink/55">
+                <p className="mt-1 text-xs text-ccr-ink/70">
                   {plural(s.MAN, "homme")}, {plural(s.WOMAN, "femme")}, {plural(s.CHILD, "enfant")}
                   {s.UNKNOWN ? `, ${s.UNKNOWN} non classé${s.UNKNOWN > 1 ? "s" : ""}` : ""}, {s.online} en ligne
                 </p>
@@ -130,7 +130,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
       <Card className="mb-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-lg font-bold">Protocole : accueil et pointage</h3>
-          <p className="text-xs text-ccr-ink/55">Personnes pointées grâce au QR code du badge de chacun, ce mois-ci.</p>
+          <p className="text-xs text-ccr-ink/70">Personnes pointées grâce au QR code du badge de chacun, ce mois-ci.</p>
         </div>
         {protocole.length ? (
           <ol className="mt-4 space-y-2">
@@ -138,7 +138,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
               <li key={p.member.id} className="flex items-center gap-3">
                 <span
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black ${
-                    i === 0 ? "bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-ccr-ink" : i === 1 ? "bg-gradient-to-br from-ccr-sky to-ccr-blue text-white" : i === 2 ? "bg-gradient-to-br from-ccr-pink to-ccr-magenta text-white" : "bg-ccr-ink/5 text-ccr-ink/60"
+                    i === 0 ? "bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-ccr-ink" : i === 1 ? "bg-gradient-to-br from-ccr-sky to-ccr-blue text-white" : i === 2 ? "bg-gradient-to-br from-ccr-pink to-ccr-magenta text-white" : "bg-ccr-ink/5 text-ccr-ink/70"
                   }`}
                 >
                   {i + 1}
@@ -152,14 +152,14 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
             ))}
           </ol>
         ) : (
-          <p className="mt-3 text-sm text-ccr-ink/55">Aucun pointage par badge ce mois-ci. Imprimez les badges du service d&rsquo;ordre (menu Badges) : leur verso porte le QR code de présence.</p>
+          <p className="mt-3 text-sm text-ccr-ink/70">Aucun pointage par badge ce mois-ci. Imprimez les badges du service d&rsquo;ordre (menu Badges) : leur verso porte le QR code de présence.</p>
         )}
       </Card>
 
       <Card className="mb-8">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-lg font-bold">Croissance sur 12 mois</h3>
-          <p className="text-xs text-ccr-ink/55">Moyenne des présents par dimanche, nouveaux venus et absents relancés, mois par mois.</p>
+          <p className="text-xs text-ccr-ink/70">Moyenne des présents par dimanche, nouveaux venus et absents relancés, mois par mois.</p>
         </div>
         {(() => {
           const top = Math.max(1, ...growth.map((g) => g.average));
@@ -183,7 +183,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
                       className={`w-full rounded-t-lg transition-opacity group-hover:opacity-80 ${g.month === month ? "bg-gradient-to-t from-ccr-orange to-ccr-gold-light" : g.sundays ? "bg-gradient-to-t from-ccr-blue to-ccr-sky" : "bg-ccr-ink/5"}`}
                       style={{ height: `${g.sundays ? Math.max(6, (100 * g.average) / top) : 4}%` }}
                     />
-                    <span className="text-[10px] uppercase text-ccr-ink/50">
+                    <span className="text-[10px] uppercase text-ccr-ink/70">
                       <span className="sm:hidden">{new Date(`${g.month}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "narrow", timeZone: "UTC" })}</span>
                       <span className="hidden sm:inline">{new Date(`${g.month}-15T12:00:00Z`).toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" }).replace(".", "")}</span>
                     </span>
@@ -192,7 +192,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
               </div>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full text-xs sm:text-sm">
-                  <thead className="text-left text-xs uppercase tracking-wide text-ccr-ink/45">
+                  <thead className="text-left text-xs uppercase tracking-wide text-ccr-ink/65">
                     <tr>
                       <th className="py-2 font-semibold">Mois</th>
                       <th className="py-2 text-right font-semibold">Moyenne</th>
@@ -221,7 +221,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-bold">Absents à relancer</h2>
-            <p className="text-sm text-ccr-ink/60">
+            <p className="text-sm text-ccr-ink/70">
               {abs ? `Habitués (au moins 2 des 4 dimanches précédents) absents le ${dayLabel(abs.day)}.` : "Pas encore assez de dimanches pointés pour comparer."}
             </p>
           </div>
@@ -232,7 +232,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
             </form>
           ) : null}
         </div>
-        <p className="mb-3 text-xs text-ccr-ink/50">
+        <p className="mb-3 text-xs text-ccr-ink/70">
           Chaque lundi matin, les relances sont attribuées automatiquement : chaque responsable de suivi reçoit ses absents dans « Mes tâches », les autres vont au pasteur.
         </p>
         {abs && abs.list.length ? (
@@ -244,7 +244,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
                     {a.lastName ? <span className="uppercase">{a.lastName} </span> : null}
                     {a.firstName}
                   </p>
-                  <p className="text-xs text-ccr-ink/55">
+                  <p className="text-xs text-ccr-ink/70">
                     Présent(e) {a.presentOf} des 4 dimanches précédents · {a.leader ? `suivi par ${a.leader}` : "pas de responsable de suivi"}
                   </p>
                 </div>
@@ -264,7 +264,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
             ))}
           </ul>
         ) : abs ? (
-          <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/55">Aucun habitué absent ce dimanche.</p>
+          <p className="rounded-2xl border border-dashed border-ccr-ink/15 px-4 py-3 text-sm text-ccr-ink/70">Aucun habitué absent ce dimanche.</p>
         ) : null}
       </section>
     </>

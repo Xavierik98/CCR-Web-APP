@@ -67,7 +67,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
       <Card className="mb-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-lg font-bold">Vue d&rsquo;ensemble</h2>
-          <p className="text-sm text-ccr-ink/60">{total} personne(s) suivie(s) dans {groups.length} groupe(s)</p>
+          <p className="text-sm text-ccr-ink/70">{total} personne(s) suivie(s) dans {groups.length} groupe(s)</p>
         </div>
         <div className="mt-3">
           <Progress counts={counts} total={total} />
@@ -78,9 +78,9 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
               {FOLLOW_UP[s].label} : {counts[s] ?? 0}
             </li>
           ))}
-          <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/50">Sans niveau : {counts.NONE ?? 0}</li>
+          <li className="rounded-full border border-dashed border-ccr-ink/20 px-2.5 py-1 font-semibold text-ccr-ink/70">Sans niveau : {counts.NONE ?? 0}</li>
         </ul>
-        <p className="mt-3 text-xs text-ccr-ink/55">
+        <p className="mt-3 text-xs text-ccr-ink/70">
           Chaque nouveau dont la fiche est validée (ou ajouté à la main) est confié automatiquement à un groupe : celui de son quartier, sinon celui qui suit le moins de personnes. Le responsable reçoit une tâche.
         </p>
         {supervise && sansGroupe ? (
@@ -104,7 +104,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
               <div id={`groupe-${g.id}`} className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
                 <div>
                   <h2 className="font-display text-lg font-bold">{g.name}</h2>
-                  <p className="text-xs text-ccr-ink/55">
+                  <p className="text-xs text-ccr-ink/70">
                     {g.leader ? fullName(g.leader) : "Responsable à désigner"}
                     {g.id === mine ? " (votre groupe)" : ""}
                   </p>
@@ -119,7 +119,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
                 <Progress counts={c} total={g.members.length} />
               </div>
               <ul className="mt-3 divide-y divide-ccr-ink/5">
-                {g.members.length === 0 ? <li className="py-2 text-sm text-ccr-ink/50">Personne dans ce groupe.</li> : null}
+                {g.members.length === 0 ? <li className="py-2 text-sm text-ccr-ink/70">Personne dans ce groupe.</li> : null}
                 {g.members.map((m) => (
                   <li key={m.id} className="py-2.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -127,13 +127,13 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
                       {m.followUpStatus ? (
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${FOLLOW_UP[m.followUpStatus].chip}`}>{FOLLOW_UP[m.followUpStatus].label}</span>
                       ) : (
-                        <span className="rounded-full border border-dashed border-ccr-ink/20 px-2 py-0.5 text-[11px] text-ccr-ink/50">Sans niveau</span>
+                        <span className="rounded-full border border-dashed border-ccr-ink/20 px-2 py-0.5 text-[11px] text-ccr-ink/70">Sans niveau</span>
                       )}
                     </div>
                     {m.followUpNote || m.followUpAt ? (
-                      <p className="mt-0.5 text-xs text-ccr-ink/55">
+                      <p className="mt-0.5 text-xs text-ccr-ink/70">
                         {m.followUpNote}
-                        {m.followUpAt ? <span className="text-ccr-ink/40"> (le {formatDate(m.followUpAt)})</span> : null}
+                        {m.followUpAt ? <span className="text-ccr-ink/65"> (le {formatDate(m.followUpAt)})</span> : null}
                       </p>
                     ) : null}
                     {editable ? (
@@ -151,7 +151,7 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
                             <option key={s} value={s}>{FOLLOW_UP[s].label}</option>
                           ))}
                         </select>
-                        <Input name="note" defaultValue={m.followUpNote ?? ""} placeholder="Note (facultative)" className="mt-0 min-w-0 flex-1" />
+                        <Input aria-label="Note (facultative)" name="note" defaultValue={m.followUpNote ?? ""} placeholder="Note (facultative)" className="mt-0 min-w-0 flex-1" />
                         <Button type="submit" variant="secondary">OK</Button>
                       </form>
                     ) : null}
@@ -167,10 +167,10 @@ export default async function SuiviPage({ searchParams }: { searchParams: Promis
         <Card className="mt-6">
           <h2 className="font-display text-lg font-bold">Nouveau groupe de suivi</h2>
           <form action={saveGroup} className="mt-3 flex flex-wrap gap-3">
-            <Input name="name" placeholder="Ex. Suivi de Divin" required className="mt-0 flex-1" />
+            <Input aria-label="Nom du groupe de suivi" name="name" placeholder="Ex. Suivi de Divin" required className="mt-0 flex-1" />
             <Button type="submit">Créer</Button>
           </form>
-          <p className="mt-2 text-xs text-ccr-ink/50">Ensuite : « Répartir les personnes » pour choisir le responsable et les membres du groupe.</p>
+          <p className="mt-2 text-xs text-ccr-ink/70">Ensuite : « Répartir les personnes » pour choisir le responsable et les membres du groupe.</p>
         </Card>
       ) : null}
       {!supervise && !groups.length ? <ButtonLink href="/tableau-de-bord" variant="secondary">Retour</ButtonLink> : null}

@@ -3,13 +3,13 @@
 import {
   prisma,
   type MemberCategory,
-  type MembershipStatus,
   type MaritalStatus,
-  type ProfessionalStatus,
 } from "@ccr/database";
+import { isNationality } from "@/lib/nationalities";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { PROFESSIONAL_LABELS, STATUS_LABELS, oneOf } from "@/lib/labels";
 import { assignFollowUp } from "@/lib/follow-up";
 import { checkField } from "@ccr/ui/src/validation";
 import { attachChildToEcodim, categoryFromTitle, findDuplicates, mergeMembers, storeFirstName, storeLastName, storePhone } from "@/lib/members";
@@ -25,11 +25,11 @@ function readFunctions(formData: FormData) {
 }
 
 export async function mergeInto(formData: FormData) {
-  await requireAccess("membres", "edit");
+  const user = await requireAccess("membres", "edit");
   const keepId = String(formData.get("keepId"));
   const removeId = String(formData.get("removeId") ?? "");
   if (!removeId) redirect(`/membres/${keepId}`);
-  await mergeMembers(keepId, removeId);
+  if (keepId === removeId || (await mergeMembers(keepId, removeId, user.email)) === "comptes") redirect(`/membres/${keepId}?erreur=comptes`);
   revalidatePath("/membres");
   redirect(`/membres/${keepId}?fusionne=1`);
 }
@@ -47,7 +47,7 @@ function date(formData: FormData, key: string) {
 export async function saveMember(formData: FormData) {
   const user = await requireAccess("membres", "edit");
   const id = text(formData, "id");
-  const status = (text(formData, "membershipStatus") ?? "ACTIVE") as MembershipStatus;
+  const status = oneOf(STATUS_LABELS, text(formData, "membershipStatus")) ?? "ACTIVE";
   const rawCategory = text(formData, "category");
   const category = (rawCategory && ["MAN", "WOMAN", "CHILD"].includes(rawCategory) ? rawCategory : null) as MemberCategory | null;
   const title = text(formData, "title");
@@ -80,10 +80,14 @@ export async function saveMember(formData: FormData) {
     email: isChild ? null : rawEmail,
     neighborhood: text(formData, "neighborhood"),
     address: isChild ? null : text(formData, "address")?.slice(0, 220) ?? null,
+    nationality: (() => {
+      const n = text(formData, "nationality");
+      return isNationality(n) ? n : null;
+    })(),
     maritalStatus: isChild ? null : (["SINGLE", "MARRIED"].includes(text(formData, "maritalStatus") ?? "") ? (text(formData, "maritalStatus") as MaritalStatus) : null),
     category: finalCategory,
     birthDate: date(formData, "birthDate"),
-    professionalStatus: isChild ? null : (text(formData, "professionalStatus") as ProfessionalStatus | null),
+    professionalStatus: isChild ? null : oneOf(PROFESSIONAL_LABELS, text(formData, "professionalStatus")),
     membershipStatus: status,
     departedAt: status === "DEPARTED" ? date(formData, "departedAt") : null,
     departureReason: status === "DEPARTED" ? text(formData, "departureReason") : null,

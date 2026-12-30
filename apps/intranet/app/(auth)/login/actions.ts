@@ -9,7 +9,7 @@ import { recordAuthEvent } from "@/lib/audit";
 import { rateLimit, securityEvent } from "@/lib/rate-limit";
 import { flash } from "@/lib/flash";
 import { ensureAuthAccount, findAuthAccount } from "@/lib/auth-accounts";
-import { markVerified } from "@/lib/login-verify";
+import { markVerified, revokeSessions } from "@/lib/login-verify";
 import { STEP_COOKIE, passwordProblem, readStep, signStep } from "@/lib/login-step";
 import { createSupabaseServerClient } from "@/lib/supabase";
 
@@ -130,6 +130,7 @@ export async function setNewPassword(formData: FormData) {
       : `Le changement n'a pas abouti (${error.message}). Réessayez ou demandez un lien au super administrateur.`;
     redirect(`/login/nouveau-mot-de-passe?erreur=${flash(detail)}`);
   }
+  if (current.user.email) await revokeSessions(current.user.email.toLowerCase());
   await supabase?.auth.signOut({ scope: "local" });
   redirect("/login?change=1");
 }

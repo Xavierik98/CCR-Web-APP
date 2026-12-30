@@ -44,9 +44,9 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
           {/* SVG produit côté serveur par la bibliothèque qrcode. */}
           <div className="mx-auto h-32 w-32 rounded-2xl border border-ccr-ink/10 bg-white p-2.5" dangerouslySetInnerHTML={{ __html: verifyQr }} />
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-orange">Gospel Culture Day 2026</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-ccr-gold-deep">Gospel Culture Day 2026</p>
             <h2 className="mt-1 font-display text-xl font-bold">Montrer aux certifiés qu&rsquo;ils peuvent vérifier</h2>
-            <p className="mt-1 text-sm text-ccr-ink/60">
+            <p className="mt-1 text-sm text-ccr-ink/70">
               Les certificats du Gospel Culture Day (numéros GCD26-XXXX-XXXX) se vérifient sur l&rsquo;interface officielle de certification. Le site de la communauté y renvoie par un bouton « Vérifier mon certificat ». Envoyez ce message dans le groupe des participants, ou affichez ce QR code.
             </p>
             <div className="mt-3 max-w-xl"><ShareLink url={verifyPage} message={gcdMessage} /></div>
@@ -72,7 +72,7 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
 
         <div className="space-y-6">
           {events.length === 0 ? (
-            <Card><p className="text-sm text-ccr-ink/55">Aucun certificat pour l&rsquo;instant.</p></Card>
+            <Card><p className="text-sm text-ccr-ink/70">Aucun certificat pour l&rsquo;instant.</p></Card>
           ) : (
             events.map((k) => {
               const list = certs.filter((c) => `${c.eventName}|${c.eventDate.toISOString().slice(0, 10)}` === k);
@@ -82,7 +82,7 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
                       <h2 className="font-display text-lg font-bold">{first.eventName}</h2>
-                      <p className="text-xs text-ccr-ink/55">{day(first.eventDate)} · {list.length} certificat(s)</p>
+                      <p className="text-xs text-ccr-ink/70">{day(first.eventDate)} · {list.length} certificat(s)</p>
                     </div>
                     <Link href={`/certificats/lot?evenement=${encodeURIComponent(first.eventName)}&date=${first.eventDate.toISOString().slice(0, 10)}`} className="rounded-full bg-ccr-ink px-4 py-2 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85">
                       Imprimer tout
@@ -92,7 +92,7 @@ export default async function CertificatsPage({ searchParams }: { searchParams: 
                     {list.map((c) => (
                       <li key={c.id} className="flex flex-wrap items-center gap-2 py-2">
                         <span className="min-w-0 flex-1 text-sm font-semibold">{c.recipientName}</span>
-                        <span className="font-mono text-xs text-ccr-ink/55">{c.code}</span>
+                        <span className="font-mono text-xs text-ccr-ink/70">{c.code}</span>
                         {c.revokedAt ? <Badge tone="magenta">Annulé</Badge> : <Badge tone="sky">Valide</Badge>}
                         <Link href={`/certificats/${c.id}`} className="text-xs font-semibold text-ccr-blue hover:underline">Voir</Link>
                         <form action={toggleRevoked}>

@@ -35,10 +35,10 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
         )}
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{a.title}</span>
-          <span className="block truncate text-xs text-ccr-ink/55 first-letter:uppercase">{meta}</span>
+          <span className="block truncate text-xs text-ccr-ink/70 first-letter:uppercase">{meta}</span>
         </span>
         {a.repeatWeekly ? <Badge tone="sky">Chaque semaine</Badge> : null}
-        {a.images.length ? <span className="text-xs text-ccr-ink/45">{a.images.length} photo(s)</span> : null}
+        {a.images.length ? <span className="text-xs text-ccr-ink/65">{a.images.length} photo(s)</span> : null}
         {a.audioUrl ? <Badge tone="gold">Audio</Badge> : null}
       </Link>
     </li>
@@ -77,7 +77,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
                 {aVenir.map((a) => <Item key={a.id} a={a} meta={when(a.scheduledAt)} />)}
               </ul>
             ) : (
-              <Card><p className="text-sm text-ccr-ink/55">Aucune annonce programmée.</p></Card>
+              <Card><p className="text-sm text-ccr-ink/70">Aucune annonce programmée.</p></Card>
             )}
           </div>
           <div>
@@ -87,7 +87,7 @@ export default async function AnnoncesPage({ searchParams }: { searchParams: Pro
                 {publiees.map((a) => <Item key={a.id} a={a} meta={`Publiée le ${when(a.publishedAt!)}${a.publishedBy ? ` par ${a.publishedBy}` : ""}`} />)}
               </ul>
             ) : (
-              <Card><p className="text-sm text-ccr-ink/55">Rien de publié pour l&rsquo;instant.</p></Card>
+              <Card><p className="text-sm text-ccr-ink/70">Rien de publié pour l&rsquo;instant.</p></Card>
             )}
           </div>
         </section>

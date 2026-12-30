@@ -107,26 +107,26 @@ export default async function DepartementPage({
               <h2 className="font-display text-lg font-bold">Diffuser sur WhatsApp</h2>
               <Link href="/annonces" className="text-xs font-semibold text-ccr-magenta hover:underline">Toutes les annonces</Link>
             </div>
-            <p className="mt-1 text-sm text-ccr-ink/60">Un message par annonce : une image ou un MP3, avec le texte en légende, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté. Réservé à la Communication.</p>
+            <p className="mt-1 text-sm text-ccr-ink/70">Un message par annonce : une image ou un MP3, avec le texte en légende, à publier tout de suite ou à programmer dans le canal d&rsquo;annonces de la communauté. Réservé à la Communication.</p>
             <div className="mt-4 rounded-2xl bg-ccr-sky/10 p-4">
               <p className="text-sm font-semibold">Lien Zoom du rassemblement</p>
               {manage ? (
                 <form action={saveMeetingUrl} className="mt-2 space-y-2">
                   <input type="hidden" name="departmentId" value={dept.id} />
-                  <Input name="meetingUrl" type="url" defaultValue={setting?.meetingUrl ?? ""} placeholder="https://us02web.zoom.us/j/…" className="mt-0 w-full" />
+                  <Input aria-label="Lien de la réunion en ligne" name="meetingUrl" type="url" defaultValue={setting?.meetingUrl ?? ""} placeholder="https://us02web.zoom.us/j/…" className="mt-0 w-full" />
                   <p className="pt-1 text-sm font-semibold">Lien du groupe Annonces de la communauté</p>
-                  <p className="text-xs text-ccr-ink/55">Dans WhatsApp : groupe Annonces, infos du groupe, « Inviter via un lien », copier. Le bouton « Ouvrir le groupe Annonces » y mènera directement.</p>
-                  <Input name="announceGroupUrl" type="url" defaultValue={setting?.announceGroupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0 w-full" />
+                  <p className="text-xs text-ccr-ink/70">Dans WhatsApp : groupe Annonces, infos du groupe, « Inviter via un lien », copier. Le bouton « Ouvrir le groupe Annonces » y mènera directement.</p>
+                  <Input aria-label="Lien du groupe WhatsApp" name="announceGroupUrl" type="url" defaultValue={setting?.announceGroupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0 w-full" />
                   <Button type="submit" variant="secondary">Enregistrer</Button>
                 </form>
               ) : (
-                <p className="mt-1 break-all text-xs text-ccr-ink/60">{setting?.meetingUrl ?? "Pas encore enregistré."}</p>
+                <p className="mt-1 break-all text-xs text-ccr-ink/70">{setting?.meetingUrl ?? "Pas encore enregistré."}</p>
               )}
               {setting?.meetingUrl ? (
                 <form action={sendMeetingNow} className="mt-3 space-y-3">
                   <input type="hidden" name="departmentId" value={dept.id} />
                   <div className="max-w-sm">
-                    <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Affiche du rassemblement (facultatif) : elle part avec le message en légende</p>
+                    <p className="mb-1 text-xs font-semibold text-ccr-ink/70">Affiche du rassemblement (facultatif) : elle part avec le message en légende</p>
                     <MediaField name="imageUrl" kind="image" defaultValue={null} supabaseUrl={supabaseEnv()?.url ?? null} supabaseKey={supabaseEnv()?.key ?? null} />
                   </div>
                   <button type="submit" className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${WA_BUTTON}`}>
@@ -134,7 +134,7 @@ export default async function DepartementPage({
                   </button>
                 </form>
               ) : (
-                <p className="mt-2 text-xs text-ccr-ink/55">Enregistrez le lien une fois : il sera repris automatiquement dans les annonces du rassemblement en ligne.</p>
+                <p className="mt-2 text-xs text-ccr-ink/70">Enregistrez le lien une fois : il sera repris automatiquement dans les annonces du rassemblement en ligne.</p>
               )}
             </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-3">
@@ -145,7 +145,7 @@ export default async function DepartementPage({
               ].map((x) => (
                 <Link key={x.href} href={x.href} className="rounded-2xl border border-ccr-ink/10 bg-white p-3 transition-colors hover:border-ccr-blue/40 hover:bg-ccr-sky/5">
                   <span className="block text-sm font-semibold">{x.t}</span>
-                  <span className="block text-xs text-ccr-ink/55">{x.d}</span>
+                  <span className="block text-xs text-ccr-ink/70">{x.d}</span>
                 </Link>
               ))}
             </div>
@@ -154,14 +154,14 @@ export default async function DepartementPage({
         {isEcodim ? (
           <Link href={`/departements/${dept.id}/ecodim`} className="block rounded-3xl border border-ccr-gold/30 bg-gradient-to-br from-ccr-sky/10 via-white to-ccr-gold/10 p-5 transition-colors hover:border-ccr-gold">
             <span className="block font-display text-lg font-bold">Programme des leçons et suivi des enfants</span>
-            <span className="mt-1 block text-sm text-ccr-ink/60">Les leçons apprises et à venir sur une ligne du temps, et le niveau de chaque enfant aux activités d&rsquo;évaluation.</span>
+            <span className="mt-1 block text-sm text-ccr-ink/70">Les leçons apprises et à venir sur une ligne du temps, et le niveau de chaque enfant aux activités d&rsquo;évaluation.</span>
           </Link>
         ) : null}
         {subgroups.length ? (
           <Card>
             <div id="groupes" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
               <h2 className="font-display text-lg font-bold">Groupes {subgroups.map((g) => g.name).join(" et ")}</h2>
-              <p className="text-xs text-ccr-ink/55">Activités régulières de chaque groupe et jeunes à intégrer.</p>
+              <p className="text-xs text-ccr-ink/70">Activités régulières de chaque groupe et jeunes à intégrer.</p>
             </div>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               {subgroups.map((g, gi) => {
@@ -171,15 +171,15 @@ export default async function DepartementPage({
                 return (
                   <div key={g.id} className={`rounded-2xl bg-gradient-to-br ${tone} p-4`}>
                     <p className="font-display text-xl font-black">{g.name}</p>
-                    <p className="text-xs text-ccr-ink/60">Responsable : {g.leaderMemberId ? leaderNames.get(g.leaderMemberId) ?? "à désigner" : "à désigner"} · {ms.length} membre(s)</p>
-                    <p className="mt-3 text-xs font-bold uppercase tracking-wide text-ccr-ink/50">Activités régulières</p>
+                    <p className="text-xs text-ccr-ink/70">Responsable : {g.leaderMemberId ? leaderNames.get(g.leaderMemberId) ?? "à désigner" : "à désigner"} · {ms.length} membre(s)</p>
+                    <p className="mt-3 text-xs font-bold uppercase tracking-wide text-ccr-ink/70">Activités régulières</p>
                     {acts.length ? (
                       <ul className="mt-1 space-y-1 text-sm">
                         {acts.map((e) => (
                           <li key={e.id} className="flex items-start justify-between gap-2">
                             <span>
                               <span className="font-semibold">{DAYS.find((d) => d.key === e.dayOfWeek)?.label} {e.startTime}{e.endTime ? `-${e.endTime}` : ""}</span> · {e.title}
-                              {e.description ? <span className="block text-xs text-ccr-ink/55">{e.description}</span> : null}
+                              {e.description ? <span className="block text-xs text-ccr-ink/70">{e.description}</span> : null}
                             </span>
                             {manage ? (
                               <form action={deleteDepartmentEvent}>
@@ -191,7 +191,7 @@ export default async function DepartementPage({
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-1 text-sm text-ccr-ink/55">Aucune activité enregistrée pour l&rsquo;instant.</p>
+                      <p className="mt-1 text-sm text-ccr-ink/70">Aucune activité enregistrée pour l&rsquo;instant.</p>
                     )}
                     {manage ? (
                       <details className="mt-3">
@@ -199,19 +199,19 @@ export default async function DepartementPage({
                         <form action={addDepartmentEvent} className="mt-2 space-y-2">
                           <input type="hidden" name="departmentId" value={dept.id} />
                           <input type="hidden" name="subgroupId" value={g.id} />
-                          <Input name="title" placeholder="Ex. Étude biblique, sortie, répétition" required />
+                          <Input aria-label="Titre de l'événement" name="title" placeholder="Ex. Étude biblique, sortie, répétition" required />
                           <div className="grid grid-cols-2 gap-2">
-                            <Select name="type" defaultValue="OTHER" options={Object.entries(EVENT_TYPES)} />
+                            <Select aria-label="Type" name="type" defaultValue="OTHER" options={Object.entries(EVENT_TYPES)} />
                             <Select name="dayOfWeek" defaultValue="SATURDAY" options={DAYS.map((d) => [d.key, d.label])} />
                             <Input name="startTime" type="time" required />
                             <Input name="endTime" type="time" />
                           </div>
-                          <Textarea name="description" rows={2} placeholder="Précision : lieu, fréquence (chaque semaine, 1er samedi du mois…)" />
+                          <Textarea aria-label="Précision : lieu, fréquence" name="description" rows={2} placeholder="Précision : lieu, fréquence (chaque semaine, 1er samedi du mois…)" />
                           <Button type="submit">Ajouter</Button>
                         </form>
                       </details>
                     ) : null}
-                    {ms.length ? <p className="mt-3 text-xs text-ccr-ink/60">{ms.map((m) => fullName(m.member)).join(", ")}</p> : null}
+                    {ms.length ? <p className="mt-3 text-xs text-ccr-ink/70">{ms.map((m) => fullName(m.member)).join(", ")}</p> : null}
                   </div>
                 );
               })}
@@ -221,7 +221,7 @@ export default async function DepartementPage({
               return sans.length ? (
                 <div className="mt-5 rounded-2xl border border-ccr-magenta/20 bg-ccr-magenta/5 p-4">
                   <p className="font-semibold">À intégrer dans un groupe ({sans.length})</p>
-                  <p className="text-xs text-ccr-ink/60">Les responsables de groupe les relancent et les accueillent, comme les nouveaux venus.</p>
+                  <p className="text-xs text-ccr-ink/70">Les responsables de groupe les relancent et les accueillent, comme les nouveaux venus.</p>
                   <ul className="mt-3 divide-y divide-ccr-ink/5">
                     {sans.map((m) => (
                       <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
@@ -236,12 +236,12 @@ export default async function DepartementPage({
                             <WhatsAppGlyph className="h-3.5 w-3.5" /> Relancer
                           </a>
                         ) : (
-                          <span className="text-xs text-ccr-ink/45">pas de téléphone</span>
+                          <span className="text-xs text-ccr-ink/65">pas de téléphone</span>
                         )}
                         {manage ? (
                           <form action={setMemberSubgroup} className="flex gap-1.5">
                             <input type="hidden" name="membershipId" value={m.id} />
-                            <Select name="subgroupId" defaultValue="" empty="Choisir un groupe" options={subgroups.map((g) => [g.id, g.name])} className="mt-0 py-1.5 text-sm" />
+                            <Select aria-label="Sous-groupe" name="subgroupId" defaultValue="" empty="Choisir un groupe" options={subgroups.map((g) => [g.id, g.name])} className="mt-0 py-1.5 text-sm" />
                             <Button type="submit" variant="secondary" className="px-3 py-1.5">OK</Button>
                           </form>
                         ) : null}
@@ -257,10 +257,10 @@ export default async function DepartementPage({
           <Card>
             <div id="leads" className="flex flex-wrap items-baseline justify-between gap-2 scroll-mt-24">
               <h2 className="font-display text-lg font-bold">Leads des prochains rassemblements</h2>
-              <p className="text-xs text-ccr-ink/55">{manage ? "Choisissez qui dirige les chants." : "Désignés par le responsable."}</p>
+              <p className="text-xs text-ccr-ink/70">{manage ? "Choisissez qui dirige les chants." : "Désignés par le responsable."}</p>
             </div>
             {!leadsAvailable ? (
-              <p className="mt-2 text-sm text-ccr-ink/55">Disponible une fois la base mise à jour (script des leads).</p>
+              <p className="mt-2 text-sm text-ccr-ink/70">Disponible une fois la base mise à jour (script des leads).</p>
             ) : (
               <>
                 <ul className="mt-3 divide-y divide-ccr-ink/5">
@@ -270,7 +270,7 @@ export default async function DepartementPage({
                       <li key={sd.day} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]">
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold first-letter:uppercase">{sd.date}</span>
-                          <span className="block text-xs text-ccr-ink/55">{sd.rassemblement}, {sd.time.replace(":", "h")}</span>
+                          <span className="block text-xs text-ccr-ink/70">{sd.rassemblement}, {sd.time.replace(":", "h")}</span>
                         </span>
                         {lead?.phone ? (
                           <a
@@ -299,7 +299,7 @@ export default async function DepartementPage({
                             <Button type="submit" variant="secondary" className="shrink-0 px-4">OK</Button>
                           </form>
                         ) : (
-                          <span className={`col-span-2 text-sm sm:col-span-1 ${lead ? "font-semibold" : "text-ccr-ink/45"}`}>{lead ? fullName(lead) : "À désigner"}</span>
+                          <span className={`col-span-2 text-sm sm:col-span-1 ${lead ? "font-semibold" : "text-ccr-ink/65"}`}>{lead ? fullName(lead) : "À désigner"}</span>
                         )}
                       </li>
                     );
@@ -329,7 +329,7 @@ export default async function DepartementPage({
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold">Badges de l&rsquo;équipe</h2>
-              <p className="text-sm text-ccr-ink/60">Photos, impression de tous les badges ou d&rsquo;un seul. Visible par vous seul(e) et la direction.</p>
+              <p className="text-sm text-ccr-ink/70">Photos, impression de tous les badges ou d&rsquo;un seul. Visible par vous seul(e) et la direction.</p>
             </div>
             <Link href={`/badges/departement/${dept.id}`} className="rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream hover:bg-ccr-ink/85">Voir les badges</Link>
           </Card>
@@ -349,10 +349,10 @@ export default async function DepartementPage({
                 {manage ? (
                   <form action={updateMembershipRole} className="flex flex-1 gap-2">
                     <input type="hidden" name="id" value={ms.id} />
-                    <Select name="role" defaultValue={ms.role ?? ""} empty="Rôle…" options={roleOptions(ms.role)} className="mt-0" />
+                    <Select aria-label="Rôle" name="role" defaultValue={ms.role ?? ""} empty="Rôle…" options={roleOptions(ms.role)} className="mt-0" />
                     <Button type="submit" variant="secondary">OK</Button>
                   </form>
-                ) : <span className="flex-1 text-sm text-ccr-ink/60">{ms.role ?? ""}</span>}
+                ) : <span className="flex-1 text-sm text-ccr-ink/70">{ms.role ?? ""}</span>}
                 {manage ? (
                   <form action={removeDepartmentMember}>
                     <input type="hidden" name="id" value={ms.id} />
@@ -395,19 +395,19 @@ export default async function DepartementPage({
                 {dept.needs.map((n) => (
                   <li key={n.id}>
                     <Link href={`/besoins/${n.id}`} className="hover:text-ccr-magenta">{n.title}</Link>
-                    <span className="text-xs text-ccr-ink/50"> ({NEED_STATUS[n.status].label})</span>
+                    <span className="text-xs text-ccr-ink/70"> ({NEED_STATUS[n.status].label})</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-1 text-sm text-ccr-ink/50">Aucun pour l&rsquo;instant.</p>
+              <p className="mt-1 text-sm text-ccr-ink/70">Aucun pour l&rsquo;instant.</p>
             )}
           </div>
           {manage ? (
             <form action={addDepartmentMember} className="mt-6 grid gap-3 border-t border-ccr-ink/10 pt-4 sm:grid-cols-[1fr_1fr_auto]">
               <input type="hidden" name="departmentId" value={dept.id} />
-              <Select name="memberId" empty="Ajouter un membre…" options={members.map((m) => [m.id, fullName(m)])} className="mt-0" />
-              <Select name="role" empty="Rôle…" options={roleOptions(null)} className="mt-0" />
+              <Select aria-label="Membre" name="memberId" empty="Ajouter un membre…" options={members.map((m) => [m.id, fullName(m)])} className="mt-0" />
+              <Select aria-label="Rôle" name="role" empty="Rôle…" options={roleOptions(null)} className="mt-0" />
               <Button type="submit">Ajouter</Button>
             </form>
           ) : null}
@@ -421,7 +421,7 @@ export default async function DepartementPage({
               {manage ? (
                 <form action={saveGroupUrl} className="mt-3 space-y-2">
                   <input type="hidden" name="departmentId" value={dept.id} />
-                  <Input name="whatsappGroupUrl" type="url" defaultValue={groupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0" />
+                  <Input aria-label="Lien du groupe WhatsApp" name="whatsappGroupUrl" type="url" defaultValue={groupUrl ?? ""} placeholder="https://chat.whatsapp.com/…" className="mt-0" />
                   <Button type="submit" variant="secondary">Enregistrer le lien</Button>
                 </form>
               ) : (
@@ -439,14 +439,14 @@ export default async function DepartementPage({
               ) : null}
             </div>
             {!available ? (
-              <p className="mt-2 text-sm text-ccr-ink/55">Le programme sera disponible une fois la base mise à jour.</p>
+              <p className="mt-2 text-sm text-ccr-ink/70">Le programme sera disponible une fois la base mise à jour.</p>
             ) : events.length ? (
               <ul className="mt-3 divide-y divide-ccr-ink/5">
                 {events.map((e) => (
                   <li key={e.id} className="py-3">
                     <p className="font-semibold">{e.title}</p>
-                    <p className="text-sm text-ccr-ink/60 first-letter:uppercase">{eventWhen(e)}</p>
-                    {e.description ? <p className="mt-1 text-xs text-ccr-ink/55">{e.description}</p> : null}
+                    <p className="text-sm text-ccr-ink/70 first-letter:uppercase">{eventWhen(e)}</p>
+                    {e.description ? <p className="mt-1 text-xs text-ccr-ink/70">{e.description}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-3">
                       <a
                         href={`https://wa.me/?text=${encodeURIComponent(announcement(dept.name, e))}`}
@@ -460,7 +460,7 @@ export default async function DepartementPage({
                       {manage ? (
                         <form action={deleteDepartmentEvent}>
                           <input type="hidden" name="id" value={e.id} />
-                          <button type="submit" className="text-xs font-semibold text-ccr-ink/50 hover:text-ccr-magenta">Retirer</button>
+                          <button type="submit" className="text-xs font-semibold text-ccr-ink/70 hover:text-ccr-magenta">Retirer</button>
                         </form>
                       ) : null}
                     </div>
@@ -468,7 +468,7 @@ export default async function DepartementPage({
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-ccr-ink/55">Aucun rendez-vous régulier pour l&rsquo;instant.</p>
+              <p className="mt-2 text-sm text-ccr-ink/70">Aucun rendez-vous régulier pour l&rsquo;instant.</p>
             )}
             {manage && available ? (
               <details className="mt-4 border-t border-ccr-ink/10 pt-3">
@@ -504,7 +504,7 @@ export default async function DepartementPage({
             </Card>
             <form action={deleteDepartment} className="space-y-2">
               <input type="hidden" name="id" value={dept.id} />
-              <label className="flex items-center gap-2 text-xs text-ccr-ink/60">
+              <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
                 <input type="checkbox" name="confirm" required />
                 Je confirme la suppression (les membres ne sont pas supprimés)
               </label>

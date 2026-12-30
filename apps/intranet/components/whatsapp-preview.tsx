@@ -27,7 +27,7 @@ export function WhatsAppPreview({ text, image, audioName, className = "" }: { te
           <span className="flex h-10 w-9 shrink-0 items-center justify-center rounded-md bg-ccr-ink/70 text-[9px] font-black text-white">MP3</span>
           <span className="min-w-0">
             <span className="block truncate font-semibold">{audioName}</span>
-            <span className="block text-xs text-ccr-ink/50">Audio MP3</span>
+            <span className="block text-xs text-ccr-ink/70">Audio MP3</span>
           </span>
         </div>
       ) : null}
@@ -37,7 +37,7 @@ export function WhatsAppPreview({ text, image, audioName, className = "" }: { te
             {render(line)}
           </p>
         ))}
-        <p className="mt-1 text-right text-[10px] text-ccr-ink/40">Communauté · Annonces</p>
+        <p className="mt-1 text-right text-[10px] text-ccr-ink/65">Communauté · Annonces</p>
       </div>
     </div>
   );

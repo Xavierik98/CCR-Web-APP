@@ -23,14 +23,14 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
         </Field>
         <div>
           <p className="text-sm font-semibold">Ce qui accompagne le texte (facultatif)</p>
-          <p className="text-xs text-ccr-ink/55">Une image <strong>ou</strong> un audio : dans WhatsApp, le texte part en légende, dans le même message.</p>
+          <p className="text-xs text-ccr-ink/70">Une image <strong>ou</strong> un audio : dans WhatsApp, le texte part en légende, dans le même message.</p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             <div>
-              <p className="mb-1 text-xs font-semibold text-ccr-ink/60">Une image (affiche, photo)</p>
+              <p className="mb-1 text-xs font-semibold text-ccr-ink/70">Une image (affiche, photo)</p>
               <MediaField name="image1" kind="image" defaultValue={initial?.images[0] ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
             </div>
             <div>
-              <p className="mb-1 text-xs font-semibold text-ccr-ink/60">ou un audio (MP3 : prédication, message)</p>
+              <p className="mb-1 text-xs font-semibold text-ccr-ink/70">ou un audio (MP3 : prédication, message)</p>
               <MediaField name="audioUrl" kind="audio" defaultValue={initial?.audioUrl ?? null} supabaseUrl={env?.url ?? null} supabaseKey={env?.key ?? null} />
             </div>
           </div>
@@ -58,7 +58,7 @@ export function AnnouncementForm({ initial, modele, meetingUrl }: { initial: Ini
             </button>
           )}
         </div>
-        <p className="text-xs text-ccr-ink/50">« Publier maintenant » ignore le jour et l&rsquo;heure : la page de publication s&rsquo;ouvre aussitôt.</p>
+        <p className="text-xs text-ccr-ink/70">« Publier maintenant » ignore le jour et l&rsquo;heure : la page de publication s&rsquo;ouvre aussitôt.</p>
       </form>
     </Card>
   );

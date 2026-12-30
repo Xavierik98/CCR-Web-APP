@@ -82,23 +82,23 @@ export default async function BesoinPage({
             <Image src="/logo-ccr-famille.png" alt="" width={32} height={56} className="h-12 w-auto" />
             <div>
               <p className="font-display text-xl font-bold">État de besoin</p>
-              <p className="text-sm text-ccr-ink/60">CCR Famille Casablanca, département {n.department.name}</p>
+              <p className="text-sm text-ccr-ink/70">CCR Famille Casablanca, département {n.department.name}</p>
             </div>
           </div>
           <div className="text-right">
             <Badge tone={NEED_STATUS[n.status].tone}>{NEED_STATUS[n.status].label}</Badge>
             {n.urgent ? <span className="ml-1"><Badge tone="magenta">Urgent</Badge></span> : null}
-            <p className="mt-1 text-xs text-ccr-ink/50">N° {n.id.slice(-6).toUpperCase()}</p>
+            <p className="mt-1 text-xs text-ccr-ink/70">N° {n.id.slice(-6).toUpperCase()}</p>
           </div>
         </header>
         <dl className="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-          <div><dt className="inline text-ccr-ink/50">Objet : </dt><dd className="inline font-semibold">{n.title}</dd></div>
-          <div><dt className="inline text-ccr-ink/50">Demandé par : </dt><dd className="inline">{name(n.createdBy)}, le {when(n.createdAt)}</dd></div>
-          {n.neededBy ? <div><dt className="inline text-ccr-ink/50">Pour le : </dt><dd className="inline">{formatDate(n.neededBy)}</dd></div> : null}
+          <div><dt className="inline text-ccr-ink/70">Objet : </dt><dd className="inline font-semibold">{n.title}</dd></div>
+          <div><dt className="inline text-ccr-ink/70">Demandé par : </dt><dd className="inline">{name(n.createdBy)}, le {when(n.createdAt)}</dd></div>
+          {n.neededBy ? <div><dt className="inline text-ccr-ink/70">Pour le : </dt><dd className="inline">{formatDate(n.neededBy)}</dd></div> : null}
         </dl>
         {n.purpose ? <p className="mt-3 whitespace-pre-line rounded-xl bg-ccr-cream p-3 text-sm">{n.purpose}</p> : null}
         <table className="mt-5 w-full text-left text-sm">
-          <thead className="border-b border-ccr-ink/15 text-xs uppercase tracking-wide text-ccr-ink/50">
+          <thead className="border-b border-ccr-ink/15 text-xs uppercase tracking-wide text-ccr-ink/70">
             <tr><th className="py-2 pr-3">Désignation</th><th className="py-2 pr-3 text-right">Quantité</th><th className="py-2 pr-3 text-right">Prix unitaire</th><th className="py-2 text-right">Montant</th></tr>
           </thead>
           <tbody className="divide-y divide-ccr-ink/5">
@@ -132,7 +132,7 @@ export default async function BesoinPage({
                 <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5">
                   <span>
                     {formatDate(e.spentAt)} : {e.label}
-                    {e.paidTo ? <span className="text-ccr-ink/50"> ({e.paidTo})</span> : null}
+                    {e.paidTo ? <span className="text-ccr-ink/70"> ({e.paidTo})</span> : null}
                     {e.receiptUrl ? <a href={e.receiptUrl} target="_blank" rel="noreferrer" className="ml-2 text-xs text-ccr-blue hover:underline print:hidden">justificatif</a> : null}
                   </span>
                   <span className="flex items-center gap-3">
@@ -150,7 +150,7 @@ export default async function BesoinPage({
             </ul>
             <p className="mt-1 text-right text-sm">
               Dépensé : <b>{mad(spent)}</b>
-              {n.total !== null ? <span className="text-ccr-ink/60"> sur {mad(Number(n.total))} estimés ({Math.round((spent / Number(n.total)) * 100)} %)</span> : null}
+              {n.total !== null ? <span className="text-ccr-ink/70"> sur {mad(Number(n.total))} estimés ({Math.round((spent / Number(n.total)) * 100)} %)</span> : null}
             </p>
           </div>
         ) : null}
@@ -182,7 +182,7 @@ export default async function BesoinPage({
             <Field label="Payé à"><Input name="paidTo" /></Field>
             <Button type="submit">Ajouter</Button>
           </form>
-          <p className="mt-2 text-xs text-ccr-ink/50">
+          <p className="mt-2 text-xs text-ccr-ink/70">
             Pour joindre la photo du reçu, utilisez <a href={`/collecte/depenses?besoin=${n.id}`} className="font-semibold text-ccr-blue hover:underline">Trésorerie, Dépenses</a>.
           </p>
         </Card>
@@ -193,7 +193,7 @@ export default async function BesoinPage({
           <h2 className="font-display text-lg font-bold">Décision</h2>
           <form className="mt-3 space-y-3">
             <input type="hidden" name="id" value={n.id} />
-            <Textarea name="decisionNote" rows={2} placeholder="Commentaire (obligatoire pour un refus) : montant accordé, délai, raison…" defaultValue={n.decisionNote ?? ""} />
+            <Textarea aria-label="Commentaire, obligatoire pour un refus" name="decisionNote" rows={2} placeholder="Commentaire (obligatoire pour un refus) : montant accordé, délai, raison…" defaultValue={n.decisionNote ?? ""} />
             <div className="flex flex-wrap gap-2">
               <Button formAction={decideNeed.bind(null, "APPROVED")}>Valider</Button>
               <Button formAction={decideNeed.bind(null, "PARTIAL")} variant="secondary">Valider en partie</Button>

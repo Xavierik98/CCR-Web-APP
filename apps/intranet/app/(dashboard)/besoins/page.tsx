@@ -58,7 +58,7 @@ export default async function BesoinsPage({ searchParams }: { searchParams: Prom
         ))}
       </div>
       {rows.length === 0 ? (
-        <Card><p className="text-sm text-ccr-ink/60">Aucun état de besoin dans « {vue.label} ».</p></Card>
+        <Card><p className="text-sm text-ccr-ink/70">Aucun état de besoin dans « {vue.label} ».</p></Card>
       ) : (
         <Table head={["Département", "Objet", "Montant estimé", "Pour le", "Statut", "Demandé par"]}>
           {rows.map((n) => (
@@ -71,7 +71,7 @@ export default async function BesoinsPage({ searchParams }: { searchParams: Prom
               <td className="whitespace-nowrap px-4 py-3">{n.total !== null ? mad(Number(n.total)) : "À chiffrer"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-ccr-ink/70">{n.neededBy ? formatDate(n.neededBy) : ""}</td>
               <td className="px-4 py-3"><Badge tone={NEED_STATUS[n.status].tone}>{NEED_STATUS[n.status].label}</Badge></td>
-              <td className="px-4 py-3 text-xs text-ccr-ink/60">
+              <td className="px-4 py-3 text-xs text-ccr-ink/70">
                 {name(n.createdBy)}
                 <span className="block">{formatDate(n.createdAt)}</span>
               </td>

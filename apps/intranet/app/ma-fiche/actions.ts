@@ -1,5 +1,6 @@
 "use server";
 
+import { isNationality } from "@/lib/nationalities";
 import { prisma, type MaritalStatus, type MemberCategory, type ProfessionalStatus, type ResidencyStatus } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { checkField } from "@ccr/ui/src/validation";
@@ -81,7 +82,6 @@ export async function submitFiche(formData: FormData) {
     ? allDepartments.filter((d) => formData.getAll("souhaits").map(String).includes(d.id)).map((d) => d.name)
     : [];
   const message = [
-    nationality ? `Nationalité : ${nationality}` : null,
     lookingForDepartment ? `Souhaite servir, ne sait pas encore où.${wishes.length ? ` Départements qui l'attirent : ${wishes.join(", ")}.` : ""}` : null,
     text(formData, "message", 1000),
   ].filter(Boolean).join("\n") || null;
@@ -118,6 +118,7 @@ export async function submitFiche(formData: FormData) {
       birthDate: birth && /^\d{4}-\d{2}-\d{2}$/.test(birth) ? new Date(`${birth}T00:00:00Z`) : null,
       neighborhood,
       maritalStatus,
+      nationality: isNationality(nationality) ? nationality : null,
       residencyStatus: rs && ["VALID", "IN_PROGRESS", "EXPIRED", "NEVER_HAD"].includes(rs) ? (rs as ResidencyStatus) : null,
       residencyExpiry: rexp && /^\d{4}-\d{2}-\d{2}$/.test(rexp) ? new Date(`${rexp}T00:00:00Z`) : null,
       residencyMissing: formData.getAll("residencyMissing").map(String).filter((d) => docs.has(d)),

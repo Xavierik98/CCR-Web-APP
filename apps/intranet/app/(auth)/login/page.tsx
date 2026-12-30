@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AuthCard, AuthNotice, authButton, authInput } from "@/components/auth-card";
-import { SubmitButton } from "@/components/submit-button";
+import { AuthCard, AuthNotice } from "@/components/auth-card";
+import { LoginForm } from "@/components/login-form";
 import { supabaseEnv } from "@/lib/supabase";
 import { loginPassword } from "./actions";
 
@@ -24,26 +24,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { erreur, change } = await searchParams;
   const configured = supabaseEnv() !== null;
   return (
-    <AuthCard title="Espace membres" subtitle={process.env.LOGIN_EMAIL_STEP === "off" ? "Connexion avec votre adresse e-mail et votre mot de passe." : "Connexion avec votre mot de passe, puis un code reçu par e-mail."}>
+    <AuthCard title="Bon retour parmi nous" subtitle={process.env.LOGIN_EMAIL_STEP === "off" ? "Connexion avec votre adresse e-mail et votre mot de passe." : "Connexion avec votre mot de passe, puis un code reçu par e-mail."}>
       {!configured ? (
         <AuthNotice tone="magenta">La base de données n&rsquo;est pas encore reliée à ce site.</AuthNotice>
       ) : (
         <>
           {change ? <AuthNotice>Mot de passe enregistré. Vous pouvez vous connecter.</AuthNotice> : null}
           {erreur && MESSAGES[erreur] ? <AuthNotice tone="magenta">{MESSAGES[erreur]}</AuthNotice> : null}
-          <form action={loginPassword} className="flex flex-col gap-4">
-            <label className="block">
-              <span className="text-sm font-semibold text-ccr-ink">Adresse e-mail</span>
-              <input name="email" type="email" required autoComplete="email" className={authInput} />
-            </label>
-            <label className="block">
-              <span className="text-sm font-semibold text-ccr-ink">Mot de passe</span>
-              <input name="password" type="password" required autoComplete="current-password" className={authInput} />
-            </label>
-            <SubmitButton className={authButton} pendingLabel="Connexion…">Continuer</SubmitButton>
-          </form>
+          <LoginForm action={loginPassword} />
           <p className="mt-5 text-center text-sm">
-            <Link href="/login/mot-de-passe-oublie" className="font-semibold text-ccr-magenta hover:underline">
+            <Link href="/login/mot-de-passe-oublie" className="font-semibold text-ccr-gold-light hover:underline">
               Mot de passe oublié ou première connexion
             </Link>
           </p>

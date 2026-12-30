@@ -132,6 +132,8 @@ model Member {
   // le rattachement aux groupes de suivi.
   address            String?
   maritalStatus      MaritalStatus?
+  // Nationalité déclarée (liste de « Ma fiche »), pour les statistiques.
+  nationality        String?
   // Null quand la personne n'apparaît dans aucune des listes Hommes / Femmes /
   // Enfants du fichier importé : l'administrateur la renseigne ensuite.
   category           MemberCategory?
@@ -179,6 +181,7 @@ model Member {
   photoUrl           String?
 
   @@index([guardianId])
+  @@index([nationality])
 }
 
 model Department {
@@ -432,6 +435,25 @@ model User {
   createdTasks  Task[]  @relation("TaskCreator")
   authEvents    AuthEvent[]
   pushSubscriptions PushSubscription[]
+  passkeys          Passkey[]
+}
+
+// Clé d'accès (passkey) d'un appareil : connexion par Face ID, Touch ID,
+// empreinte ou code de l'appareil, sans retaper le mot de passe. La clé
+// privée ne quitte jamais le téléphone ; on ne garde que la clé publique.
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String    @unique
+  publicKey    Bytes
+  counter      Int       @default(0)
+  transports   String[]  @default([])
+  deviceName   String?
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+
+  @@index([userId])
 }
 
 // Abonnement aux notifications push d'un appareil (téléphone, ordinateur) :
@@ -545,6 +567,7 @@ model MemberSubmission {
   neighborhood       String?
   address            String?
   maritalStatus      MaritalStatus?
+  nationality        String?
   category           MemberCategory?
   professionalStatus ProfessionalStatus?
   functions          String[]            @default([])
@@ -897,6 +920,17 @@ model RateLimit {
 }
 
 // Réglages simples de l'application (campagne de mise à jour des fiches…).
+// Copie de la fiche retirée lors d'une fusion de doublons, gardée 90 jours
+// pour pouvoir revenir sur une erreur (sans le dossier de séjour).
+model MergeLog {
+  id        String   @id @default(cuid())
+  keptId    String
+  removedId String
+  snapshot  Json
+  mergedBy  String?
+  createdAt DateTime @default(now())
+}
+
 model AppSetting {
   key       String   @id
   value     String

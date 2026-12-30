@@ -1,18 +1,18 @@
 import { prisma } from "@ccr/database";
-import Image from "next/image";
-import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { cookies } from "next/headers";
+import { WelcomeSplash } from "@/components/splash";
+import { AppSidebar, MENU_COOKIE } from "@/components/app-sidebar";
 import { IdleLogout } from "@/components/idle-logout";
 import { LiveNotifications } from "@/components/live-notifications";
 import { MobileHeader } from "@/components/mobile-header";
-import { SidebarNav, type NavItem } from "@/components/sidebar-nav";
+import { Pwa } from "@/components/pwa";
+import { type NavItem } from "@/components/sidebar-nav";
 import { TopBar } from "@/components/top-bar";
 import { ROLE_LABELS, canEdit, canView, getDisplayName, requireUser, type Module } from "@/lib/auth";
 import { seesFollowUp } from "@/lib/follow-up";
 import { canManageAnnouncements } from "@/lib/announcements";
 import { isChildrenKeeper } from "@/lib/children";
 import { pledgesToRemind } from "@/lib/pledges";
-import { signOut } from "../(auth)/login/actions";
 
 // Données toujours lues à la demande : jamais de page figée au moment du build.
 export const dynamic = "force-dynamic";
@@ -22,26 +22,28 @@ export const dynamic = "force-dynamic";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ccr-famille-public.vercel.app";
 
 const NAV: (Omit<NavItem, "count"> & { module?: Module })[] = [
-  { href: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
-  { href: "/mes-taches", label: "Mes tâches", icon: "calendar" },
-  { href: "/membres", label: "Membres", icon: "users", module: "membres" },
-  { href: "/presences", label: "Présences", icon: "check", module: "presences" },
-  { href: "/departements", label: "Départements", icon: "layers", module: "departements" },
-  { href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
-  { href: "/badges", label: "Badges", icon: "key" },
-  { href: "/anniversaires", label: "Anniversaires", icon: "cake" },
-  { href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
-  { href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
-  { href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
-  { href: "/certificats", label: "Certificats", icon: "check", module: "actualites" },
-  { href: "/fiches", label: "Fiches à valider", icon: "inbox", module: "fiches" },
-  { href: "/messages", label: "Messages du site", icon: "megaphone", module: "messages" },
-  { href: "/taches", label: "Tâches des responsables", icon: "list", module: "taches" },
-  { href: "/besoins", label: "États de besoin", icon: "list", module: "besoins" },
-  { href: "/accompagnement-social/demandes", label: "Accompagnement social", icon: "heart", module: "social" },
-  { href: "/dossiers-sejour", label: "Dossiers de séjour", icon: "inbox", module: "sejour" },
-  { href: "/utilisateurs", label: "Accès et rôles", icon: "key", module: "utilisateurs" },
-  { href: "/utilisateurs/connexions", label: "Connexions", icon: "activity", module: "utilisateurs" },
+  { group: "Essentiel", href: "/tableau-de-bord", label: "Tableau de bord", icon: "home" },
+  { group: "Essentiel", href: "/mes-taches", label: "Mes tâches", icon: "calendar" },
+  { group: "Essentiel", href: "/membres", label: "Membres", icon: "users", module: "membres" },
+  { group: "Essentiel", href: "/statistiques", label: "Statistiques", icon: "chart", module: "membres" },
+  { group: "Essentiel", href: "/presences", label: "Présences", icon: "check", module: "presences" },
+  { group: "Essentiel", href: "/departements", label: "Départements", icon: "layers", module: "departements" },
+  { group: "Essentiel", href: "/suivi", label: "Suivi", icon: "heart", module: "suivi" },
+  { group: "Communauté", href: "/badges", label: "Badges", icon: "key" },
+  { group: "Communauté", href: "/anniversaires", label: "Anniversaires", icon: "cake" },
+  { group: "Communauté", href: "/collecte", label: "Collecte", icon: "coins", module: "collecte" },
+  { group: "Communauté", href: "/cms", label: "Actualités", icon: "megaphone", module: "actualites" },
+  { group: "Communauté", href: "/annonces", label: "Annonces WhatsApp", icon: "bell" },
+  { group: "Communauté", href: "/certificats", label: "Certificats", icon: "check", module: "actualites" },
+  { group: "Gestion", href: "/fiches", label: "Fiches à valider", icon: "inbox", module: "fiches" },
+  { group: "Gestion", href: "/messages", label: "Messages du site", icon: "megaphone", module: "messages" },
+  { group: "Gestion", href: "/taches", label: "Tâches des responsables", icon: "list", module: "taches" },
+  { group: "Gestion", href: "/besoins", label: "États de besoin", icon: "list", module: "besoins" },
+  { group: "Gestion", href: "/accompagnement-social/demandes", label: "Accompagnement social", icon: "heart", module: "social" },
+  { group: "Gestion", href: "/dossiers-sejour", label: "Dossiers de séjour", icon: "inbox", module: "sejour" },
+  { group: "Gestion", href: "/utilisateurs", label: "Accès et rôles", icon: "key", module: "utilisateurs" },
+  { group: "Gestion", href: "/utilisateurs/connexions", label: "Connexions", icon: "activity", module: "utilisateurs" },
+  { group: "Mon compte", href: "/securite", label: "Face ID et sécurité", icon: "shield" },
 ];
 
 // Coquille du tableau de bord : le menu ne montre que les rubriques que le
@@ -100,47 +102,24 @@ export default async function DashboardLayout({ children }: { children: React.Re
     }),
   );
   const initials = name.initials;
+  const collapsed = (await cookies()).get(MENU_COOKIE)?.value === "reduit";
 
   return (
-    <div className="min-h-screen bg-ccr-cream md:flex print:bg-white">
+    <div data-shell className="relative min-h-screen md:flex print:bg-white">
+      {/* Fond : halos flous des couleurs du logo, derrière le verre. */}
+      <div aria-hidden="true" className="ccr-ambient print:hidden">
+        <span className="a1" />
+        <span className="a2" />
+        <span className="a3" />
+        <span className="a4" />
+      </div>
       <IdleLogout />
+      <Pwa offerInstall />
+      <WelcomeSplash name={name.first} />
       <LiveNotifications />
       <MobileHeader items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} siteUrl={SITE_URL} />
-      <aside className="hidden bg-ccr-ink text-ccr-cream print:hidden md:sticky md:top-0 md:flex md:h-screen md:w-[260px] md:shrink-0 md:flex-col">
-        <Link
-          href="/tableau-de-bord"
-          title="Retour au tableau de bord"
-          className="mx-3 mb-3 mt-3 flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-ccr-cream/10"
-        >
-          <Image src="/logo-ccr-famille.png" alt="" width={32} height={56} className="h-11 w-auto" />
-          <div>
-            <p className="font-display text-lg font-bold leading-tight">CCR Casablanca</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-ccr-gold-light/80">Espace gestion</p>
-          </div>
-        </Link>
-        {/* Signature : le dégradé des quatre personnages du logo. */}
-        <span aria-hidden="true" className="mx-6 mb-4 block h-[3px] rounded-full bg-ccr-spectrum opacity-90" />
-        <SidebarNav items={items} />
-        <div className="mt-auto border-t border-ccr-cream/10 p-4">
-          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange text-xs font-bold text-ccr-ink">
-              {initials}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-ccr-cream">{name.full}</p>
-              <p className="text-xs leading-tight text-ccr-gold-light">{ROLE_LABELS[user.role]}</p>
-              <p className="truncate text-[11px] text-ccr-cream/50">{user.email}</p>
-            </div>
-            <form action={signOut}>
-              <button type="submit" title="Se déconnecter" className="rounded-lg p-1.5 text-ccr-cream/50 hover:bg-ccr-cream/10 hover:text-ccr-cream">
-                <Icon name="logout" className="h-4 w-4" />
-                <span className="sr-only">Se déconnecter</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1 px-4 py-4 md:px-10 md:py-8 print:p-0">
+      <AppSidebar items={items} name={name.full} role={ROLE_LABELS[user.role]} email={user.email} initials={initials} initialCollapsed={collapsed} />
+      <main className="relative z-[1] min-w-0 flex-1 px-4 py-4 md:px-8 md:py-6 print:p-0">
         <TopBar siteUrl={SITE_URL} />
         {children}
       </main>

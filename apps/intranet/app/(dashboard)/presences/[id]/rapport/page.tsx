@@ -17,7 +17,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/presences/${id}`} className="text-sm font-semibold text-ccr-ink/50 hover:text-ccr-magenta">
+        <Link href={`/presences/${id}`} className="text-sm font-semibold text-ccr-ink/70 hover:text-ccr-magenta">
           &larr; Retour au pointage
         </Link>
         <PrintButton />
@@ -26,7 +26,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
       <article className="rounded-2xl bg-white p-10 shadow-sm print:rounded-none print:p-0 print:shadow-none">
         <header className="flex items-center justify-between gap-6 border-b-2 border-ccr-gold pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-ink/50">Rapport de présence</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ccr-ink/70">Rapport de présence</p>
             <h1 className="mt-1 font-display text-3xl font-black">{report.event.title}</h1>
             <p className="text-sm text-ccr-ink/70">{formatDate(report.event.startAt)}</p>
           </div>
@@ -36,7 +36,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
         <section className="mt-6 grid grid-cols-5 gap-3 text-center">
           {report.groups.map((g) => (
             <div key={g.key} className="rounded-xl border border-ccr-ink/10 p-3">
-              <p className="text-xs text-ccr-ink/60">{g.label}</p>
+              <p className="text-xs text-ccr-ink/70">{g.label}</p>
               <p className="font-display text-2xl font-black">{g.present.length}</p>
             </div>
           ))}
@@ -51,12 +51,12 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
           g.present.length === 0 ? null : (
             <section key={g.key} className="mt-8 break-inside-avoid">
               <h2 className="border-b border-ccr-ink/10 pb-1 font-display text-lg font-bold">
-                {g.label} <span className="text-sm font-normal text-ccr-ink/50">({g.present.length} présent(s))</span>
+                {g.label} <span className="text-sm font-normal text-ccr-ink/70">({g.present.length} présent(s))</span>
               </h2>
               <ol className="mt-2 grid grid-cols-2 gap-x-6 text-sm">
                 {g.present.map((m, i) => (
                   <li key={m.id} className="flex gap-2 py-0.5">
-                    <span className="w-6 text-right text-ccr-ink/40">{i + 1}.</span>
+                    <span className="w-6 text-right text-ccr-ink/65">{i + 1}.</span>
                     <span>
                       {m.lastName ? <span className="font-semibold uppercase">{m.lastName} </span> : null}
                       {m.firstName}
@@ -69,7 +69,7 @@ export default async function RapportPage({ params }: { params: Promise<{ id: st
           ),
         )}
 
-        <footer className="mt-10 border-t border-ccr-ink/10 pt-3 text-xs text-ccr-ink/50">
+        <footer className="mt-10 border-t border-ccr-ink/10 pt-3 text-xs text-ccr-ink/70">
           CCR Famille Casablanca. Rapport généré le {generated}.
         </footer>
       </article>

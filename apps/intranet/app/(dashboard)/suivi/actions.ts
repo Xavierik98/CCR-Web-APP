@@ -13,7 +13,7 @@ export async function setFollowUp(formData: FormData) {
   const memberId = String(formData.get("memberId") ?? "");
   const status = String(formData.get("status") ?? "") as FollowUpStatus;
   const note = String(formData.get("note") ?? "").trim().slice(0, 500) || null;
-  if (!(status in FOLLOW_UP)) redirect("/suivi?erreur=niveau");
+  if (!Object.hasOwn(FOLLOW_UP, status)) redirect("/suivi?erreur=niveau");
   const member = await prisma.member.findUnique({ where: { id: memberId }, select: { groupId: true } });
   if (!member?.groupId) redirect("/suivi");
   const mine = await ledGroupId(user);
