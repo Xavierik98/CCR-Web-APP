@@ -59,7 +59,7 @@ export function PasskeySetup({ variant = "card" }: { variant?: "card" | "button"
       setTimeout(() => {
         setScan(null);
         setDone(true);
-        setMessage("Face ID est activé sur cet appareil. À la prochaine connexion, il suffira de regarder votre téléphone.");
+        setMessage("Face ID est activé sur cet appareil. À la prochaine connexion, il suffira de regarder votre appareil.");
         router.refresh();
       }, 1400);
     } catch (e) {
@@ -90,7 +90,7 @@ export function PasskeySetup({ variant = "card" }: { variant?: "card" | "button"
       <div className="ccr-rise glass-dark flex w-full max-w-[260px] flex-col items-center rounded-[28px] px-6 py-7 text-center text-ccr-cream">
         <FaceScan state={scan} />
         <p className="mt-4 text-sm font-bold" aria-live="polite">
-          {scan === "scanning" ? "Suivez les indications du téléphone…" : scan === "processing" ? "Enregistrement…" : scan === "success" ? "Face ID activé" : "Échec"}
+          {scan === "scanning" ? "Suivez les indications de votre appareil…" : scan === "processing" ? "Enregistrement…" : scan === "success" ? "Face ID activé" : "Échec"}
         </p>
         {scan === "error" && message ? <p className="mt-1 text-xs text-ccr-cream/60">{message}</p> : null}
       </div>

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 const PUBLIC_SITE_URL = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL ?? "https://ccr-famille-public.vercel.app";
 
 export const authInput =
-  "mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-base text-ccr-cream placeholder:text-ccr-cream/35 outline-none backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 focus:border-ccr-gold-light/70 focus:bg-white/[0.1] focus:ring-4 focus:ring-ccr-gold/20 md:text-sm";
+  "auth-input mt-1.5 w-full rounded-2xl border border-white/15 bg-white/[0.07] px-4 py-3 text-base text-ccr-cream placeholder:text-ccr-cream/35 outline-none backdrop-blur-md transition-[border-color,box-shadow,background-color] duration-200 focus:border-ccr-gold-light/70 focus:bg-white/[0.1] focus:ring-4 focus:ring-ccr-gold/20 md:text-sm";
 export const authButton =
   "relative w-full overflow-hidden rounded-2xl bg-gradient-to-r from-ccr-gold via-ccr-gold-light to-ccr-gold px-6 py-3.5 text-sm font-bold text-ccr-ink shadow-[0_10px_30px_-10px_rgba(242,201,77,0.7)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_14px_36px_-10px_rgba(242,201,77,0.85)] active:scale-[0.98] disabled:opacity-70";
 export const authLabel = "text-sm font-semibold text-ccr-cream/85";

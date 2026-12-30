@@ -22,12 +22,21 @@ function PasswordField() {
   const [value, setValue] = useState("");
   const [shown, setShown] = useState(false);
   const [focused, setFocused] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const { pending } = useFormStatus();
+  // Rempli par le navigateur avant que la page soit prête : on reprend la valeur.
+  useEffect(() => {
+    if (input.current?.value) setValue(input.current.value);
+  }, []);
+  // Tant que la valeur n'est pas connue (remplissage automatique non confirmé),
+  // les points du navigateur restent visibles : le champ ne paraît jamais vide.
+  const dots = !shown && (value !== "" || focused);
   return (
     <label className="block">
       <span className={authLabel}>Mot de passe</span>
       <span className="relative mt-1.5 block">
         <input
+          ref={input}
           name="password"
           type={shown ? "text" : "password"}
           required
@@ -36,10 +45,10 @@ function PasswordField() {
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          className={`${authInput} !mt-0 pr-12 ${shown ? "" : "text-transparent caret-transparent selection:bg-transparent"}`}
+          className={`${authInput} !mt-0 pr-12 ${dots ? "auth-dots" : ""}`}
         />
-        {!shown ? (
-          <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center gap-[7px] overflow-hidden ${pending ? "ccr-dots-morph" : ""}`}>
+        {dots ? (
+          <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-4 right-12 flex items-center overflow-hidden ${value.length > 12 ? "gap-[4px]" : "gap-[7px]"} ${pending ? "ccr-dots-morph" : ""}`}>
             {Array.from(value).slice(0, 24).map((_, i) => (
               <span key={i} className="ccr-dot block h-[9px] w-[9px] shrink-0 rounded-full bg-gradient-to-br from-ccr-gold-light to-ccr-orange shadow-[0_0_10px_rgba(242,201,77,0.55)]" />
             ))}
@@ -79,7 +88,7 @@ function Submit() {
 }
 
 const SCAN_TEXT: Record<ScanState, string> = {
-  scanning: "Regardez votre téléphone…",
+  scanning: "Regardez votre appareil…",
   processing: "Vérification…",
   success: "Reconnu",
   error: "Non reconnu",
@@ -152,7 +161,7 @@ export function LoginForm({ action }: { action: (formData: FormData) => Promise<
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold">Se connecter avec Face ID</span>
-              <span className="block text-xs text-ccr-cream/60">Ou l&rsquo;empreinte, ou le code du téléphone</span>
+              <span className="block text-xs text-ccr-cream/60">Ou l&rsquo;empreinte, ou le code de l&rsquo;appareil</span>
             </span>
             <span aria-hidden="true" className="text-ccr-gold-light transition-transform group-hover:translate-x-1">&rarr;</span>
           </button>
@@ -180,7 +189,7 @@ export function LoginForm({ action }: { action: (formData: FormData) => Promise<
       {canFace && !known ? (
         <button type="button" onClick={faceLogin} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-ccr-cream/80 ring-1 ring-white/15 transition-colors hover:bg-white/[0.07] hover:text-ccr-cream">
           <FaceScan state="scanning" size={22} />
-          Face ID déjà activé sur ce téléphone ?
+          Visage ou empreinte
         </button>
       ) : null}
 

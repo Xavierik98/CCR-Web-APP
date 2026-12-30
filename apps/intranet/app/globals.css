@@ -260,6 +260,18 @@ form:not(:has(select[name="category"] option[value="CHILD"]:checked)) .si-enfant
   .ccr-auth-halo, .ccr-face *, .ccr-face, .ccr-rise, .ccr-dot, .ccr-otp-box { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
+/* Mot de passe enregistré : le navigateur impose un fond bleu clair et ses
+   propres points. On garde le verre sombre, et les points dorés seuls. */
+.auth-input:-webkit-autofill {
+  -webkit-text-fill-color: #faf9f6;
+  caret-color: #faf9f6;
+  box-shadow: inset 0 0 0 100px #2f2b25;
+  transition: background-color 99999s, border-color 200ms;
+}
+.auth-input:-webkit-autofill:focus { box-shadow: inset 0 0 0 100px #35312a, 0 0 0 4px rgba(227, 166, 56, 0.2); }
+.auth-input.auth-dots, .auth-input.auth-dots:-webkit-autofill { -webkit-text-fill-color: transparent; caret-color: transparent; }
+.auth-input.auth-dots::selection { background: transparent; }
+
 /* iPhone : un champ de moins de 16 px fait zoomer la page à la saisie. */
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
