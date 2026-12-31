@@ -251,10 +251,10 @@ export function DepartementsShowcase({ departements }: { departements: Departeme
           {choisi ? (
             <JoinButton
               d={choisi}
-              className="inline-flex items-center gap-2 rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream shadow-lg transition-transform hover:-translate-y-0.5"
+              className="inline-flex max-w-full items-center gap-x-2 whitespace-nowrap rounded-full bg-ccr-ink px-4 py-2.5 text-[13px] font-semibold text-ccr-cream shadow-lg sm:px-5 sm:text-sm transition-transform hover:-translate-y-0.5"
             >
-              <span className="text-ccr-gold-light">Pour vous :</span> {choisi.nom}
-              <span className="text-ccr-cream/75">Rejoindre &rarr;</span>
+              <span className="text-ccr-gold-light">Pour vous&nbsp;:</span> <span className="min-w-0 truncate">{choisi.nom}</span>
+              <span className="text-ccr-cream/75"><span className="hidden sm:inline">Rejoindre </span>&rarr;</span>
             </JoinButton>
           ) : resultat && "aucun" in resultat ? (
             <p className="text-sm font-semibold text-ccr-ink">

@@ -37,7 +37,13 @@ export function GiveCard({ campagnes, rib }: { campagnes: Pick<Campagne, "id" | 
   const engagement = campagne ? `/engagement/${campagne.id}?montant=${n}` : null;
   const aller = (e: typeof etape) => {
     setEtape(e);
-    requestAnimationFrame(() => titre.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => {
+      const t = titre.current;
+      t?.focus({ preventScroll: true });
+      // Téléphone : la suite est plus courte, on remonte pour voir le montant.
+      const haut = t?.getBoundingClientRect().top ?? 200;
+      if (haut < 170) window.scrollBy({ top: haut - 170, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
   };
 
   if (etape === "moyen") {
