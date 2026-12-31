@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ACCUEIL, QUESTIONS, repondre, type Reponse } from "../_data/questions";
 import { buildWhatsAppLink } from "../_data/whatsapp";
@@ -16,6 +17,8 @@ const BIENVENUE: Message = { de: "site", texte: "Bonjour ! Posez votre question,
 // répond sur WhatsApp, avec la question déjà écrite.
 export function Assistant() {
   const [open, setOpen] = useState(false);
+  // Donner, demander de l'aide : sur téléphone, rien ne se pose sur le formulaire.
+  const discret = ["/faire-un-don", "/demande-de-soutien"].includes(usePathname());
   const [messages, setMessages] = useState<Message[]>([BIENVENUE]);
   const [ecrit, setEcrit] = useState(false);
   const [texte, setTexte] = useState("");
@@ -65,7 +68,7 @@ export function Assistant() {
   };
 
   return (
-    <div className="print:hidden">
+    <div className={`print:hidden ${discret ? "max-lg:hidden" : ""}`}>
       {open ? (
         <section
           id="assistant"

@@ -8,6 +8,7 @@ import { cookies, headers } from "next/headers";
 import { PASSWORD_LINK_COOKIE, passwordProblem } from "@/lib/login-step";
 import { checkField } from "@ccr/ui/src/validation";
 import { requireAccess, ROLE_LABELS } from "@/lib/auth";
+import { forgetHabits } from "@/lib/habits";
 import { revokeSessions } from "@/lib/login-verify";
 import { storePhone } from "@/lib/members";
 import { authAdmin, findAuthAccount, passwordLink, renameAuthAccount } from "@/lib/auth-accounts";
@@ -68,6 +69,8 @@ export async function deleteUser(formData: FormData) {
   const email = String(formData.get("email"));
   const sep = retour.includes("?") ? "&" : "?";
   if (email === me.email) redirect(`${retour}${sep}erreur=soi`);
+  const gone = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  if (gone) await forgetHabits(gone.id);
   await prisma.user.deleteMany({ where: { email } });
   revalidatePath("/utilisateurs");
   redirect(`${retour}${sep}revoque=1`);

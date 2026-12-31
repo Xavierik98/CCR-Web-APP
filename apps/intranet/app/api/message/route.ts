@@ -67,13 +67,13 @@ export async function POST(request: Request) {
   });
   const leaders = department?.leaders.map((l) => l.user?.id).filter(Boolean) ?? [];
   if (department && leaders.length) {
-    await pushToUsers(leaders, { title: `${firstName} veut rejoindre ${department.name}`, body: "Sa demande vous attend sur votre tableau de bord.", href: "/tableau-de-bord#demandes", tag: `message:${created.id}` });
+    await pushToUsers(leaders, { title: `${firstName} veut rejoindre ${department.name}`, body: "Sa demande vous attend sur votre tableau de bord.", kind: "demande", href: "/tableau-de-bord#demandes", tag: `message:${created.id}` });
     return Response.json({ ok: true }, { headers });
   }
   await pushToModule("messages", {
     title: kind === "BESOIN" ? "Nouvelle demande sur le site" : "Nouveau message du site",
     body: `${firstName} ${lastName}${created.subject ? ` : ${created.subject}` : ""}`,
-    href: "/messages",
+    kind: "message", href: "/messages",
     tag: `message:${created.id}`,
   });
   return Response.json({ ok: true }, { headers });

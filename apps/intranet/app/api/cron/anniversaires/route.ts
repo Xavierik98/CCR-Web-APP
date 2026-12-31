@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     {
       title: list.length > 1 ? `${list.length} anniversaires aujourd'hui` : "Anniversaire aujourd'hui",
       body: `${names.join(", ")} : souhaitons-${list.length > 1 ? "leur" : "lui"} un joyeux anniversaire !`,
-      href: "/anniversaires",
+      kind: "anniversaires", href: "/anniversaires",
       tag: `anniversaires-${new Date().toISOString().slice(0, 10)}`,
     },
   );

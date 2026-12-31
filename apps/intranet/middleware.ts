@@ -4,7 +4,7 @@ import { ACTIVITY_COOKIE, ACTIVITY_COOKIE_OPTIONS } from "./lib/activity";
 
 const INACTIVITY_MS = 15 * 60 * 1000;
 
-const PUBLIC_PATHS = ["/login", "/auth", "/ma-fiche", "/ma-photo/", "/pointage", "/agenda/", "/api/cron/", "/api/soutien", "/api/message", "/api/whatsapp", "/api/actualites", "/api/engagement", "/api/certificats/", "/api/passkey/login/"];
+const PUBLIC_PATHS = ["/login", "/auth", "/ma-fiche", "/ma-photo/", "/pointage", "/agenda/", "/api/cron/", "/api/soutien", "/api/message", "/api/whatsapp", "/api/actualites", "/api/engagement", "/api/certificats/", "/api/passkey/login/", "/api/push/ouvert"];
 
 // Rafraîchit la session Supabase à chaque requête et renvoie vers la page de
 // connexion toute personne non connectée. Les droits fins (rôles) sont

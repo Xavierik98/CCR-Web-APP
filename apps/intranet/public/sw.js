@@ -5,7 +5,7 @@
 // - Cache : uniquement les fichiers publics (scripts, styles, polices,
 //   icônes). Les pages et les données des membres ne sont jamais gardées sur
 //   l'appareil.
-const VERSION = "ccr-v3";
+const VERSION = "ccr-v4";
 const STATIC = `${VERSION}-static`;
 const OFFLINE = "/hors-ligne.html";
 const PRECACHE = [OFFLINE, "/icons/icon-192.png", "/icons/badge-96.png", "/logo-ccr-famille.png"];
@@ -86,10 +86,10 @@ self.addEventListener("push", (event) => {
       // Chaque alerte a son identifiant : le téléphone sonne à chaque fois.
       tag: data.tag || `ccr-${Date.now()}`,
       renotify: true,
-      silent: false,
-      vibrate: [180, 80, 180],
+      // Alerte discrète : affichée sans son ni vibration (voir lib/habits.ts).
+      ...(data.silent ? { silent: true } : { silent: false, vibrate: [180, 80, 180] }),
       timestamp: Date.now(),
-      data: { href: data.href || "/tableau-de-bord" },
+      data: { href: data.href || "/tableau-de-bord", kind: data.kind },
     }),
   );
 });
@@ -97,6 +97,16 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL(event.notification.data?.href || "/tableau-de-bord", self.location.origin).href;
+  // La sonnerie apprend que ce genre d'alerte intéresse la personne.
+  const kind = event.notification.data?.kind;
+  if (kind) {
+    event.waitUntil(
+      self.registration.pushManager
+        .getSubscription()
+        .then((s) => s && fetch("/api/push/ouvert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: s.endpoint, sorte: kind }) }))
+        .catch(() => {}),
+    );
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {

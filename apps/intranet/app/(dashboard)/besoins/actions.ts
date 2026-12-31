@@ -52,7 +52,7 @@ export async function saveNeed(formData: FormData) {
     redirect(`/besoins/${id}?enregistre=1`);
   }
   const created = await prisma.needsStatement.create({ data: { ...data, createdBy: user.email }, include: { department: { select: { name: true } } } });
-  await pushToModule("besoins", { title: "État de besoin à valider", body: `${created.department.name} : ${created.title}`, href: `/besoins/${created.id}`, tag: `besoin:${created.id}` }, "edit");
+  await pushToModule("besoins", { title: "État de besoin à valider", body: `${created.department.name} : ${created.title}`, kind: "besoin", href: `/besoins/${created.id}`, tag: `besoin:${created.id}` }, "edit");
   refresh();
   redirect(`/besoins/${created.id}?envoye=1`);
 }
@@ -84,7 +84,7 @@ async function notifyDepartment(
       ].filter(Boolean).join("\n"),
     })),
   });
-  await pushToUsers(ids, { title: `État de besoin ${label}`, body: need.title, href: `/besoins/${need.id}`, tag: `decision:${need.id}` });
+  await pushToUsers(ids, { title: `État de besoin ${label}`, body: need.title, kind: "decision", href: `/besoins/${need.id}`, tag: `decision:${need.id}` });
 }
 
 // Décision du pasteur, de la trésorerie ou du super administrateur.

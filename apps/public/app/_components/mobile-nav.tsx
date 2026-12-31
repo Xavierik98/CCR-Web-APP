@@ -45,7 +45,7 @@ export function MobileNav({
   const all = [{ href: "/", label: "Accueil" }, ...links, { href: "/faire-un-don", label: "Faire un don" }];
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}

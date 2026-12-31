@@ -1,5 +1,7 @@
 import { prisma, type Role } from "@ccr/database";
 import webpush from "web-push";
+import { loadHabits, noteKind, saveHabits, shouldRing, type Kind } from "./habits";
+import { casablancaNow } from "./programme";
 import { ROLE_LABELS, canEdit, canView, type Module } from "./auth";
 
 // Notifications push : l'alerte arrive sur le téléphone ou l'ordinateur même
@@ -8,17 +10,31 @@ const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 const SUBJECT = process.env.VAPID_SUBJECT ?? "https://ccr-famille-intranet.vercel.app";
 
-export type PushPayload = { title: string; body: string; href: string; tag?: string };
+export type PushPayload = { title: string; body: string; href: string; tag?: string; kind: Kind };
 
 export async function pushToUsers(userIds: (string | null | undefined)[], payload: PushPayload) {
   const ids = [...new Set(userIds.filter((x): x is string => !!x))];
   if (!PUBLIC_KEY || !PRIVATE_KEY || !ids.length) return;
   try {
     const subs = await prisma.pushSubscription.findMany({ where: { userId: { in: ids } } });
+    if (!subs.length) return;
+    // Chaque personne a sa sonnerie : l'alerte part toujours, avec ou sans son.
+    const people = [...new Set(subs.map((s) => s.userId))];
+    const habits = await loadHabits(people).catch(() => null);
+    const hour = casablancaNow().getUTCHours();
+    const quiet = new Set(people.filter((id) => habits && !shouldRing(habits.get(id)!, payload.kind, hour)));
+    if (habits && payload.kind !== "test") {
+      await Promise.all(
+        people.map((id) => {
+          noteKind(habits.get(id)!, payload.kind, "received");
+          return saveHabits(id, habits.get(id)!).catch(() => {});
+        }),
+      );
+    }
     await Promise.all(
       subs.map(async (s) => {
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...payload, silent: quiet.has(s.userId) }), {
             vapidDetails: { subject: SUBJECT, publicKey: PUBLIC_KEY, privateKey: PRIVATE_KEY },
             TTL: 24 * 3600,
             urgency: "high",
@@ -47,5 +63,5 @@ export async function pushToModule(module: Module, payload: PushPayload, level: 
 
 // Nouvelle tâche dans « Mes tâches ».
 export function pushTask(userIds: (string | null | undefined)[], title: string) {
-  return pushToUsers(userIds, { title: "Nouvelle tâche pour vous", body: title, href: "/mes-taches" });
+  return pushToUsers(userIds, { title: "Nouvelle tâche pour vous", body: title, href: "/mes-taches", kind: "tache" });
 }

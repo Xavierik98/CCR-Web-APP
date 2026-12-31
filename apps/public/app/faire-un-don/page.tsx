@@ -4,186 +4,109 @@ import Link from "next/link";
 import { CampaignList } from "../_components/campaign-list";
 import { Icon } from "../_components/icon";
 import { Reveal } from "../_components/reveal";
-import { ADRESSE, MAPS_DIRECTIONS_URL } from "../_data/contact";
 import { RIB, RIB_DISPONIBLE } from "../_data/dons";
 import { getCampagnes } from "../_data/engagements";
-import { PROGRAMME } from "../_data/programme";
 import { buildWhatsAppLink } from "../_data/whatsapp";
-import { WaysToGive, type Way } from "./_components/ways-to-give";
+import { FoodIcon } from "../demande-de-soutien/_components/food-icon";
+import { GiveCard } from "./_components/give-card";
 
 export const metadata: Metadata = {
   title: "Faire un don",
   description: "Soutenir l'œuvre de CCR Famille Casablanca : offrandes aux rassemblements, virement, engagement mensuel ou ponctuel, dons en nature.",
 };
 
-const RASSEMBLEMENTS = PROGRAMME.filter((p) => ["Dimanche", "Mardi", "Vendredi"].includes(p.jour)).sort((a, b) =>
-  a.jour === "Dimanche" ? -1 : b.jour === "Dimanche" ? 1 : 0,
-);
-const RIB_WHATSAPP = buildWhatsAppLink("Bonjour, je souhaite recevoir les coordonnées bancaires (RIB) de CCR Famille pour faire un don.");
-const NATURE_WHATSAPP = buildWhatsAppLink("Bonjour, je souhaite donner des denrées ou des produits de première nécessité pour l'accompagnement social. Quand puis-je les déposer ?");
+const DENREES = ["Riz", "Huile", "Sucre", "Farine", "Semoule", "Lait"];
+const NATURE = buildWhatsAppLink("Bonjour, je souhaite donner des denrées ou des produits de première nécessité pour l'accompagnement social. Quand puis-je les déposer ?");
 
-const bouton = "mt-auto inline-flex w-fit items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold transition-[filter,transform] hover:-translate-y-0.5 hover:brightness-110";
+const QUESTIONS = [
+  { q: "À quoi sert mon don ?", r: "Les dîmes, les offrandes, les engagements et les dons en nature font vivre la communauté et son action auprès des familles." },
+  { q: "Puis-je rester anonyme ?", r: "Oui. Le formulaire d'engagement propose de rester anonyme : votre nom n'est pas demandé, et votre numéro reste facultatif." },
+  { q: "Est-ce que je paie sur ce site ?", r: "Non. Le site ne demande ni carte ni code bancaire. Vous donnez par virement, avec un engagement suivi par la trésorerie, ou en main propre pendant un rassemblement." },
+];
 
-// Toutes les façons de donner, réunies sur une page : aux rassemblements, par
-// virement, par un engagement (à tout moment) et en nature pour le social.
+// Un seul geste au centre : à gauche la communauté en vrai, à droite le
+// montant. Les autres façons de donner viennent plus bas, sans concurrence.
 export default async function FaireUnDonPage() {
   const campagnes = await getCampagnes();
-
-  const ways: Way[] = [
-    {
-      id: "place",
-      icon: "home",
-      mot: "Sur place",
-      titre: "Dîmes et offrandes, pendant les rassemblements",
-      fond: "bg-gradient-to-br from-ccr-gold-light to-ccr-gold text-ccr-ink",
-      contenu: (
-        <>
-          <ul className="mb-6 max-w-lg divide-y divide-ccr-ink/15">
-            {RASSEMBLEMENTS.map((c) => (
-              <li key={c.titre} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
-                <span className="font-display text-xl font-black lg:text-2xl">{c.jour}</span>
-                <span className="font-semibold [font-variant-numeric:lining-nums]">{c.horaire}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mb-5 max-w-lg text-sm">{ADRESSE}</p>
-          <a href={MAPS_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className={`${bouton} bg-ccr-ink text-ccr-cream`}>
-            <Icon name="route" className="h-4 w-4" /> Voir l&rsquo;itinéraire
-          </a>
-        </>
-      ),
-    },
-    {
-      id: "virement",
-      icon: "bank",
-      mot: "Virement",
-      titre: RIB_DISPONIBLE ? "Un virement, depuis votre banque" : "Recevez le RIB en un message",
-      fond: "bg-gradient-to-br from-ccr-blue to-[#2f5a94] text-white",
-      contenu: RIB_DISPONIBLE ? (
-        <dl className="max-w-lg space-y-3 rounded-3xl bg-white/15 p-5 ring-1 ring-white/25">
-          <div>
-            <dt className="text-xs font-semibold">Titulaire</dt>
-            <dd className="font-bold">{RIB.titulaire}</dd>
-          </div>
-          {RIB.banque ? (
-            <div>
-              <dt className="text-xs font-semibold">Banque</dt>
-              <dd className="font-bold">{RIB.banque}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="text-xs font-semibold">RIB</dt>
-            <dd className="break-all font-mono text-lg">{RIB.numero}</dd>
-          </div>
-        </dl>
-      ) : (
-        <>
-          <p className="mb-6 max-w-md text-base leading-relaxed">
-            Le message est déjà écrit : il ne reste qu&rsquo;à l&rsquo;envoyer. Vous recevez les coordonnées bancaires de la communauté en réponse, et vous donnez quand vous le souhaitez.
-          </p>
-          <a href={RIB_WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${bouton} bg-white text-ccr-ink`}>
-            <Icon name="whatsapp" className="h-4 w-4" /> Demander le RIB
-          </a>
-        </>
-      ),
-    },
-    {
-      id: "engagement",
-      icon: "heart",
-      mot: "S'engager",
-      titre: "Un montant chaque mois, ou une seule fois",
-      fond: "bg-gradient-to-br from-ccr-magenta to-[#a81a5b] text-white",
-      contenu: (
-        <>
-          <p className="mb-6 max-w-md text-base leading-relaxed">
-            Vous choisissez la campagne, le montant et le rythme. La trésorerie suit votre engagement avec vous, et vous pouvez commencer à tout moment.
-          </p>
-          <Link href={campagnes.length ? "#campagnes" : "/engagement"} className={`${bouton} bg-white text-ccr-ink`}>
-            {campagnes.length > 1 ? `Voir les ${campagnes.length} campagnes` : "Prendre un engagement"} <span aria-hidden="true">&rarr;</span>
-          </Link>
-        </>
-      ),
-    },
-    {
-      id: "nature",
-      icon: "gift",
-      mot: "En nature",
-      titre: "De quoi remplir un panier pour une famille",
-      fond: "bg-gradient-to-br from-ccr-ink to-[#3a3226] text-ccr-cream",
-      contenu: (
-        <>
-          <p className="max-w-md text-base leading-relaxed text-ccr-cream/90">Denrées et produits de première nécessité, remis par l&rsquo;accompagnement social.</p>
-          <ul className="mb-6 mt-4 flex max-w-lg flex-wrap gap-2">
-            {["Riz", "Huile", "Sucre", "Farine", "Semoule", "Lait", "Spaghetti", "Tomate"].map((p) => (
-              <li key={p} className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/20">{p}</li>
-            ))}
-          </ul>
-          <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href={NATURE_WHATSAPP} target="_blank" rel="noopener noreferrer" className={`${bouton} !mt-0 bg-ccr-gold text-ccr-ink`}>
-              <Icon name="whatsapp" className="h-4 w-4" /> Proposer un don
-            </a>
-            <Link href="/actualites" className="text-sm font-semibold text-ccr-gold-light hover:underline">Voir l&rsquo;appel aux dons</Link>
-          </div>
-        </>
-      ),
-    },
-  ];
-
   return (
-    <main className="overflow-x-clip bg-ccr-cream">
-      {/* Le mot géant et la photo s'entrelacent : « Donner » passe derrière la
-          famille, puis devant. */}
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#FDF3DC_0%,#FAF9F6_100%)] pb-10 pt-10 md:pb-16 md:pt-14">
-        <span aria-hidden="true" className="dept-halo absolute -left-24 top-10 -z-20 h-[26rem] w-[26rem] rounded-full bg-ccr-gold-light/45 blur-[110px]" />
-        <span aria-hidden="true" className="dept-halo absolute -right-24 top-40 -z-20 h-[26rem] w-[26rem] rounded-full bg-ccr-pink/35 blur-[110px] [animation-delay:-7s]" />
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ccr-cream to-transparent" />
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <h1 className="sr-only">Faire un don</h1>
-          <div className="relative mx-auto h-[19rem] sm:h-[26rem] md:h-[33rem]">
-            <span aria-hidden="true" className="absolute inset-x-0 top-0 text-center font-display text-[25vw] font-black leading-[0.85] tracking-[-0.05em] text-ccr-ink md:text-[15.5rem]">Donner</span>
-            <div className="absolute inset-x-[8%] bottom-0 top-[24%] overflow-hidden rounded-[2.5rem] shadow-[0_50px_100px_-40px_rgba(32,28,22,0.7)] md:inset-x-[17%] md:top-[27%]">
-              <Image src="/images/galerie/photo-14.jpg" alt="La famille CCR réunie au parc" fill priority sizes="(min-width: 768px) 760px, 92vw" className="animate-slow-zoom object-cover object-[50%_42%]" />
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ccr-ink/50 via-transparent to-transparent" />
-            </div>
-            <span aria-hidden="true" className="absolute inset-x-0 bottom-[-0.12em] text-center font-display text-[15vw] font-black italic leading-none tracking-[-0.04em] text-ccr-gold-light drop-shadow-[0_8px_30px_rgba(32,28,22,0.45)] md:text-[8.5rem]">avec joie</span>
+    <main className="bg-ccr-cream">
+      <section className="lg:grid lg:min-h-[calc(100svh-6rem)] lg:grid-cols-2">
+        <div className="relative h-[46svh] min-h-[19rem] overflow-hidden bg-ccr-ink lg:h-auto">
+          <Image src="/images/galerie/photo-13.jpg" alt="Un temps de louange et de prière pendant un rassemblement" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_18%] lg:object-[50%_30%]" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ccr-ink/90 via-ccr-ink/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-14 text-ccr-cream sm:px-8 lg:px-12 lg:pb-28">
+            <h1 className="max-w-xl font-display text-[2.7rem] font-black leading-[0.98] tracking-[-0.03em] sm:text-6xl xl:text-[4.6rem]">
+              Votre don fait <span className="italic text-ccr-gold-light">grandir</span> la famille.
+            </h1>
           </div>
-          <Reveal>
-            <blockquote className="mx-auto mt-8 max-w-2xl text-center text-base leading-relaxed text-ccr-ink/80 md:mt-12 md:text-lg">
-              « Que chacun donne comme il l&rsquo;a résolu en son cœur, sans tristesse ni contrainte ; car Dieu aime celui qui donne avec joie. »
-              <cite className="mt-2 block text-sm font-bold not-italic text-ccr-gold-deep">2 Corinthiens 9:7</cite>
-            </blockquote>
-          </Reveal>
+        </div>
+        <div className="relative z-10 -mt-8 flex items-center rounded-t-[2rem] bg-ccr-cream px-5 pb-14 pt-8 sm:px-10 lg:mt-0 lg:rounded-none lg:px-14 lg:py-14 xl:px-20">
+          <div className="mx-auto w-full max-w-[30rem]">
+            <GiveCard
+              campagnes={campagnes.map(({ id, nom, mensuel }) => ({ id, nom, mensuel }))}
+              rib={RIB_DISPONIBLE ? { titulaire: RIB.titulaire!, banque: RIB.banque, numero: RIB.numero! } : null}
+            />
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 md:pb-24">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3 md:mb-8">
-          <h2 className="font-display text-3xl font-black leading-tight md:text-5xl">Choisissez votre façon</h2>
-          <p className="max-w-sm text-sm text-ccr-ink/75 md:text-base">Dîmes, offrandes, engagements et dons en nature font vivre la communauté et son action auprès des familles.</p>
-        </div>
-        <WaysToGive ways={ways} />
+      <section className="bg-ccr-ink text-ccr-cream">
+        <Reveal className="mx-auto max-w-5xl px-5 py-20 sm:px-8 md:py-32">
+          <blockquote className="font-display text-3xl font-bold !leading-[1.2] tracking-tight sm:text-4xl md:text-[3.4rem]">
+            « Que chacun donne comme il l&rsquo;a résolu en son cœur, sans tristesse ni contrainte&nbsp;; car Dieu aime celui qui donne <span className="italic text-ccr-gold-light">avec joie</span>. »
+            <cite className="mt-8 block font-body text-base font-semibold not-italic tracking-normal text-ccr-cream/75">2 Corinthiens 9:7</cite>
+          </blockquote>
+        </Reveal>
       </section>
 
       {campagnes.length ? (
-        <section id="campagnes" className="scroll-mt-28 border-t border-ccr-ink/10 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-[1fr_1.4fr] md:py-20">
-            <div>
-              <h2 className="font-display text-3xl font-black leading-tight md:text-5xl">Campagnes ouvertes</h2>
-              <p className="mt-3 max-w-xs text-ccr-ink/75">Touchez une campagne pour choisir votre montant et votre rythme.</p>
-            </div>
-            <CampaignList campagnes={campagnes} />
+        <section id="campagnes" className="mx-auto grid max-w-6xl scroll-mt-28 gap-8 px-5 pt-16 sm:px-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:pt-28">
+          <div>
+            <h2 className="font-display text-4xl font-black leading-[1.02] tracking-tight md:text-5xl">Soutenir une campagne</h2>
+            <p className="mt-4 max-w-sm text-lg text-ccr-ink/75">Un projet précis, un montant libre, chaque mois ou une seule fois.</p>
           </div>
+          <CampaignList campagnes={campagnes} />
         </section>
       ) : null}
 
-      {/* Celui qui donne et celui qui reçoit : le passage vers l'aide. */}
-      <section className="bg-ccr-cream">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:py-14">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 md:py-28">
+        <div className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
           <div>
-            <h2 className="font-display text-2xl font-black md:text-3xl">C&rsquo;est vous qui avez besoin d&rsquo;aide ?</h2>
-            <p className="mt-1 text-ccr-ink/75">Dites-le nous, en toute discrétion.</p>
+            <h2 className="font-display text-4xl font-black leading-[1.02] tracking-tight md:text-5xl">Donner autre chose que de l&rsquo;argent</h2>
+            <p className="mt-4 max-w-sm text-lg text-ccr-ink/75">Un sac de riz, une bouteille d&rsquo;huile : l&rsquo;accompagnement social les remet aux familles qui en ont besoin.</p>
+            <a href={NATURE} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex h-14 items-center gap-2 rounded-full bg-ccr-gold px-7 font-bold text-ccr-ink transition-colors hover:bg-ccr-gold-light">
+              <Icon name="whatsapp" className="h-5 w-5" /> Proposer un don
+            </a>
           </div>
-          <Link href="/demande-de-soutien" className="shrink-0 rounded-full border-2 border-ccr-ink px-6 py-3 text-sm font-bold transition-colors hover:bg-ccr-ink hover:text-ccr-cream">Demander un soutien</Link>
+          <ul className="grid grid-cols-3 overflow-hidden rounded-[2rem] bg-white ring-1 ring-ccr-ink/10">
+            {DENREES.map((d, i) => (
+              <li key={d} className={`flex flex-col items-center gap-3 px-2 py-8 text-center sm:py-11 ${i % 3 ? "border-l border-ccr-ink/10" : ""} ${i > 2 ? "border-t border-ccr-ink/10" : ""}`}>
+                <FoodIcon name={d} className="h-14 w-14 text-ccr-ink sm:h-[4.5rem] sm:w-[4.5rem]" />
+                <span className="font-semibold">{d}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-ccr-ink/10 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14 md:py-24">
+          <h2 className="font-display text-4xl font-black leading-[1.02] tracking-tight md:text-5xl">Avant de donner</h2>
+          <div>
+            {QUESTIONS.map((x) => (
+              <details key={x.q} className="group border-b border-ccr-ink/15 first:border-t">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-bold [&::-webkit-details-marker]:hidden">
+                  {x.q}
+                  <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ccr-cream text-xl leading-none transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="max-w-xl pb-6 leading-relaxed text-ccr-ink/80">{x.r}</p>
+              </details>
+            ))}
+            <p className="pt-6 text-ccr-ink/75">
+              C&rsquo;est vous qui avez besoin d&rsquo;aide&nbsp;?{" "}
+              <Link href="/demande-de-soutien" className="font-bold text-ccr-ink underline underline-offset-4 hover:text-ccr-magenta">Demander un soutien</Link>
+            </p>
+          </div>
         </div>
       </section>
     </main>

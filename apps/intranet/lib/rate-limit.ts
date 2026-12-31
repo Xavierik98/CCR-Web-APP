@@ -61,7 +61,7 @@ export async function securityEvent(type: AuthEventType, label: string, opts: { 
         await pushToUsers(admins.map((a) => a.id), {
           title: "Activité suspecte",
           body: `${label}${info.city ? ` · ${info.city}` : ""}${info.country ? ` (${info.country})` : ""}`,
-          href: "/utilisateurs/connexions#securite",
+          kind: "securite", href: "/utilisateurs/connexions#securite",
           tag: key,
         });
       }

@@ -34,7 +34,7 @@ export function Header() {
           />
         </Link>
 
-        <nav className="hidden items-center justify-center gap-6 text-sm font-medium md:flex">
+        <nav className="hidden items-center justify-center gap-6 text-sm font-medium lg:flex">
           {NAV_LINKS.map((link) => (
             <NavLink key={link.href} href={link.href}>
               {link.label}
@@ -45,7 +45,7 @@ export function Header() {
           </NavLink>
         </nav>
 
-        <div className="hidden items-center justify-end gap-3 md:flex">
+        <div className="hidden items-center justify-end gap-3 lg:flex">
           <a
             href={INTRANET_URL}
             className="whitespace-nowrap rounded-full border border-ccr-ink/20 px-5 py-2 text-sm font-semibold transition-colors hover:border-ccr-ink"
@@ -64,7 +64,7 @@ export function Header() {
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 justify-self-end md:hidden">
+        <div className="flex items-center gap-2 justify-self-end lg:hidden">
           <Link
             href="/demande-de-soutien"
             className="btn-aide inline-flex items-center gap-1.5 rounded-full bg-ccr-gold px-3.5 py-2 text-xs font-semibold text-ccr-ink"

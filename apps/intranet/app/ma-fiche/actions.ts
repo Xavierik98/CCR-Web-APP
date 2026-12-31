@@ -133,6 +133,6 @@ export async function submitFiche(formData: FormData) {
       howHeard,
     },
   });
-  await pushToModule("fiches", { title: isNewcomer ? "Nouveau venu : fiche à valider" : "Nouvelle fiche à valider", body: `${firstName} ${lastName}`, href: `/fiches/${fiche.id}`, tag: `fiche:${fiche.id}` });
+  await pushToModule("fiches", { title: isNewcomer ? "Nouveau venu : fiche à valider" : "Nouvelle fiche à valider", body: `${firstName} ${lastName}`, kind: "fiche", href: `/fiches/${fiche.id}`, tag: `fiche:${fiche.id}` });
   redirect(`/ma-fiche?merci=${isNewcomer ? "nouveau" : "1"}`);
 }

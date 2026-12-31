@@ -66,7 +66,7 @@ export async function toggleTask(formData: FormData) {
     // La personne qui l'a confiée est prévenue.
     if (task.createdById && task.createdById !== user.id && !isSharedTask(task.title)) {
       const who = task.assignee.member ? `${task.assignee.member.firstName} ${task.assignee.member.lastName}`.trim() : task.assignee.email;
-      await pushToUsers([task.createdById], { title: "Tâche terminée", body: `${task.title} (${who})`, href: "/taches?vue=faites", tag: `tache:${task.id}` });
+      await pushToUsers([task.createdById], { title: "Tâche terminée", body: `${task.title} (${who})`, kind: "terminee", href: "/taches?vue=faites", tag: `tache:${task.id}` });
     }
   }
   refresh();

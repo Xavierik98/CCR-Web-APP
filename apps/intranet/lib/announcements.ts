@@ -54,7 +54,7 @@ export async function sendDueReminders(now = new Date()) {
           description: [`Prévue le ${when(a.scheduledAt)}, dans le canal d'annonces de la communauté WhatsApp.`, `Détail : /annonces/${a.id}`].join("\n"),
         })),
       });
-      await pushToUsers(ids, { title: "Annonce à publier maintenant", body: a.title, href: `/annonces/${a.id}`, tag: `annonce:${a.id}` });
+      await pushToUsers(ids, { title: "Annonce à publier maintenant", body: a.title, kind: "annonce", href: `/annonces/${a.id}`, tag: `annonce:${a.id}` });
     }
     if (a.repeatWeekly) {
       await prisma.announcement.create({

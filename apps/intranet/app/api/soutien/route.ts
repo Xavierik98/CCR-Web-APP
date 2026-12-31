@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   // Rattachement automatique à la fiche membre quand le téléphone correspond.
   const match = (await findDuplicates({ firstName, lastName, phone: data.phone, email }, undefined, 1))[0];
   const created = await prisma.supportRequest.create({ data: { ...data, memberId: match && match.score >= 10 ? match.member.id : null } });
-  await pushToModule("social", { title: "Nouvelle demande de soutien", body: `${firstName} ${lastName}`, href: `/accompagnement-social/demandes/${created.id}`, tag: `soutien:${created.id}` });
+  await pushToModule("social", { title: "Nouvelle demande de soutien", body: `${firstName} ${lastName}`, kind: "soutien", href: `/accompagnement-social/demandes/${created.id}`, tag: `soutien:${created.id}` });
   await notifySupportRequest(data);
   return Response.json({ ok: true }, { headers });
 }

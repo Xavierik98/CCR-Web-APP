@@ -7,7 +7,7 @@ import { FormSuccess, SiteForm } from "../../../_components/site-form";
 const field =
   "mt-1 w-full rounded-xl border border-ccr-ink/15 bg-ccr-cream/60 px-3 py-2.5 text-sm outline-none transition sm:px-4 sm:py-3 focus:border-ccr-gold focus:bg-white focus:ring-2 focus:ring-ccr-gold/30";
 
-export function PledgeForm({ id, mensuel, nom }: { id: string; mensuel: boolean; nom: string }) {
+export function PledgeForm({ id, mensuel, nom, montant }: { id: string; mensuel: boolean; nom: string; montant?: string }) {
   const [anonyme, setAnonyme] = useState(false);
   return (
     <SiteForm
@@ -52,7 +52,7 @@ export function PledgeForm({ id, mensuel, nom }: { id: string; mensuel: boolean;
           Montant {mensuel ? "par mois" : ""} (MAD)
         </span>
         <div className="relative">
-          <input name="montant" inputMode="decimal" placeholder="Ex. 200" className={`${field} pr-16`} />
+          <input name="montant" defaultValue={montant} inputMode="decimal" placeholder="Ex. 200" className={`${field} pr-16`} />
           <span className="pointer-events-none absolute right-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-ccr-ink/50">MAD</span>
         </div>
         <span className="mt-1 block text-xs text-ccr-ink/50">Facultatif : laissez vide si vous préférez en parler avec la trésorerie.</span>

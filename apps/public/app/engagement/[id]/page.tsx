@@ -12,7 +12,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 // Formulaire d'engagement d'une campagne, envoyé par la trésorerie (lien ou QR code).
-export default async function EngagementPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EngagementPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ montant?: string }> }) {
+  // Montant déjà choisi sur la page « Faire un don ».
+  const choisi = String((await searchParams).montant ?? "");
+  const montant = /^[1-9]\d{0,6}$/.test(choisi) ? choisi : undefined;
   const c = await getCampagne((await params).id);
   if (!c) notFound();
   const media = c.image || c.video;
@@ -46,7 +49,7 @@ export default async function EngagementPage({ params }: { params: Promise<{ id:
               : "Indiquez vos coordonnées et le montant que vous souhaitez donner."}
           </p>
           <div className="mt-5">
-            <PledgeForm id={c.id} mensuel={c.mensuel} nom={c.nom} />
+            <PledgeForm id={c.id} mensuel={c.mensuel} nom={c.nom} montant={montant} />
           </div>
         </div>
         <p className="text-center text-xs text-ccr-ink/50">

@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "./icons";
 
-type LiveItem = { id: string; title: string; body: string; href: string; at: string };
+type LiveItem = { id: string; title: string; body: string; href: string; at: string; kind: string; discret?: boolean };
+type Habitudes = { adapter: boolean; heures: string | null; discretes: string[] };
 
 // --- Petit magasin partagé entre le moteur (une seule instance dans la mise
 // en page) et les cloches (en-tête mobile et barre du haut).
-type State = { items: LiveItem[]; unread: number; sound: boolean; permission: NotificationPermission | "unsupported"; panel: boolean; push: boolean };
-let state: State = { items: [], unread: 0, sound: true, permission: "default", panel: false, push: false };
+type State = { items: LiveItem[]; unread: number; sound: boolean; permission: NotificationPermission | "unsupported"; panel: boolean; push: boolean; habitudes: Habitudes | null };
+let state: State = { items: [], unread: 0, sound: true, permission: "default", panel: false, push: false, habitudes: null };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
@@ -36,6 +37,19 @@ const store = {
     } catch {}
   },
 };
+
+// --- Ce que la sonnerie apprend de la personne (voir lib/habits.ts).
+const HOUR_KEY = "ccr-notif-heure";
+const teach = (body: Record<string, unknown>) =>
+  fetch("/api/notifications/habitudes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => null);
+// Une fois par heure d'utilisation, au plus.
+function noteHour() {
+  const hour = new Date().toISOString().slice(0, 13);
+  if (store.get(HOUR_KEY) === hour) return;
+  store.set(HOUR_KEY, hour);
+  void teach({ quoi: "actif" });
+}
+const opened = (i: LiveItem) => void teach({ quoi: "ouvert", sortes: [i.kind] });
 
 // --- Sonnerie : deux notes douces, générées sans fichier audio. Le
 // navigateur n'autorise le son qu'après un premier toucher ou clic.
@@ -70,7 +84,7 @@ function ring() {
 
 async function systemNotify(item: LiveItem) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const options = { body: item.body, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: item.id, silent: false, data: { href: item.href } };
+  const options = { body: item.body, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", tag: item.id, silent: !!item.discret, data: { href: item.href, kind: item.kind } };
   try {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (reg) return void (await reg.showNotification(item.title, options));
@@ -132,7 +146,10 @@ export function LiveNotifications() {
     });
     if ("Notification" in window && Notification.permission === "granted") void ensurePush();
     // Chaque toucher réveille le son (et pas seulement le premier).
-    const unlock = () => unlockAudio();
+    const unlock = () => {
+      unlockAudio();
+      noteHour();
+    };
     window.addEventListener("pointerdown", unlock, { passive: true });
     window.addEventListener("keydown", unlock);
 
@@ -146,16 +163,18 @@ export function LiveNotifications() {
         idle = res.status === 401;
         if (idle) return;
         if (!res.ok) return;
-        const { items } = (await res.json()) as { items: LiveItem[] };
+        const { items, habitudes } = (await res.json()) as { items: LiveItem[]; habitudes: Habitudes };
         const raw = store.get(SEEN_KEY);
         const seen = new Set<string>(raw ? JSON.parse(raw) : []);
         // Première ouverture sur cet appareil : ce qui existe déjà ne sonne pas.
         const fresh = raw === null ? [] : items.filter((i) => !seen.has(i.id));
         store.set(SEEN_KEY, JSON.stringify([...new Set([...items.map((i) => i.id), ...seen])].slice(0, 300)));
         const lastRead = store.get(READ_KEY) ?? "";
-        set({ items, unread: items.filter((i) => i.at > lastRead).length });
+        set({ items, habitudes, unread: items.filter((i) => i.at > lastRead).length });
         if (fresh.length) {
-          if (state.sound) ring();
+          if (state.sound && fresh.some((i) => !i.discret)) ring();
+          // Avec le push, le serveur a déjà compté l'alerte.
+          if (!state.push) void teach({ quoi: "recu", sortes: [...new Set(fresh.map((i) => i.kind))] });
           setToasts((t) => [...fresh.slice(0, 3), ...t].slice(0, 3));
           // Avec le push, le serveur envoie déjà l'alerte du téléphone.
           if (!state.push && document.visibilityState === "hidden") fresh.slice(0, 3).forEach((i) => void systemNotify(i));
@@ -208,7 +227,10 @@ export function LiveNotifications() {
           <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-ccr-gold to-ccr-gold-light text-ccr-ink">
             <Icon name="bell" className="h-4 w-4" />
           </span>
-          <Link href={t.href} onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))} className="min-w-0 flex-1">
+          <Link href={t.href} onClick={() => {
+              opened(t);
+              setToasts((l) => l.filter((x) => x.id !== t.id));
+            }} className="min-w-0 flex-1">
             <span className="block text-sm font-bold">{t.title}</span>
             <span className="block truncate text-sm text-ccr-ink/65">{t.body}</span>
           </Link>
@@ -251,6 +273,14 @@ export function NotificationBell({ dark = false, nav = false }: { dark?: boolean
       set({ unread: 0 });
     }
     setOpen(!open);
+  };
+  const adapter = (on: boolean) => {
+    if (live.habitudes) set({ habitudes: { ...live.habitudes, adapter: on } });
+    void teach({ quoi: "reglage", adapter: on });
+  };
+  const oublier = () => {
+    set({ habitudes: { adapter: true, heures: null, discretes: [] } });
+    void teach({ quoi: "oublier" });
   };
   const toggleSound = () => {
     unlockAudio();
@@ -306,11 +336,36 @@ export function NotificationBell({ dark = false, nav = false }: { dark?: boolean
           ) : live.permission === "denied" ? (
             <p className="bg-ccr-cream px-4 py-2.5 text-xs text-ccr-ink/70">Alertes du téléphone bloquées : autorisez les notifications de ce site dans les réglages du navigateur.</p>
           ) : null}
-          <ul className="max-h-[60vh] divide-y divide-ccr-ink/5 overflow-y-auto">
+          {live.habitudes ? (
+            <div className="border-b border-ccr-ink/5 px-4 py-3 text-xs text-ccr-ink/75">
+              <label className="flex cursor-pointer items-center justify-between gap-3">
+                <span className="font-semibold text-ccr-ink">S&rsquo;adapter à mes habitudes</span>
+                <input type="checkbox" checked={live.habitudes.adapter} onChange={(e) => adapter(e.target.checked)} className="h-5 w-5 accent-ccr-gold" />
+              </label>
+              {live.habitudes.adapter ? (
+                <>
+                  <p className="mt-1 leading-relaxed">
+                    {live.habitudes.heures ? <>Sonne surtout {live.habitudes.heures}. En dehors, l&rsquo;alerte arrive sans bruit.</> : <>La sonnerie apprend à vous connaître : encore quelques jours. D&rsquo;ici là, tout sonne.</>}
+                    {live.habitudes.discretes.length ? <> Sans bruit aussi, car vous ne les ouvrez pas : {live.habitudes.discretes.join(", ").toLowerCase()}.</> : null}
+                  </p>
+                  <p className="mt-1">
+                    Tâches, demandes d&rsquo;équipe, annonces et sécurité sonnent toujours.{" "}
+                    <button type="button" onClick={oublier} className="font-semibold text-ccr-magenta hover:underline">Tout oublier</button>
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1">Toutes les alertes sonnent, à toute heure.</p>
+              )}
+            </div>
+          ) : null}
+          <ul className="max-h-[45vh] divide-y divide-ccr-ink/5 overflow-y-auto">
             {live.items.length ? (
               live.items.slice(0, 15).map((i) => (
                 <li key={i.id}>
-                  <Link href={i.href} onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-ccr-gold/5">
+                  <Link href={i.href} onClick={() => {
+                    opened(i);
+                    setOpen(false);
+                  }} className="block px-4 py-3 hover:bg-ccr-gold/5">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-sm font-semibold">{i.title}</span>
                       <span className="shrink-0 text-[11px] text-ccr-ink/65">{ago(i.at)}</span>
