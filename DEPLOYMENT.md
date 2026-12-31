@@ -25,6 +25,8 @@ Les valeurs exactes sont dans:
 Le build Vercel ne lance que `prisma generate` : les migrations ne sont pas
 appliquées au déploiement. Les changements de base sont fournis en scripts SQL
 dans `packages/database/scripts/`, à exécuter une fois dans Supabase > SQL Editor.
+Les scripts qui contiennent des noms ou des numéros de membres ne vont jamais dans
+le dépôt : ils restent dans `packages/database/scripts/prive/`, ignoré par Git.
 
 ### 3. Node Version
 

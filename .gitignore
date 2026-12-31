@@ -8,3 +8,8 @@ build
 .env.*.local
 *.tsbuildinfo
 .DS_Store
+
+# Données personnelles : jamais dans le dépôt.
+packages/database/scripts/prive/
+*.xlsx
+*.csv
