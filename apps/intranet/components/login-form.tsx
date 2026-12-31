@@ -1,8 +1,9 @@
 "use client";
 
-import { browserSupportsWebAuthn, platformAuthenticatorIsAvailable, startAuthentication } from "@simplewebauthn/browser";
+import { startAuthentication } from "@simplewebauthn/browser";
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { faceAvailable } from "@/lib/face-available";
 import { authButton, authInput, authLabel } from "./auth-card";
 import { FaceScan, type ScanState } from "./face-scan";
 import { Splash } from "./splash";
@@ -109,8 +110,7 @@ export function LoginForm({ action }: { action: (formData: FormData) => Promise<
 
   useEffect(() => {
     setKnown(remembered());
-    if (!browserSupportsWebAuthn()) return;
-    platformAuthenticatorIsAvailable()
+    faceAvailable()
       .then(setCanFace)
       .catch(() => setCanFace(false));
   }, []);

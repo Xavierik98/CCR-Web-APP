@@ -1,8 +1,9 @@
 "use client";
 
-import { browserSupportsWebAuthn, platformAuthenticatorIsAvailable, startRegistration } from "@simplewebauthn/browser";
+import { startRegistration } from "@simplewebauthn/browser";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { faceAvailable } from "@/lib/face-available";
 import { FaceScan, type ScanState } from "./face-scan";
 
 const REMEMBER_KEY = "ccr-faceid";
@@ -32,8 +33,7 @@ export function PasskeySetup({ variant = "card" }: { variant?: "card" | "button"
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!browserSupportsWebAuthn()) return;
-    platformAuthenticatorIsAvailable()
+    faceAvailable()
       .then((ok) => {
         setSupported(ok);
         const later = Number(read(DISMISS_KEY) ?? 0);
@@ -81,7 +81,7 @@ export function PasskeySetup({ variant = "card" }: { variant?: "card" | "button"
   };
 
   if (!supported) {
-    return variant === "button" ? <p className="text-sm text-ccr-ink/70">Cet appareil ou ce navigateur ne propose pas Face ID ni l&rsquo;empreinte pour les sites web.</p> : null;
+    return variant === "button" ? <p className="text-sm text-ccr-ink/70">Cet appareil ou ce navigateur ne propose pas Face ID ni l&rsquo;empreinte. Il faut un iPhone avec iOS 16 ou plus, ou un Android 9 ou plus avec Chrome à jour, et ouvrir l&rsquo;intranet dans Safari ou Chrome, pas depuis WhatsApp. Le mot de passe fonctionne toujours.</p> : null;
   }
   if (hidden && variant === "card") return null;
 
