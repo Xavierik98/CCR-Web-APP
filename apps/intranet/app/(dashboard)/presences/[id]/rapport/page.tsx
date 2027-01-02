@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAccess } from "@/lib/auth";
+import { requireAttendance } from "@/lib/children";
 import { loadAttendanceReport } from "@/lib/attendance-report";
 import { formatDate } from "@/lib/labels";
 import { PrintButton } from "./print-button";
 
 // Rapport imprimable (ou enregistrable en PDF depuis la fenêtre d'impression).
 export default async function RapportPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAccess("presences");
+  await requireAttendance("reports");
   const { id } = await params;
   const report = await loadAttendanceReport(id);
   if (!report) notFound();

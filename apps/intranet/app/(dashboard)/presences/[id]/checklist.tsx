@@ -29,12 +29,14 @@ export function Checklist({
   rows,
   onlineWithoutName,
   editable,
+  reports,
 }: {
   eventId: string;
   eventLabel: string;
   rows: Row[];
   onlineWithoutName: number;
   editable: boolean;
+  reports: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [only, setOnly] = useState<Category | "ALL">("ALL");
@@ -324,12 +326,16 @@ export function Checklist({
             >
               {copied ? "Rapport copié" : "Copier pour WhatsApp"}
             </button>
+            {reports ? (
+              <>
             <a href={`/presences/${eventId}/export`} className="rounded-full border border-ccr-ink/20 px-5 py-2 text-sm font-semibold hover:border-ccr-ink">
               Exporter en Excel
             </a>
             <a href={`/presences/${eventId}/rapport`} className="rounded-full bg-ccr-gold px-5 py-2 text-sm font-semibold text-ccr-ink hover:bg-ccr-gold-light">
               Générer le rapport (PDF)
             </a>
+              </>
+            ) : null}
           </div>
         </div>
       </section>

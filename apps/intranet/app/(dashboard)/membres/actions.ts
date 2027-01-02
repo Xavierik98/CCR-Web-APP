@@ -13,6 +13,7 @@ import { requireAccess } from "@/lib/auth";
 import { closePersonTasks } from "@/lib/task-links";
 import { PROFESSIONAL_LABELS, STATUS_LABELS, oneOf } from "@/lib/labels";
 import { assignFollowUp } from "@/lib/follow-up";
+import { cleanRole, isDerivedFunction, withPosts } from "@/lib/posts";
 import { checkField } from "@ccr/ui/src/validation";
 import { attachChildToEcodim, categoryFromTitle, findDuplicates, findSamePerson, mergeMembers, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 
@@ -23,7 +24,7 @@ function readFunctions(formData: FormData) {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  return [...new Set([...checked, ...free])];
+  return [...new Set([...checked, ...free])].filter((f) => !isDerivedFunction(f));
 }
 
 export async function mergeInto(formData: FormData) {
@@ -108,6 +109,13 @@ export async function saveMember(formData: FormData) {
     if (dup) redirect(`/membres/${dup.member.id}?doublon=1`);
   }
 
+  // Les fonctions liées à un poste ne se cochent pas : elles suivent le rôle
+  // dans le département et restent telles quelles ici.
+  if (id && !isChild) {
+    const cur = await prisma.member.findUnique({ where: { id }, select: { functions: true } });
+    data.functions = [...data.functions, ...(cur?.functions.filter(isDerivedFunction) ?? [])];
+  }
+
   const member = id
     ? await prisma.member.update({ where: { id }, data })
     : await prisma.member.create({ data });
@@ -140,14 +148,18 @@ export async function addMembership(formData: FormData) {
   const memberId = String(formData.get("memberId"));
   const departmentId = String(formData.get("departmentId") ?? "");
   if (!departmentId) redirect(`/membres/${memberId}`);
-  const role = text(formData, "role");
+  const dept = await prisma.department.findUnique({ where: { id: departmentId }, select: { name: true } });
+  if (!dept) redirect(`/membres/${memberId}`);
+  const role = cleanRole(dept!.name, text(formData, "role"));
   const belongs = formData.get("belongs") === "on";
   const serves = formData.get("serves") === "on";
-  const ms = await prisma.departmentMembership.upsert({
-    where: { memberId_departmentId: { memberId, departmentId } },
-    create: { memberId, departmentId, role, belongs, serves },
-    update: { role, belongs, serves },
-  });
+  const ms = await withPosts([memberId], () =>
+    prisma.departmentMembership.upsert({
+      where: { memberId_departmentId: { memberId, departmentId } },
+      create: { memberId, departmentId, role, belongs, serves },
+      update: { role, belongs, serves },
+    }),
+  );
   // Un seul département d'appartenance par personne.
   if (belongs) await prisma.departmentMembership.updateMany({ where: { memberId, belongs: true, NOT: { id: ms.id } }, data: { belongs: false } });
   revalidatePath(`/membres/${memberId}`);
@@ -158,7 +170,8 @@ export async function removeMembership(formData: FormData) {
   await requireAccess("membres", "edit");
   const id = String(formData.get("id"));
   const memberId = String(formData.get("memberId"));
-  await prisma.departmentMembership.deleteMany({ where: { id } });
+  const ms = await prisma.departmentMembership.findUnique({ where: { id }, select: { memberId: true } });
+  await withPosts([ms?.memberId], () => prisma.departmentMembership.deleteMany({ where: { id } }));
   revalidatePath(`/membres/${memberId}`);
   redirect(`/membres/${memberId}`);
 }

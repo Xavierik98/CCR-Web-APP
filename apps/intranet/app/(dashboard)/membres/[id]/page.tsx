@@ -1,6 +1,8 @@
 import { NATIONALITIES } from "@/lib/nationalities";
 import { prisma } from "@ccr/database";
 import { QuartierField } from "@ccr/ui/src/quartier-field";
+import { DepartmentRoleFields } from "@/components/department-role-fields";
+import { isDerivedFunction } from "@/lib/posts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckedField } from "@ccr/ui/src/checked-field";
@@ -71,7 +73,8 @@ export default async function MembrePage({
         select: { id: true, firstName: true, lastName: true },
       })
     : [];
-  const customFunctions = member?.functions.filter((f) => !CHURCH_FUNCTIONS.includes(f)) ?? [];
+  const customFunctions = member?.functions.filter((f) => !CHURCH_FUNCTIONS.includes(f) && !isDerivedFunction(f)) ?? [];
+  const posts = member?.functions.filter(isDerivedFunction) ?? [];
   const retour = member ? `/membres/${member.id}` : "/membres";
 
   return (
@@ -167,7 +170,7 @@ export default async function MembrePage({
               <div className="si-adulte sm:col-span-2">
                 <p className="text-sm font-semibold">Fonctions et responsabilités</p>
                 <div className="mt-2 grid gap-1 sm:grid-cols-2">
-                  {CHURCH_FUNCTIONS.map((f) => (
+                  {CHURCH_FUNCTIONS.filter((f) => !isDerivedFunction(f)).map((f) => (
                     <label key={f} className="flex items-center gap-2 text-sm">
                       <input
                         type="checkbox"
@@ -187,6 +190,12 @@ export default async function MembrePage({
                   placeholder="Autres fonctions, séparées par des virgules"
                   className="mt-3"
                 />
+                {member ? (
+                  <p className="mt-3 rounded-xl bg-ccr-gold/10 px-3 py-2 text-xs text-ccr-ink/75">
+                    <span className="font-semibold text-ccr-ink">Poste : {posts.length ? posts.join(", ") : "aucun"}.</span>{" "}
+                    Responsable, adjoint ou responsable de groupe se règlent dans « Départements » : la fiche, le badge, le site et les accès suivent tout seuls.
+                  </p>
+                ) : null}
               </div>
 
               <div className="sm:col-span-2">
@@ -242,13 +251,12 @@ export default async function MembrePage({
               {editable ? (
                 <form action={addMembership} className="mt-4 space-y-2 border-t border-ccr-ink/10 pt-4">
                   <input type="hidden" name="memberId" value={member.id} />
-                  <Select aria-label="Département" name="departmentId" empty="Ajouter à un département…" options={departments.map((d) => [d.id, d.name])} />
-                  <Input aria-label="Rôle" name="role" placeholder="Rôle dans le département (facultatif)" />
+                  <DepartmentRoleFields departments={departments.map((d) => ({ id: d.id, name: d.name }))} />
                   <div className="flex flex-wrap gap-4 text-sm">
                     <label className="flex items-center gap-2"><input type="checkbox" name="belongs" className="h-4 w-4 accent-ccr-gold" /> Département d&rsquo;appartenance</label>
                     <label className="flex items-center gap-2"><input type="checkbox" name="serves" defaultChecked className="h-4 w-4 accent-ccr-gold" /> Y sert comme ouvrier</label>
                   </div>
-                  <Button type="submit" variant="secondary">Ajouter</Button>
+                  <Button type="submit" variant="secondary">Enregistrer le poste</Button>
                 </form>
               ) : null}
             </Card>

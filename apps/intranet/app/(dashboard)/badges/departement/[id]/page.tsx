@@ -5,7 +5,7 @@ import { BadgeBack, BadgeFront } from "@/components/badge-card";
 import { PrintButton } from "@/components/print-button";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { buildBadge } from "@/lib/badges";
+import { buildBadge, numberBadges } from "@/lib/badges";
 import { canManageDepartment } from "@/lib/department-programme";
 import { PhotoQuick } from "@/components/photo-quick";
 import { setMemberPhoto } from "../../actions";
@@ -24,6 +24,7 @@ export default async function DepartmentBadgesPage({ params }: { params: Promise
     include: { memberships: { where: { member: { membershipStatus: "ACTIVE", ...NOT_CHILD } }, select: { id: true }, orderBy: { member: { firstName: "asc" } } } },
   });
   if (!dept) notFound();
+  await numberBadges(dept.id, dept.memberships.map((m) => m.id));
   const badges = (await Promise.all(dept.memberships.map(async (m) => {
     const b = await buildBadge(m.id);
     return b ? { ...b, membershipId: m.id } : null;

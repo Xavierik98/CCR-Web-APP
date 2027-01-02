@@ -9,12 +9,15 @@ import { closePersonTasks } from "@/lib/task-links";
 import { DAYS, EVENT_TYPES, canManageDepartment } from "@/lib/department-programme";
 import { canAnswerJoin, JOIN_SUBJECT } from "@/lib/join-requests";
 import { findSamePerson } from "@/lib/members";
+import { cleanRole, withPosts } from "@/lib/posts";
 import { canManageAnnouncements } from "@/lib/announcements";
 
 function text(formData: FormData, key: string) {
   const v = String(formData.get(key) ?? "").trim();
   return v === "" ? null : v;
 }
+
+const departmentName = async (id: string) => (await prisma.department.findUnique({ where: { id }, select: { name: true } }))?.name ?? "";
 
 // Responsable du département ou rôle avec droit d'écriture.
 async function requireManager(departmentId: string) {
@@ -38,7 +41,10 @@ export async function saveDepartment(formData: FormData) {
 
 export async function deleteDepartment(formData: FormData) {
   await requireAccess("departements", "edit");
-  await prisma.department.deleteMany({ where: { id: String(formData.get("id")) } });
+  const id = String(formData.get("id"));
+  const team = await prisma.departmentMembership.findMany({ where: { departmentId: id, role: { not: null } }, select: { memberId: true } });
+  const chiefs = await prisma.departmentSubgroup.findMany({ where: { departmentId: id }, select: { leaderMemberId: true } });
+  await withPosts([...team.map((t) => t.memberId), ...chiefs.map((c) => c.leaderMemberId)], () => prisma.department.deleteMany({ where: { id } }));
   revalidatePath("/departements");
   redirect("/departements");
 }
@@ -48,12 +54,14 @@ export async function addDepartmentMember(formData: FormData) {
   await requireManager(departmentId);
   const memberId = text(formData, "memberId");
   if (memberId) {
-    const role = text(formData, "role");
-    await prisma.departmentMembership.upsert({
-      where: { memberId_departmentId: { memberId, departmentId } },
-      create: { memberId, departmentId, role },
-      update: { role },
-    });
+    const role = cleanRole(await departmentName(departmentId), text(formData, "role"));
+    await withPosts([memberId], () =>
+      prisma.departmentMembership.upsert({
+        where: { memberId_departmentId: { memberId, departmentId } },
+        create: { memberId, departmentId, role },
+        update: { role },
+      }),
+    );
   }
   revalidatePath(`/departements/${departmentId}`);
   redirect(`/departements/${departmentId}?enregistre=1`);
@@ -63,10 +71,10 @@ export async function updateMembershipRole(formData: FormData) {
   const id = String(formData.get("id"));
   const current = await prisma.departmentMembership.findUniqueOrThrow({ where: { id } });
   await requireManager(current.departmentId);
-  const ms = await prisma.departmentMembership.update({
-    where: { id },
-    data: { role: text(formData, "role") },
-  });
+  const role = cleanRole(await departmentName(current.departmentId), text(formData, "role"));
+  const ms = await withPosts([current.memberId], () => prisma.departmentMembership.update({ where: { id }, data: { role } }));
+  revalidatePath(`/membres/${current.memberId}`);
+  revalidatePath("/badges");
   revalidatePath(`/departements/${ms.departmentId}`);
   redirect(`/departements/${ms.departmentId}?enregistre=1`);
 }
@@ -75,7 +83,7 @@ export async function removeDepartmentMember(formData: FormData) {
   const id = String(formData.get("id"));
   const current = await prisma.departmentMembership.findUniqueOrThrow({ where: { id } });
   await requireManager(current.departmentId);
-  const ms = await prisma.departmentMembership.delete({ where: { id } });
+  const ms = await withPosts([current.memberId], () => prisma.departmentMembership.delete({ where: { id } }));
   revalidatePath(`/departements/${ms.departmentId}`);
   redirect(`/departements/${ms.departmentId}`);
 }

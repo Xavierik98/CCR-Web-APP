@@ -6,6 +6,7 @@ import { canEdit, requireUser } from "@/lib/auth";
 import { badgeCode, badgeTheme, myMemberships } from "@/lib/badges";
 import { NOT_CHILD } from "@/lib/follow-up";
 import { fullName } from "@/lib/labels";
+import { LEAD_ROLE } from "@/lib/posts";
 import { setMemberPhoto } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function BadgesPage() {
   const led = seesAll
     ? undefined
     : account?.memberId
-      ? (await prisma.departmentMembership.findMany({ where: { memberId: account.memberId, role: { startsWith: "Responsable" } }, select: { departmentId: true } })).map((r) => r.departmentId)
+      ? (await prisma.departmentMembership.findMany({ where: { memberId: account.memberId, ...LEAD_ROLE }, select: { departmentId: true } })).map((r) => r.departmentId)
       : [];
   const departments = await prisma.department.findMany({
     where: led === undefined ? {} : { id: { in: led } },

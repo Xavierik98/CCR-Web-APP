@@ -1,4 +1,5 @@
-import { canView, getVerifiedUser } from "@/lib/auth";
+import { getVerifiedUser } from "@/lib/auth";
+import { attendanceScope } from "@/lib/children";
 import { loadAttendanceReport } from "@/lib/attendance-report";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ const cell = (v: string) => (/[";\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 // Excel en français) : résumé puis liste nominative présents / absents.
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getVerifiedUser();
-  if (!user || !canView(user.role, "presences")) return new Response("Accès refusé", { status: 403 });
+  if (!user || !(await attendanceScope(user)).reports) return new Response("Accès refusé", { status: 403 });
   const { id } = await params;
   const report = await loadAttendanceReport(id);
   if (!report) return new Response("Introuvable", { status: 404 });

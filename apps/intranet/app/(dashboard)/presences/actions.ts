@@ -3,8 +3,8 @@
 import { prisma, type MemberCategory } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAccess, requireUser } from "@/lib/auth";
-import { attendanceScope } from "@/lib/children";
+import { requireUser } from "@/lib/auth";
+import { attendanceScope, requireAttendance } from "@/lib/children";
 import { isAttendanceLocked, isPastDay } from "@/lib/attendance-lock";
 import { ensureOnlineMethod } from "@/lib/online-presence";
 import { eventReport } from "@/lib/pastor-report";
@@ -64,7 +64,7 @@ export async function openSunday(formData: FormData) {
 
 // Rassemblement ou événement exceptionnel, en dehors du dimanche.
 export async function createEvent(formData: FormData) {
-  const user = await requireAccess("presences", "edit");
+  const user = await requireAttendance("manage");
   const title = String(formData.get("title") ?? "").trim() || "Rassemblement exceptionnel";
   const day = String(formData.get("date") ?? "");
   const time = String(formData.get("time") ?? "19:30");
@@ -121,6 +121,7 @@ export async function classifyMany(eventId: string, items: { id: string; categor
 
 export async function deleteEvent(formData: FormData) {
   const id = String(formData.get("id"));
+  await requireAttendance("manage");
   await requireOpenEvent(id);
   await prisma.serviceEvent.deleteMany({ where: { id } });
   revalidatePath("/presences");
@@ -131,6 +132,7 @@ export async function deleteEvent(formData: FormData) {
 // personnes pointées « en ligne »).
 export async function setOnlineCount(formData: FormData) {
   const id = String(formData.get("eventId"));
+  await requireAttendance("manage");
   await requireOpenEvent(id);
   const raw = String(formData.get("onlineCount") ?? "").trim();
   const n = raw === "" ? null : Math.max(0, Math.floor(Number(raw)));
@@ -141,7 +143,7 @@ export async function setOnlineCount(formData: FormData) {
 
 // Envoi immédiat du rapport au pasteur par le service WhatsApp configuré.
 export async function sendPastorReportNow(formData: FormData) {
-  await requireAccess("presences", "edit");
+  await requireAttendance("manage");
   const id = String(formData.get("eventId"));
   const report = await eventReport(id);
   if (!report) redirect("/presences");
@@ -153,7 +155,7 @@ export async function sendPastorReportNow(formData: FormData) {
 
 // Rapport envoyé à la main (bouton qui ouvre WhatsApp) : on le note.
 export async function markReportSent(eventId: string) {
-  await requireAccess("presences", "edit");
+  await requireAttendance("manage");
   await prisma.serviceEvent.update({ where: { id: eventId }, data: { attendanceReportSentAt: new Date() } });
   revalidatePath(`/presences/${eventId}`);
 }

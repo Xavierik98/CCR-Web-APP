@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { addDeclaredChildren, attachChildToEcodim, categoryFromTitle, findDuplicates, findSamePerson, storeFirstName, storeLastName, storePhone } from "@/lib/members";
 import { assignFollowUp } from "@/lib/follow-up";
+import { withPosts } from "@/lib/posts";
 import { askSubgroupLeadersToIntegrate } from "@/lib/subgroups";
 
 // Champs qu'une fiche peut écrire sur un membre.
@@ -133,7 +134,7 @@ export async function mergeSubmission(formData: FormData) {
   await claim(id, "MERGED", user.email);
   await orRelease(id, async () => {
     await prisma.member.update({ where: { id: memberId }, data });
-    if (apply.has("departments")) await applyDepartments(memberId, departmentsOf(sub.departments), user.id);
+    if (apply.has("departments")) await withPosts([memberId], () => applyDepartments(memberId, departmentsOf(sub.departments), user.id));
     await applyResidency(memberId, sub);
     await addDeclaredChildren({ id: memberId, lastName: (data.lastName as string | undefined) ?? member.lastName }, sub.children);
     await prisma.memberSubmission.update({ where: { id }, data: { memberId } });
@@ -186,7 +187,7 @@ export async function createFromSubmission(formData: FormData) {
             .join("\n\n") || null,
       },
     });
-    await applyDepartments(member.id, departmentsOf(sub.departments), user.id);
+    await withPosts([member.id], () => applyDepartments(member.id, departmentsOf(sub.departments), user.id));
     await applyResidency(member.id, sub);
     if (!isChild) await addDeclaredChildren(member, sub.children);
     await prisma.memberSubmission.update({ where: { id }, data: { memberId: member.id } });

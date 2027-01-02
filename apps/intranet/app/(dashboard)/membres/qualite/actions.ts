@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { mergeMembers } from "@/lib/members";
+import { levelOf, syncPosts, withPosts } from "@/lib/posts";
 import { findAllDuplicates, findFixes, ignorePair } from "@/lib/quality";
 
 const PAGE = "/membres/qualite";
@@ -55,6 +56,45 @@ export async function mergeAllSure() {
     if (merged === before) break;
   }
   done(`fusion=${merged}`);
+}
+
+// Postes : les fiches reprennent le rôle réel de chacun dans son département.
+export async function applyPosts() {
+  await requireAccess("membres", "edit");
+  await requireAccess("departements", "edit");
+  const n = await syncPosts();
+  revalidatePath("/departements");
+  revalidatePath("/badges");
+  done(`postes=${n}#postes`);
+}
+
+// Une fiche annonce une responsabilité qu'aucun département ne connaît : on
+// nomme la personne dans le bon département, ou on retire la mention.
+export async function settlePost(formData: FormData) {
+  await requireAccess("membres", "edit");
+  await requireAccess("departements", "edit");
+  const memberId = String(formData.get("memberId") ?? "");
+  const claim = String(formData.get("claim") ?? "");
+  const member = await prisma.member.findUnique({ where: { id: memberId }, select: { functions: true } });
+  if (!member?.functions.includes(claim)) done("postes=0#postes");
+  if (formData.get("choix") === "nommer") {
+    const departmentId = String(formData.get("departmentId") ?? "");
+    const level = levelOf(claim);
+    if (level === "member" || !(await prisma.department.findUnique({ where: { id: departmentId }, select: { id: true } }))) done("erreur=departement#postes");
+    const role = level === "lead" ? "Responsable" : "Adjoint";
+    await withPosts([memberId], () =>
+      prisma.departmentMembership.upsert({
+        where: { memberId_departmentId: { memberId, departmentId } },
+        create: { memberId, departmentId, role, serves: true },
+        update: { role },
+      }),
+    );
+  } else {
+    await prisma.member.update({ where: { id: memberId }, data: { functions: member!.functions.filter((f) => f !== claim) } });
+  }
+  revalidatePath("/departements");
+  revalidatePath("/badges");
+  done("postes=1#postes");
 }
 
 export async function applyFixes() {

@@ -5,7 +5,8 @@ import { Badge, Card, Notice, PageHeader } from "@/components/ui";
 import { requireAccess } from "@/lib/auth";
 import { CATEGORY_LABELS, formatDate, fullName } from "@/lib/labels";
 import { findAllDuplicates, findFixes, type Fiche, type Pair } from "@/lib/quality";
-import { applyFixes, mergeAllSure, mergePair, notDuplicates } from "./actions";
+import { findPostGaps } from "@/lib/posts";
+import { applyFixes, applyPosts, mergeAllSure, mergePair, notDuplicates, settlePost } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,6 +14,7 @@ export const maxDuration = 60;
 const ERREURS: Record<string, string> = {
   absente: "Une de ces fiches a déjà été fusionnée ou supprimée.",
   comptes: "Ces deux fiches ont chacune un accès à l'intranet : retirez d'abord l'accès de trop, puis fusionnez.",
+  departement: "Choisissez le département où cette personne sert.",
   droit: "La fusion groupée est réservée au super administrateur.",
 };
 const SHOWN = 40;
@@ -50,19 +52,70 @@ function PairRow({ p }: { p: Pair }) {
   );
 }
 
-export default async function QualitePage({ searchParams }: { searchParams: Promise<{ fusion?: string; ignore?: string; corrige?: string; erreur?: string }> }) {
+export default async function QualitePage({ searchParams }: { searchParams: Promise<{ fusion?: string; ignore?: string; corrige?: string; postes?: string; erreur?: string }> }) {
   const user = await requireAccess("membres", "edit");
-  const { fusion, ignore, corrige, erreur } = await searchParams;
-  const [pairs, fixes] = await Promise.all([findAllDuplicates(), findFixes()]);
+  const { fusion, ignore, corrige, postes, erreur } = await searchParams;
+  const [pairs, fixes, posts] = await Promise.all([findAllDuplicates(), findFixes(), findPostGaps()]);
+  const auto = posts.missing.length + posts.roles.length;
   const sure = pairs.filter((p) => p.sure);
   const maybe = pairs.filter((p) => !p.sure);
   return (
     <>
-      <PageHeader title="Qualité des fiches" subtitle="Doublons à fusionner et écritures à harmoniser. Rien ne change sans votre validation." back={{ href: "/membres", label: "Membres" }} />
+      <PageHeader title="Qualité des fiches" subtitle="Postes à accorder, doublons à fusionner et écritures à harmoniser. Aucune fusion sans votre validation." back={{ href: "/membres", label: "Membres" }} />
       {fusion ? <Notice>{Number(fusion) > 1 ? `${Number(fusion)} doublons fusionnés.` : Number(fusion) === 1 ? "Doublon fusionné." : "Aucun doublon fusionné."} Présences, départements, enfants et engagements ont été regroupés.</Notice> : null}
       {ignore ? <Notice>C&rsquo;est noté : ces deux personnes ne seront plus proposées.</Notice> : null}
       {corrige ? <Notice>{Number(corrige) || 0} fiche(s) harmonisée(s).</Notice> : null}
+      {postes !== undefined ? <Notice>{Number(postes) ? "Postes et responsabilités mis à jour partout." : "Tout était déjà à jour."}</Notice> : null}
       {erreur && ERREURS[erreur] ? <Notice tone="magenta">{ERREURS[erreur]}</Notice> : null}
+
+      <Card className="mb-5">
+        <span id="postes" className="block scroll-mt-24" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-bold">Postes et responsabilités : {posts.gaps.length + auto}</h2>
+            <p className="text-sm text-ccr-ink/65">Le poste dans le département fait foi : la fiche, le badge, le site et les accès le suivent. Ce qui ne demande aucun choix est aussi accordé tout seul chaque matin.</p>
+          </div>
+          {auto ? (
+            <form action={applyPosts}>
+              <SubmitButton className="rounded-full bg-ccr-ink px-5 py-2.5 text-sm font-semibold text-ccr-cream" pendingLabel="Mise à jour…">Accorder {auto} fiche{auto > 1 ? "s" : ""}</SubmitButton>
+            </form>
+          ) : null}
+        </div>
+        {posts.gaps.length ? (
+          <ul className="mt-3 divide-y divide-ccr-ink/10">
+            {posts.gaps.map((g) => (
+              <li key={`${g.memberId}-${g.claim}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
+                <span className="min-w-0 flex-1 basis-64">
+                  <Link href={`/membres/${g.memberId}`} className="font-semibold hover:text-ccr-magenta">{g.name}</Link>
+                  <span className="block text-xs text-ccr-ink/70">
+                    Sa fiche dit « {g.claim} », {g.departments.length ? `mais son poste est : ${g.departments.map((d) => `${d.role ?? "Membre"} (${d.name})`).join(", ")}.` : "mais il ou elle n'est dans aucun département."}
+                  </span>
+                </span>
+                {g.level ? (
+                  <form action={settlePost} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="memberId" value={g.memberId} />
+                    <input type="hidden" name="claim" value={g.claim} />
+                    <input type="hidden" name="choix" value="nommer" />
+                      <select name="departmentId" aria-label={`Département de ${g.name}`} defaultValue={g.departmentId ?? ""} className="rounded-xl border border-ccr-ink/15 bg-white px-3 py-2 text-sm">
+                        <option value="">Choisir le département…</option>
+                        {posts.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                      </select>
+                      <button type="submit" className="rounded-full bg-ccr-gold px-4 py-2 text-xs font-semibold text-ccr-ink">Nommer {g.level === "lead" ? "responsable" : "adjoint(e)"}</button>
+                  </form>
+                ) : null}
+                <form action={settlePost}>
+                  <input type="hidden" name="memberId" value={g.memberId} />
+                  <input type="hidden" name="claim" value={g.claim} />
+                  <input type="hidden" name="choix" value="retirer" />
+                  <button type="submit" className="rounded-full px-3 py-2 text-xs font-semibold text-ccr-ink/70 hover:text-ccr-magenta">Retirer la mention</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-ccr-ink/70">{auto ? "Un clic suffit, aucun choix à faire." : "Tous les postes sont accordés."}</p>
+        )}
+      </Card>
 
       <Card className="mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

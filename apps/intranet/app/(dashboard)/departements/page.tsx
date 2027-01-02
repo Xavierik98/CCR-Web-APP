@@ -4,6 +4,7 @@ import { Button, ButtonLink, Card, Input, PageHeader } from "@/components/ui";
 import { canEdit, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
 import { visibleDepartmentIds } from "@/lib/department-programme";
+import { LEAD_ROLE } from "@/lib/posts";
 import { saveDepartment, saveGroup } from "./actions";
 
 const NOUVEAU_DEPUIS_JOURS = 90;
@@ -28,7 +29,7 @@ export default async function DepartementsPage() {
       orderBy: { name: "asc" },
       include: {
         _count: { select: { memberships: true } },
-        memberships: { where: { role: { startsWith: "Responsable" } }, include: { member: true }, take: 2 },
+        memberships: { where: LEAD_ROLE, include: { member: true }, take: 2 },
       },
     }),
     prisma.group.findMany({

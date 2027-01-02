@@ -5,7 +5,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { Notice } from "@/components/ui";
-import { canEdit, canView, getDisplayName, requireUser } from "@/lib/auth";
+import { canEdit, canOpen, canView, getDisplayName, requireUser } from "@/lib/auth";
+import { attendanceScope } from "@/lib/children";
+import { LEAD_ROLE } from "@/lib/posts";
 import { JoinNotice, JoinRequests } from "@/components/join-requests";
 import { joinRequests, ledDepartments } from "@/lib/join-requests";
 import { duplicateCounts } from "@/lib/quality";
@@ -89,10 +91,11 @@ export default async function TableauDeBordPage({
 }) {
   const user = await requireUser();
   const { erreur, demande } = await searchParams;
+  const attendance = await attendanceScope(user);
   const see = {
     membres: canView(user.role, "membres"),
-    presences: canView(user.role, "presences"),
-    departements: canView(user.role, "departements"),
+    presences: attendance.view && !attendance.childrenOnly,
+    departements: await canOpen(user, "departements"),
     collecte: canView(user.role, "collecte"),
     actualites: canView(user.role, "actualites"),
     fiches: canView(user.role, "fiches"),
@@ -108,7 +111,7 @@ export default async function TableauDeBordPage({
       include: {
         _count: { select: { memberships: true } },
         memberships: {
-          where: { role: { contains: "resp", mode: "insensitive" } },
+          where: LEAD_ROLE,
           include: { member: { select: { id: true, firstName: true, lastName: true } } },
         },
       },
@@ -135,8 +138,9 @@ export default async function TableauDeBordPage({
   const stockBas = canEdit(user.role, "social") ? await lowStockItems() : [];
   // États de besoin : à valider (pasteur, trésorerie) ou ceux de mes départements.
   const besoinsDecider = canEdit(user.role, "besoins");
-  const mesDepartements = canView(user.role, "besoins") ? await departmentsFor(user) : [];
-  const besoins = canView(user.role, "besoins")
+  const voitBesoins = await canOpen(user, "besoins");
+  const mesDepartements = voitBesoins ? await departmentsFor(user) : [];
+  const besoins = voitBesoins
     ? await prisma.needsStatement.findMany({
         where: besoinsDecider || ["ADMIN", "SECRETARY"].includes(user.role)
           ? { status: { in: ["SUBMITTED", "APPROVED", "PARTIAL"] } }
@@ -345,7 +349,7 @@ export default async function TableauDeBordPage({
         </Link>
       ) : null}
 
-      {canView(user.role, "besoins") && (besoins.length > 0 || mesDepartements.length > 0) ? (
+      {voitBesoins && (besoins.length > 0 || mesDepartements.length > 0) ? (
         <section className="mb-6 rounded-2xl border border-ccr-ink/[0.06] bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-display text-lg font-bold">
@@ -502,7 +506,7 @@ export default async function TableauDeBordPage({
               "aucun rassemblement enregistré"
             )
           }
-          href={see.presences ? "/presences/statistiques" : undefined}
+          href={attendance.reports ? "/presences/statistiques" : attendance.view ? "/presences" : undefined}
         />
         {see.fiches ? (
           <StatCard icon="inbox" tone="magenta" label="Fiches à valider" value={fichesEnAttente} hint="envoyées par les membres" href="/fiches" />

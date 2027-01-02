@@ -61,10 +61,15 @@ body {
   }
 }
 
-/* Badges : 320 × 507 px à l'écran, format carte CR80 (54 × 85,6 mm) à l'impression. */
+/* Badges : 320 × 507 px à l'écran, format carte CR80 (54 × 85,6 mm) à
+   l'impression. Les fonds sont des dessins (SVG), donc imprimés même quand le
+   navigateur a la case « arrière-plans » décochée. */
 .ccr-badge {
   width: 320px;
   height: 507px;
+}
+.ccr-badge,
+.ccr-badge * {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -72,6 +77,10 @@ body {
   .ccr-badge {
     zoom: 0.6375;
     box-shadow: none !important;
+  }
+  .ccr-badge * {
+    text-shadow: none !important;
+    filter: none !important;
   }
   .ccr-badge-sheet {
     break-inside: avoid;

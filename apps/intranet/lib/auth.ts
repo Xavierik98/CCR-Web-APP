@@ -2,6 +2,7 @@ import { prisma, type Role } from "@ccr/database";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { sessionIdFromToken, trackActivity } from "./audit";
+import { keepFormerAttendanceRole, leadsDepartment } from "./posts";
 import { createSupabaseServerClient } from "./supabase";
 
 // verified : session ouverte par la procédure complète (mot de passe puis
@@ -17,7 +18,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const { data } = await supabase.auth.getUser();
   const email = data.user?.email?.toLowerCase();
   if (!email) return null;
-  const user = await prisma.user.findUnique({ where: { email } });
+  let user = await prisma.user.findUnique({ where: { email } });
+  if (user?.role === "ATTENDANCE_MANAGER") {
+    await keepFormerAttendanceRole();
+    user = await prisma.user.findUnique({ where: { email } });
+  }
   if (!user) return null;
   const { data: session } = await supabase.auth.getSession();
   const sessionId = sessionIdFromToken(session.session?.access_token);
@@ -69,7 +74,10 @@ const MATRIX: Record<Role, Partial<Record<Module, Level>>> = {
   SECRETARY: grant(["membres", "presences", "departements", "actualites", "fiches", "taches", "messages"], ["besoins", "suivi"]),
   TREASURER: grant(["collecte", "besoins"], ["membres"]),
   COMMUNICATION: grant(["presences"], ["besoins"]),
-  ATTENDANCE_MANAGER: grant(["presences"], ["besoins"]),
+  // « Selon son poste » : aucun droit fixe. Un membre du protocole pointe les
+  // présences, un responsable gère son département, et tout suit dès que son
+  // poste change (voir lib/posts et lib/children).
+  ATTENDANCE_MANAGER: {},
   SOCIAL_SUPPORT: grant(["social", "sejour", "actualites"], ["membres", "besoins"]),
   // Dossiers de séjour : données très sensibles, module séparé du social,
   // ouvert au responsable de la jeunesse (beaucoup d'étudiants concernés).
@@ -87,6 +95,14 @@ export function canView(role: Role, module: Module) {
 
 export function canEdit(role: Role, module: Module) {
   return MATRIX[role][module] === "edit";
+}
+
+// Rubriques ouvertes d'office à qui dirige un département, quel que soit le
+// rôle de son compte (les pages ne montrent que ses départements).
+const LEADER_MODULES: Module[] = ["departements", "besoins"];
+
+export async function canOpen(user: CurrentUser, module: Module) {
+  return canView(user.role, module) || (LEADER_MODULES.includes(module) && (await leadsDepartment(user.id)));
 }
 
 // Pour les adresses /api et les exports : la personne, seulement si sa
@@ -109,7 +125,7 @@ export async function requireUser(): Promise<CurrentUser> {
 // serveur qui modifie des données (level "edit").
 export async function requireAccess(module: Module, level: Level = "view"): Promise<CurrentUser> {
   const user = await requireUser();
-  const ok = level === "edit" ? canEdit(user.role, module) : canView(user.role, module);
+  const ok = level === "edit" ? canEdit(user.role, module) : await canOpen(user, module);
   if (!ok) {
     // Trace dans le journal de sécurité (page Connexions).
     await import("./rate-limit").then((m) => m.securityEvent("ACCESS_DENIED", `${user.email} → ${module}${level === "edit" ? " (modification)" : ""}`, { userId: user.id })).catch(() => {});
@@ -129,12 +145,12 @@ export const ROLE_LABELS: Record<Role, string> = {
   GROUP_LEADER: "Responsable",
   SOCIAL_SUPPORT: "Accompagnement social",
   YOUTH_LEADER: "Responsable de la jeunesse",
-  ATTENDANCE_MANAGER: "Présences (communication)",
+  ATTENDANCE_MANAGER: "Selon son poste",
   READ_ONLY: "Lecture seule",
 };
 
 // Rôles proposés à l'attribution (les anciens rôles fusionnés n'y sont plus).
-export const ASSIGNABLE_ROLES = (Object.keys(ROLE_LABELS) as Role[]).filter((r) => r !== "GROUP_LEADER" && r !== "ATTENDANCE_MANAGER");
+export const ASSIGNABLE_ROLES = (Object.keys(ROLE_LABELS) as Role[]).filter((r) => r !== "GROUP_LEADER");
 export const ASSIGNABLE_ROLE_LABELS = Object.fromEntries(ASSIGNABLE_ROLES.map((r) => [r, ROLE_LABELS[r]])) as Record<string, string>;
 
 export const ROLE_DESCRIPTIONS: Record<Role, string> = {
@@ -148,7 +164,7 @@ export const ROLE_DESCRIPTIONS: Record<Role, string> = {
   GROUP_LEADER: "Ancien rôle, remplacé par « Responsable ».",
   SOCIAL_SUPPORT: "Stock de dons, demandes de soutien, appels aux dons et actualités, dossiers de séjour ; consulte les membres.",
   YOUTH_LEADER: "Dossiers de séjour (procédures, documents manquants, expirations) ; consulte membres, présences et départements.",
-  ATTENDANCE_MANAGER: "Ancien rôle, remplacé par « Présences (communication) ».",
+  ATTENDANCE_MANAGER: "Suit son poste dans les départements : tout le protocole pointe les présences, son responsable et son adjoint les gèrent en entier. Le changement de poste suffit.",
   READ_ONLY: "Consultation seule.",
 };
 

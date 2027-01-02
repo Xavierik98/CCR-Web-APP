@@ -6,7 +6,9 @@ import { PASSWORD_LINK_COOKIE } from "@/lib/login-step";
 import { Button, ButtonLink, Card, Field, Input, Notice, PageHeader, Select, Table } from "@/components/ui";
 import { ASSIGNABLE_ROLES, ASSIGNABLE_ROLE_LABELS, ROLE_DESCRIPTIONS, ROLE_LABELS, requireAccess } from "@/lib/auth";
 import { formatDate, fullName } from "@/lib/labels";
-import { deleteUser, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryPassword } from "./actions";
+import { deleteUser, openProtocolAccess, openProtocolAccessAll, saveLeaderAccess, saveUser, sendPasswordLink, setTemporaryPassword } from "./actions";
+import { LEAD_ROLE, levelOf, protocolTeam } from "@/lib/posts";
+import { SubmitButton } from "@/components/submit-button";
 import { authAccounts, type AuthInfo } from "@/lib/auth-accounts";
 
 // Rôle proposé selon la fonction du responsable (modifiable avant d'enregistrer).
@@ -45,10 +47,10 @@ function suggestedRole(functions: string[], deptRoles: string[], title: string |
 export default async function UtilisateursPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mdp?: string; lien?: string; detail?: string; ouvert?: string }>;
+  searchParams: Promise<{ enregistre?: string; revoque?: string; erreur?: string; mdp?: string; lien?: string; detail?: string; ouvert?: string; protocole?: string }>;
 }) {
   const me = await requireAccess("utilisateurs");
-  const { enregistre, revoque, erreur, mdp, lien, detail, ouvert } = await searchParams;
+  const { enregistre, revoque, erreur, mdp, lien, detail, ouvert, protocole } = await searchParams;
   // Lien de réinitialisation préparé à l'instant (cookie de 5 minutes).
   let prepared: { email: string; link: string } | null = null;
   if (lien) {
@@ -58,7 +60,7 @@ export default async function UtilisateursPage({
       prepared = null;
     }
   }
-  const [users, membersWithEmail, leaders, accounts] = await Promise.all([
+  const [users, membersWithEmail, leaders, accounts, team] = await Promise.all([
     prisma.user.findMany({ orderBy: [{ role: "asc" }, { email: "asc" }], include: { member: true } }),
     prisma.member.findMany({
       where: { email: { not: null }, membershipStatus: "ACTIVE" },
@@ -73,7 +75,7 @@ export default async function UtilisateursPage({
         OR: [
           { title: { in: ["Pasteur", "Apôtre"] } },
           { functions: { hasSome: ["Pasteur principal", "Assistant pasteur", "Responsable de la jeunesse", "Responsable de la trésorerie", "Responsable de département", "Responsable des chantres (Glad)"] } },
-          { memberships: { some: { role: { startsWith: "Responsable", mode: "insensitive" } } } },
+          { memberships: { some: LEAD_ROLE } },
         ],
       },
       orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
@@ -81,9 +83,12 @@ export default async function UtilisateursPage({
     }),
     // Comptes de connexion : a-t-il choisi son mot de passe, s'est-il connecté ?
     authAccounts().catch(() => null),
+    protocolTeam(),
   ]);
   const sansEmail = leaders.filter((l) => !l.email && !l.user).length;
   const sansTel = leaders.filter((l) => !l.phone).length;
+  const ready = team.filter((t) => !t.member.user && t.member.email).length;
+  const withoutEmail = team.filter((t) => !t.member.user && !t.member.email).length;
   const withAccess = new Set(users.map((u) => u.email));
   const candidates = membersWithEmail.filter((m) => m.email && !withAccess.has(m.email.toLowerCase()));
 
@@ -95,6 +100,9 @@ export default async function UtilisateursPage({
         action={<ButtonLink href="/utilisateurs/connexions">Journal des connexions</ButtonLink>}
       />
       {enregistre ? <Notice>Accès enregistré.</Notice> : null}
+      {protocole !== undefined ? (
+        <Notice>{Number(protocole) ? `${Number(protocole)} accès ouvert(s) pour le protocole. Préparez maintenant le lien de chacun, ci-dessous, et envoyez-le.` : "Aucun accès à ouvrir : il manque les adresses e-mail."}</Notice>
+      ) : null}
       {revoque ? <Notice>Accès révoqué.</Notice> : null}
       {mdp ? <Notice>Mot de passe provisoire enregistré : transmettez-le à la personne, elle pourra le changer avec « Mot de passe oublié ».</Notice> : null}
       {prepared ? (
@@ -139,7 +147,7 @@ export default async function UtilisateursPage({
             </thead>
             <tbody className="divide-y divide-ccr-ink/5">
               {leaders.map((l) => {
-                const depts = l.memberships.filter((m) => m.role?.toLowerCase().startsWith("responsable"));
+                const depts = l.memberships.filter((m) => levelOf(m.role) === "lead");
                 const formId = `resp-${l.id}`;
                 return (
                   <tr key={l.id} className={(!l.email && !l.user) || !l.phone ? "bg-ccr-magenta/[0.03]" : ""}>
@@ -177,6 +185,48 @@ export default async function UtilisateursPage({
           </table>
         </div>
       </section>
+
+      {team.length ? (
+        <section id="protocole" className="mb-8 scroll-mt-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0 max-w-2xl">
+              <h2 className="font-display text-xl font-bold">Protocole : accès aux présences</h2>
+              <p className="mt-1 text-sm text-ccr-ink/70">
+                Chaque membre du protocole pointe les présences avec son propre compte. Ses droits suivent son poste : changez-le dans le département, l&rsquo;accès change aussitôt.
+                {withoutEmail ? ` Il manque ${withoutEmail} e-mail(s).` : ""}
+              </p>
+            </div>
+            {ready ? (
+              <form action={openProtocolAccessAll}>
+                <SubmitButton pendingLabel="Ouverture…" className="rounded-full bg-ccr-gold px-5 py-2.5 text-sm font-semibold text-ccr-ink hover:bg-ccr-gold-light">Ouvrir {ready} accès d&rsquo;un coup</SubmitButton>
+              </form>
+            ) : null}
+          </div>
+          <ul className="mt-3 divide-y divide-ccr-ink/5 overflow-hidden rounded-2xl border border-ccr-ink/[0.06] bg-white">
+            {team.map((t) => (
+              <li key={t.member.id} className="grid items-center gap-x-4 gap-y-2 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.4fr)]">
+                <div>
+                  <p className="font-semibold">{fullName(t.member)}</p>
+                  <p className="text-xs text-ccr-ink/70">{t.role ?? "Membre"}</p>
+                </div>
+                <p className="text-xs text-ccr-ink/70">{t.level === "member" ? "Pointe les présences, ajoute les nouveaux venus" : "Gère les présences : pointage, statistiques, rapports"}</p>
+                {t.member.user ? (
+                  <div className="text-xs md:text-right">
+                    <p className="truncate text-ccr-ink/70">{t.member.user.email}</p>
+                    <AccessStatus email={t.member.user.email} accounts={accounts} />
+                  </div>
+                ) : (
+                  <form action={openProtocolAccess} className="flex gap-2">
+                    <input type="hidden" name="memberId" value={t.member.id} />
+                    <Input aria-label={`E-mail de ${fullName(t.member)}`} name="email" type="email" required defaultValue={t.member.email ?? ""} placeholder="adresse@exemple.com" className="mt-0 min-w-0 flex-1" />
+                    <Button type="submit" variant="secondary" className="shrink-0">Ouvrir l&rsquo;accès</Button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <Table head={["Personne", "Rôle", "Dernière activité", ""]}>

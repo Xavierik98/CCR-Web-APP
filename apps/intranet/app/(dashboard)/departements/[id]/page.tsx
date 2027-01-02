@@ -2,8 +2,9 @@ import { prisma } from "@ccr/database";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Button, Card, Field, Input, Notice, PageHeader, Select, Textarea } from "@/components/ui";
-import { canEdit, canView, requireAccess } from "@/lib/auth";
+import { canEdit, canOpen, canView, requireAccess } from "@/lib/auth";
 import { fullName } from "@/lib/labels";
+import { isProtocol } from "@/lib/posts";
 import { DAYS, EVENT_TYPES, announcement, canManageDepartment, eventWhen, loadDepartmentEvents, visibleDepartmentIds } from "@/lib/department-programme";
 import { intranetRolesFor } from "@/lib/department-roles";
 import { leadMessage, loadGroupUrl, loadLeads, planningMessage, upcomingServiceDays } from "@/lib/service-leads";
@@ -62,7 +63,7 @@ export default async function DepartementPage({
   const visible = await visibleDepartmentIds(user);
   if (visible !== "all" && !visible.includes(dept.id)) redirect("/departements");
   const seeMembers = canView(user.role, "membres");
-  const canAskNeeds = canView(user.role, "besoins") && (visible === "all" || visible.includes(dept.id));
+  const canAskNeeds = (await canOpen(user, "besoins")) && (visible === "all" || visible.includes(dept.id));
   const manage = await canManageDepartment(user, dept.id);
   const answers = await canAnswerJoin(user, dept.id);
   const [demandes, leaders] = answers ? await Promise.all([joinRequests([dept.name]), departmentLeaders(dept.id)]) : [[], []];
@@ -344,6 +345,15 @@ export default async function DepartementPage({
                 </div>
               </>
             )}
+          </Card>
+        ) : null}
+        {user.role === "SUPER_ADMIN" && isProtocol(dept.name) ? (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold">Accès aux présences</h2>
+              <p className="text-sm text-ccr-ink/70">Chaque membre de l&rsquo;équipe pointe avec son compte ; responsable et adjoint gèrent tout.</p>
+            </div>
+            <Link href="/utilisateurs#protocole" className="rounded-full bg-ccr-gold px-5 py-2.5 text-sm font-semibold text-ccr-ink hover:bg-ccr-gold-light">Ouvrir les accès</Link>
           </Card>
         ) : null}
         {manage ? (

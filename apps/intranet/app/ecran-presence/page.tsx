@@ -5,6 +5,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { requireAccess } from "@/lib/auth";
+import { requireAttendance } from "@/lib/children";
 import { currentService } from "@/lib/self-checkin";
 import { siteOrigin } from "@/lib/tasks";
 
@@ -18,7 +19,8 @@ export const dynamic = "force-dynamic";
 export default async function EcranPresencePage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams;
   const nouveau = type === "nouveau";
-  await requireAccess(nouveau ? "fiches" : "presences");
+  if (nouveau) await requireAccess("fiches");
+  else await requireAttendance("view");
   const url = nouveau ? `${await siteOrigin()}/ma-fiche?nouveau=1` : `${await siteOrigin()}/pointage`;
   const [svg, event] = await Promise.all([
     QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#201C16", light: "#FFFFFF" } }),

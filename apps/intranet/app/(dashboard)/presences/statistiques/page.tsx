@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Button, Card, Notice, PageHeader } from "@/components/ui";
 import { WA_BUTTON, WhatsAppGlyph } from "@/components/whatsapp-glyph";
-import { canEdit, requireAccess } from "@/lib/auth";
+import { canEdit } from "@/lib/auth";
+import { attendanceScope, requireAttendance } from "@/lib/children";
 import { absentees, lastSundayId, monthlyGrowth, protocolRanking, sundayStats } from "@/lib/attendance-stats";
 import { waLink } from "@/lib/whatsapp";
 import { assignAbsentRelances } from "./actions";
@@ -32,7 +33,7 @@ function Delta({ value }: { value: number | null }) {
 // Statistiques mensuelles des dimanches (comparaison avec le dimanche
 // précédent et le mois précédent) et relance des habitués absents.
 export default async function StatistiquesPage({ searchParams }: { searchParams: Promise<{ mois?: string; attribue?: string; absents?: string; erreur?: string }> }) {
-  const user = await requireAccess("presences");
+  const user = await requireAttendance("reports");
   const { mois, attribue, absents: nbAbsents, erreur } = await searchParams;
   const [stats, growth] = await Promise.all([sundayStats(), monthlyGrowth(12)]);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" });
@@ -47,7 +48,7 @@ export default async function StatistiquesPage({ searchParams }: { searchParams:
   const lastId = lastSundayId(stats);
   const protocole = await protocolRanking(month);
   const abs = lastId ? await absentees(lastId) : null;
-  const canAssign = canEdit(user.role, "presences") || canEdit(user.role, "suivi");
+  const canAssign = (await attendanceScope(user)).manage || canEdit(user.role, "suivi");
 
   return (
     <>

@@ -1,5 +1,5 @@
 import { prisma } from "@ccr/database";
-import { canView, getVerifiedUser } from "@/lib/auth";
+import { canOpen, getVerifiedUser } from "@/lib/auth";
 import { loadDepartmentEvents, programmeIcs } from "@/lib/department-programme";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // Programme du département à ajouter à son agenda (événements hebdomadaires).
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getVerifiedUser();
-  if (!user || !canView(user.role, "departements")) return new Response("Accès refusé", { status: 403 });
+  if (!user || !(await canOpen(user, "departements"))) return new Response("Accès refusé", { status: 403 });
   const { id } = await params;
   const dept = await prisma.department.findUnique({ where: { id }, select: { name: true } });
   if (!dept) return new Response("Introuvable", { status: 404 });

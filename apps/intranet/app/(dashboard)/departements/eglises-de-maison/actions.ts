@@ -4,6 +4,7 @@ import { prisma } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { withPosts } from "@/lib/posts";
 
 const text = (formData: FormData, key: string, max = 200) => {
   const v = String(formData.get(key) ?? "").trim().slice(0, max);
@@ -24,22 +25,21 @@ export async function saveHouseChurch(formData: FormData) {
     meetingInfo: text(formData, "meetingInfo", 200),
     notes: text(formData, "notes", 500),
   };
-  if (id) await prisma.houseChurch.update({ where: { id }, data });
-  else await prisma.houseChurch.upsert({ where: { neighborhood: data.neighborhood }, create: data, update: data });
-  // Le responsable porte la fonction « Responsable de rassemblement de maison ».
-  if (leaderId) {
-    const m = await prisma.member.findUnique({ where: { id: leaderId }, select: { functions: true } });
-    if (m && !m.functions.includes("Responsable de rassemblement de maison")) {
-      await prisma.member.update({ where: { id: leaderId }, data: { functions: [...m.functions, "Responsable de rassemblement de maison"] } });
-    }
-  }
+  // La fiche du responsable (et celle du précédent) suit ce changement.
+  const old = await prisma.houseChurch.findFirst({ where: id ? { id } : { neighborhood: data.neighborhood }, select: { leaderId: true } });
+  await withPosts([leaderId, old?.leaderId], async () => {
+    if (id) await prisma.houseChurch.update({ where: { id }, data });
+    else await prisma.houseChurch.upsert({ where: { neighborhood: data.neighborhood }, create: data, update: data });
+  });
   revalidatePath("/departements/eglises-de-maison");
   redirect("/departements/eglises-de-maison?enregistre=1");
 }
 
 export async function deleteHouseChurch(formData: FormData) {
   await requireAccess("departements", "edit");
-  await prisma.houseChurch.deleteMany({ where: { id: String(formData.get("id")) } });
+  const id = String(formData.get("id"));
+  const old = await prisma.houseChurch.findUnique({ where: { id }, select: { leaderId: true } });
+  await withPosts([old?.leaderId], () => prisma.houseChurch.deleteMany({ where: { id } }));
   revalidatePath("/departements/eglises-de-maison");
   redirect("/departements/eglises-de-maison");
 }

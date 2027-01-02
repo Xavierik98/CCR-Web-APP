@@ -11,6 +11,7 @@ import { requireAccess, ROLE_LABELS } from "@/lib/auth";
 import { forgetHabits } from "@/lib/habits";
 import { revokeSessions } from "@/lib/login-verify";
 import { storePhone } from "@/lib/members";
+import { keepFormerAttendanceRole, protocolTeam } from "@/lib/posts";
 import { authAdmin, findAuthAccount, passwordLink, renameAuthAccount } from "@/lib/auth-accounts";
 
 async function origin() {
@@ -35,6 +36,7 @@ function back(formData: FormData, fallback: string) {
 // Attribue (ou change) le rôle d'une adresse. Réservé au super administrateur.
 export async function saveUser(formData: FormData) {
   const me = await requireAccess("utilisateurs", "edit");
+  await keepFormerAttendanceRole();
   const retour = back(formData, "/utilisateurs");
   const memberId = String(formData.get("memberId") ?? "") || null;
   let email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -80,6 +82,7 @@ export async function deleteUser(formData: FormData) {
 // lui est ouvert avec le rôle choisi (lien de connexion envoyé à cette adresse).
 export async function saveLeaderAccess(formData: FormData) {
   const me = await requireAccess("utilisateurs", "edit");
+  await keepFormerAttendanceRole();
   const memberId = String(formData.get("memberId") ?? "");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = String(formData.get("role") ?? "DEPARTMENT_LEADER") as Role;
@@ -107,6 +110,55 @@ export async function saveLeaderAccess(formData: FormData) {
   const account = await findAuthAccount(email);
   if (!account?.lastSignIn && (await showPasswordLink(email))) redirect("/utilisateurs?lien=1&ouvert=1");
   redirect("/utilisateurs?enregistre=1#responsables");
+}
+
+// --- Protocole : un accès pour chaque membre de l'équipe -------------------
+
+// Ouvre ou relie le compte d'un membre du protocole. Ses droits viennent de
+// son poste ; un compte déjà ouvert garde son rôle.
+async function openProtocolAccount(memberId: string, email: string): Promise<"ouvert" | "relie" | "deja" | "pris"> {
+  await keepFormerAttendanceRole();
+  const mine = await prisma.user.findFirst({ where: { memberId }, select: { email: true } });
+  if (mine) return "deja";
+  const taken = await prisma.user.findUnique({ where: { email }, select: { id: true, memberId: true } });
+  if (taken?.memberId) return "pris";
+  if (taken) {
+    await prisma.user.update({ where: { id: taken.id }, data: { memberId } });
+    return "relie";
+  }
+  const lead = (await protocolTeam()).find((t) => t.member.id === memberId)?.level === "lead";
+  await prisma.user.create({ data: { email, memberId, role: lead ? "DEPARTMENT_LEADER" : "ATTENDANCE_MANAGER" } });
+  return "ouvert";
+}
+
+// Une personne : son e-mail est enregistré sur sa fiche, son accès ouvert, et
+// le lien pour choisir son mot de passe est prêt à lui envoyer.
+export async function openProtocolAccess(formData: FormData) {
+  await requireAccess("utilisateurs", "edit");
+  const memberId = String(formData.get("memberId") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!(await protocolTeam()).some((t) => t.member.id === memberId)) redirect("/utilisateurs#protocole");
+  if (!email || checkField("email", email)) redirect("/utilisateurs?erreur=email#protocole");
+  const result = await openProtocolAccount(memberId, email);
+  if (result === "pris") redirect("/utilisateurs?erreur=pris#protocole");
+  if (result !== "deja") await prisma.member.update({ where: { id: memberId }, data: { email } });
+  revalidatePath("/utilisateurs");
+  if (result === "ouvert" && (await showPasswordLink(email))) redirect("/utilisateurs?lien=1&ouvert=1");
+  redirect("/utilisateurs?enregistre=1#protocole");
+}
+
+// Toute l'équipe d'un coup : ceux dont la fiche porte déjà un e-mail.
+export async function openProtocolAccessAll() {
+  await requireAccess("utilisateurs", "edit");
+  let opened = 0;
+  for (const t of await protocolTeam()) {
+    const email = t.member.email?.trim().toLowerCase();
+    if (t.member.user || !email || checkField("email", email)) continue;
+    const result = await openProtocolAccount(t.member.id, email);
+    if (result === "ouvert" || result === "relie") opened++;
+  }
+  revalidatePath("/utilisateurs");
+  redirect(`/utilisateurs?protocole=${opened}#protocole`);
 }
 
 // Le super administrateur définit un mot de passe provisoire (compte créé au

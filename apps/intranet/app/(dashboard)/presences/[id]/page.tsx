@@ -57,7 +57,7 @@ export default async function PointagePage({
   // Tri par nom (ou par prénom quand le nom manque), sans tenir compte des accents.
   rows.sort((a, b) => (a.lastName || a.firstName).localeCompare(b.lastName || b.firstName, "fr", { sensitivity: "base" }));
 
-  const report = kids ? null : await eventReport(event.id);
+  const report = !scope.reports ? null : await eventReport(event.id);
   const pastorPhone = await recipientPhone("pasteur");
   const auto = autoSendAvailable("pasteur");
   const isSunday = event.startAt.toLocaleDateString("en-US", { weekday: "short", timeZone: "Africa/Casablanca" }) === "Sun";
@@ -86,6 +86,7 @@ export default async function PointagePage({
         rows={rows}
         onlineWithoutName={event.onlineCount ?? 0}
         editable={editable}
+        reports={scope.reports}
       />
 
       {rapport === "envoye" ? <Notice>Rapport envoyé au pasteur sur WhatsApp.</Notice> : null}
@@ -105,7 +106,7 @@ export default async function PointagePage({
                     : "Pas encore envoyé."}
               </p>
             </div>
-            {editable ? (
+            {editable && scope.manage ? (
               <form action={setOnlineCount} className="flex items-end gap-2">
                 <input type="hidden" name="eventId" value={event.id} />
                 <label className="block">
@@ -117,7 +118,7 @@ export default async function PointagePage({
             ) : null}
           </div>
           <WhatsAppPreview text={report.text} className="mt-4 max-w-xl" />
-          {editable ? (
+          {editable && scope.manage ? (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {pastorPhone ? (
                 <SendReportButton eventId={event.id} href={waLink(pastorPhone, report.text)} />
@@ -137,7 +138,7 @@ export default async function PointagePage({
         </Card>
       ) : null}
 
-      {editable && !kids ? (
+      {editable && scope.manage ? (
         <form action={deleteEvent} className="mt-6 space-y-2">
           <input type="hidden" name="id" value={event.id} />
           <label className="flex items-center gap-2 text-xs text-ccr-ink/70">
@@ -163,7 +164,7 @@ async function NewcomerCard({ eventId, editable, added, known, error, childrenOn
   const m = added
     ? await prisma.member.findUnique({
         where: { id: added },
-        select: { firstName: true, lastName: true, phone: true, group: { select: { name: true, leader: { select: { firstName: true, lastName: true } } } } },
+        select: { createdAt: true, firstName: true, lastName: true, phone: true, group: { select: { name: true, leader: { select: { firstName: true, lastName: true } } } } },
       })
     : null;
   const ficheUrl = `${await siteOrigin()}/ma-fiche`;
@@ -181,7 +182,8 @@ async function NewcomerCard({ eventId, editable, added, known, error, childrenOn
               {m.group ? `Suivi confié à ${m.group.leader ? `${m.group.leader.firstName} ${m.group.leader.lastName}` : m.group.name} (tâche envoyée).` : "Suivi : à confier depuis la page Suivi."}
             </p>
           ) : null}
-          {m.phone ? (
+          {/* Le numéro ne s'affiche que pour une fiche qu'on vient de créer. */}
+          {m.phone && Date.now() - +m.createdAt < 30 * 60000 ? (
             <a
               href={waLink(m.phone, `Bonjour ${m.firstName}, bienvenue à CCR Casablanca ! Pour mieux te connaître et t'accompagner, peux-tu remplir ta fiche (2 minutes) : ${ficheUrl}`)}
               target="_blank"

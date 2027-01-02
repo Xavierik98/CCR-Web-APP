@@ -61,7 +61,7 @@ export default async function PresencesPage({
       <PageHeader
         title="Présences"
         subtitle={scope.childrenOnly ? "Présences des enfants de l'Écodim : ouvrez le dimanche, puis cochez les enfants présents." : "Les rassemblements ont lieu le dimanche : les dates sont proposées automatiquement."}
-        action={scope.childrenOnly ? undefined : <ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
+        action={!scope.reports ? undefined : <ButtonLink href="/presences/statistiques">Statistiques et absents</ButtonLink>}
       />
 
       <Card className="mb-6">
@@ -137,7 +137,7 @@ export default async function PresencesPage({
         })}
       </div>
 
-      <div className={`grid gap-6 ${editable ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
+      <div className={`grid gap-6 ${scope.manage ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
         <Table head={["Rassemblement", "Date", "Présents", "Hommes", "Femmes", "Enfants"]}>
           {events.map((e) => {
             const c = counts.get(e.id) ?? { total: 0, MAN: 0, WOMAN: 0, CHILD: 0 };
@@ -158,7 +158,7 @@ export default async function PresencesPage({
           })}
         </Table>
 
-        {editable ? (
+        {scope.manage ? (
           <Card className="self-start">
             <details>
               <summary className="cursor-pointer font-display text-lg font-bold">Rassemblement exceptionnel</summary>

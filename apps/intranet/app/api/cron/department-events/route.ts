@@ -2,9 +2,13 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { NextResponse } from "next/server";
 import { notifyDepartmentEvent } from "@/lib/department-events";
 import { prisma } from "@ccr/database";
+import { syncPosts } from "@/lib/posts";
 
 export async function GET(req: Request) {
   if (!cronAuthorized(req)) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+
+  // Chaque matin, les fiches reprennent le poste réel de chacun.
+  await syncPosts().catch((e) => console.error("Postes : accord impossible", e));
 
   try {
     const days: Array<"SUNDAY" | "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY"> = [

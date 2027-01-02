@@ -1,5 +1,6 @@
 import { prisma, type DayOfWeek, type DepartmentEvent } from "@ccr/database";
 import { canEdit, type CurrentUser } from "./auth";
+import { LEAD_ROLE } from "./posts";
 
 export const DAYS: { key: DayOfWeek; label: string; ics: string }[] = [
   { key: "MONDAY", label: "Lundi", ics: "MO" },
@@ -33,7 +34,7 @@ export async function canManageDepartment(user: CurrentUser, departmentId: strin
   const account = await prisma.user.findUnique({ where: { id: user.id }, select: { memberId: true } });
   if (!account?.memberId) return false;
   const lead = await prisma.departmentMembership.findFirst({
-    where: { departmentId, memberId: account.memberId, role: { startsWith: "Responsable" } },
+    where: { departmentId, memberId: account.memberId, ...LEAD_ROLE },
   });
   return !!lead;
 }

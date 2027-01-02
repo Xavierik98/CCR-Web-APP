@@ -1,5 +1,6 @@
 "use server";
 
+import { LEAD_ROLE } from "@/lib/posts";
 import { prisma, type NeedStatus } from "@ccr/database";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -64,7 +65,7 @@ async function notifyDepartment(
   deciderId: string,
 ) {
   const responsables = await prisma.user.findMany({
-    where: { member: { memberships: { some: { departmentId: need.departmentId, role: { startsWith: "Responsable" } } } } },
+    where: { member: { memberships: { some: { departmentId: need.departmentId, ...LEAD_ROLE } } } },
     select: { id: true },
   });
   const requester = await prisma.user.findUnique({ where: { email: need.createdBy }, select: { id: true } });

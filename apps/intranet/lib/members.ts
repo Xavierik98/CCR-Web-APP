@@ -1,5 +1,10 @@
 import { prisma, type Member } from "@ccr/database";
+import { levelOf } from "./posts";
 import { moveTasks } from "./task-links";
+
+// Deux fiches d'une même personne : on garde le poste le plus élevé.
+const RANK = { lead: 2, deputy: 1, member: 0 };
+const higherRole = (a: string | null, b: string | null) => (RANK[levelOf(b)] > RANK[levelOf(a)] ? b : a ?? b);
 
 // Fonctions et responsabilités dans la communauté (une personne peut en
 // avoir plusieurs). Liste à faire valider par les responsables avant le
@@ -178,7 +183,7 @@ export async function mergeMembers(keepId: string, removeId: string, by?: string
       else {
         await tx.departmentMembership.update({
           where: { id: existing.id },
-          data: { role: existing.role ?? ms.role, subgroupId: existing.subgroupId ?? ms.subgroupId, belongs: existing.belongs || ms.belongs, serves: existing.serves || ms.serves },
+          data: { role: higherRole(existing.role, ms.role), subgroupId: existing.subgroupId ?? ms.subgroupId, belongs: existing.belongs || ms.belongs, serves: existing.serves || ms.serves },
         });
       }
     }
